@@ -31,7 +31,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T2
     knowledge_points: [pinyin-tone, pinyin-duoyin, char-write]
     stem: 看拼音，写词语。
@@ -52,7 +52,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 月光曲
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T2
     knowledge_points: [pinyin-tone, char-write, word-meaning]
     stem: 看拼音，写词语。
@@ -74,7 +74,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 月光曲
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T3
     knowledge_points: [pinyin-tone, char-write]
     stem: 读下面的语段，根据括号里的拼音在田字格里写词语。2026年元旦，学校举行「艺术节」音乐会。同学们从《月光曲》的故事里找到（líng gǎn），用（qín jiàn）弹奏出美妙的乐声，全场观众（táo zuì）其中。
@@ -98,7 +98,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T4
     knowledge_points: [pinyin-tone, pinyin-duoyin]
     stem: 下列词语中，括号内字的读音全部正确的一项是（　　）。
@@ -122,7 +122,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T4
     knowledge_points: [word-meaning, wenyan-meaning]
     stem: 「巍巍乎若太山」中「若」的意思是（　　）。
@@ -146,7 +146,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T4
     knowledge_points: [word-meaning, wenyan-meaning]
     stem: 「处士笑而然之」中「然」的意思是（　　）。
@@ -170,7 +170,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T4
     knowledge_points: [wenyan-meaning, read-infer]
     stem: 下列关于《伯牙鼓琴》的说法，不正确的一项是（　　）。
@@ -194,7 +194,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T4
     knowledge_points: [wenyan-meaning, read-extract]
     stem: 《书戴嵩画牛》中，牧童认为画错了的原因是（　　）。
@@ -219,7 +219,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T5
     knowledge_points: [pinyin-duoyin]
     stem: 「少选之间而志在流水」中「少」的读音是（　　）。
@@ -241,7 +241,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T5
     knowledge_points: [pinyin-duoyin]
     stem: 「一日曝书画」中「曝」的读音是（　　）。
@@ -263,7 +263,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T5
     knowledge_points: [pinyin-duoyin]
     stem: 「尾搐入两股间」中「搐」的读音是（　　）。
@@ -287,7 +287,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 语文园地七
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T6
     knowledge_points: [idiom-usage]
     stem: 把词语补充完整：伯牙与锺子期的故事后来演变成一个成语「　　　　」，用来比喻知音难觅或乐曲高妙。
@@ -306,7 +306,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 语文园地七
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T6
     knowledge_points: [idiom-usage]
     stem: 选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，那乐声仿佛还在耳边回响，真可谓「　　　　」。
@@ -328,7 +328,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T7
     knowledge_points: [wenyan-recite]
     stem: 根据课文填空：善哉乎鼓琴，　　　　。（《伯牙鼓琴》）
@@ -347,7 +347,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T7
     knowledge_points: [wenyan-recite]
     stem: 根据课文填空：少选之间而志在流水，锺子期又曰：「善哉乎鼓琴，　　　　。」（《伯牙鼓琴》）
@@ -366,7 +366,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T7
     knowledge_points: [wenyan-recite]
     stem: 根据课文填空：锺子期死，伯牙破琴绝弦，终身不复鼓琴，　　　　。（《伯牙鼓琴》）
@@ -385,7 +385,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final, topic]
+    paper_types: [final]
     type_code: T7
     knowledge_points: [wenyan-recite]
     stem: 根据课文填空：古语有云：「　　　　，织当问婢。」（《书戴嵩画牛》）
@@ -405,7 +405,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T8
     knowledge_points: [sentence-translate, wenyan-meaning]
     stem: 用自己的话说说下面句子的意思：伯牙破琴绝弦，终身不复鼓琴，以为世无足复为鼓琴者。
@@ -424,7 +424,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 月光曲
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T8
     knowledge_points: [sentence-imitate]
     stem: 读句子，注意「好像」的用法，照样子写一句话：月光照进窗子，茅屋里的一切好像披上了银纱。
@@ -443,7 +443,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T13
     knowledge_points: [wenyan-meaning, read-extract, read-infer]
     material_id: m-g6v1u7-001
@@ -467,7 +467,7 @@ questions:
     volume: 1
     unit: 7
     lesson: 文言文二则
-    paper_types: [unit, midterm, final]
+    paper_types: [final]
     type_code: T13
     knowledge_points: [wenyan-meaning, read-extract]
     material_id: m-g6v1u7-002

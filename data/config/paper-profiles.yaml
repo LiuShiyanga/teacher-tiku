@@ -14,6 +14,13 @@
 #   4. 题型必须在 data/config/question-types.yaml 里且 v1_enabled: true，
 #      单题分值必须落在该题型的分值区间内。
 #
+# 默认单元范围（LSYE-28）：
+#   - 期中卷默认只考前 4 个单元（上册 1–4；下册按同口径 1–4），写在 profile 的
+#     `default_units: [1, 2, 3, 4]` 上。第七、八单元不在期中范围。
+#   - 期末卷不写 `default_units` = 全册（1–8 单元）。
+#   - `build-paper --units` 显式给出时以用户为准，不叠加默认值。
+#   - 代码里没有第二份单元数组：换范围只改这里。
+#
 # 分值依据：
 #   - 三部分结构与页数：卷式规格 §3.1 / §11（期中、期末都是三部分、6–8 页）。
 #   - 期末 30 / 40 / 30：建邺区期末实测（卷式规格 §5.3）。
@@ -40,6 +47,7 @@ profiles:
     total_score: 100
     time_minutes: 90
     notice: 本卷由题库自动组卷，印发前请老师校对。
+    default_units: [1, 2, 3, 4]  # 期中只考前四单元（第七、八单元不在范围）
     sections:
       - key: accumulate
         title: 积累与运用
@@ -102,6 +110,8 @@ profiles:
     total_score: 100
     time_minutes: 90
     notice: 本卷由题库自动组卷，印发前请老师校对。
+    # 暂定：下册期中口径按上册同构取 1–4 单元，等下册样本/目录一起复核。
+    default_units: [1, 2, 3, 4]
     sections:
       - key: accumulate
         title: 积累与运用

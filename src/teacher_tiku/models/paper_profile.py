@@ -86,7 +86,33 @@ class PaperProfile(_StrictModel):
     notice: str = Field(
         default="", description="卷头提示，如「由题库组卷，印发前请校对」"
     )
+    default_units: list[int] | None = Field(
+        default=None,
+        description=(
+            "不给 --units 时的默认单元范围（如期中 [1, 2, 3, 4]）；"
+            "None = 全册（期末）。范围是规则，放数据里，代码只读这里"
+        ),
+    )
     sections: list[ProfileSection] = Field(min_length=1)
+
+    @field_validator("default_units")
+    @classmethod
+    def _check_default_units(cls, value: list[int] | None) -> list[int] | None:
+        if value is None:
+            return None
+        if not value:
+            raise ValueError(
+                "default_units 不能是空列表；不想要默认范围就不要写这个键（= 全册）"
+            )
+        normalized: list[int] = []
+        for item in value:
+            unit = int(item)
+            if unit < 1:
+                raise ValueError(f"默认单元号必须是正整数，收到 {item!r}")
+            if unit in normalized:
+                raise ValueError(f"默认单元号重复：{unit}（同一单元写了两遍）")
+            normalized.append(unit)
+        return normalized
 
     @property
     def section_total(self) -> float:
