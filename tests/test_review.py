@@ -11,9 +11,9 @@ from teacher_tiku.review.service import apply_review, export_drafts, review_stat
 from tests.test_helpers import mutate, unit7_file
 
 
-def _export(data_root: Path, out: Path, *, include_approved: bool = False):
+def _export(data_root: Path, out: Path, **filters):
     repo = load_repository(data_root)
-    return export_drafts(repo, out, include_approved=include_approved)
+    return export_drafts(repo, out, **filters)
 
 
 def _set(rows: list[dict[str, str]], question_id: str, **changes: str) -> None:
@@ -236,3 +236,41 @@ def test_duplicate_row_ids_are_rejected(tmp_path, data_copy):
     assert not outcome.ok
     assert "多次" in outcome.errors[0].detail
     assert load_repository(data_copy).by_id("g6v1u7-013").question.review_status.value == "draft"
+
+
+# ------------------------------------------------- 按单元导出（第二轮「每单元一份 CSV」）
+
+
+def test_export_filters_by_unit(tmp_path, data_copy):
+    out = tmp_path / "unit7.csv"
+    outcome = _export(data_copy, out, unit=7)
+    assert outcome.count == 37
+    rows = csv_io.read_csv(out)
+    assert {row["单元"] for row in rows} == {"第7单元"}
+
+
+def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
+    """没有 draft 的单元是正常状态：只写表头、照常写快照，不报错。"""
+    out = tmp_path / "unit1.csv"
+    outcome = _export(data_copy, out, unit=1)
+    assert outcome.count == 0
+    assert csv_io.read_csv(out) == []
+    text = out.read_text(encoding="utf-8-sig").strip()
+    assert text == ",".join(csv_io.CSV_COLUMNS)
+    assert outcome.snapshot_path.is_file()
+
+
+def test_export_filters_by_grade_and_volume(tmp_path, data_copy):
+    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == 37
+    assert _export(data_copy, tmp_path / "g6v2.csv", grade=6, volume=2).count == 0
+
+
+def test_cli_export_empty_unit_prints_notice_and_exits_zero(tmp_path, data_copy, capsys):
+    from teacher_tiku.cli.main import main
+
+    out = tmp_path / "unit1.csv"
+    code = main(["--data-dir", str(data_copy), "review", "export", "--unit", "1", "--out", str(out)])
+    assert code == 0
+    captured = capsys.readouterr()
+    assert "第 1 单元没有待审题" in captured.out
+    assert csv_io.read_csv(out) == []

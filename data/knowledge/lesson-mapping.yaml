@@ -4,7 +4,14 @@
 # 的执行方式。键刻意带上 grade / volume / unit：同一册里《古诗三首》在第一单元和第六
 # 单元各有一篇，只用课文名做键会撞车。
 #
-# 目前只填第七单元（样例范围）。新增课文时先补这里，再写题。
+# 目前填第一到第四单元（第二轮期中卷范围）与第七单元（样例 + 铺量范围）。
+# 新增课文时先补这里，再写题。
+#
+# 挂载口径：
+#   - 古诗文类只用现有 id：`wenyan-recite` 的定义就是「古诗文原句逐字默写」，
+#     古诗也用它（没有单独的 `gushi-*`，新增 id 属 schema 变更，本 issue 不做）。
+#   - `sentence-translate` / `wenyan-meaning` 只挂文言文（第一到第四单元没有文言文）。
+#   - 习作挂 `writing-narrative`，口语交际挂词语/句式类。
 
 mappings:
   - grade: 6
@@ -58,3 +65,250 @@ mappings:
     lesson: 口语交际·聊聊书法
     knowledge_points:
       - idiom-usage
+
+  # ---------------- 第一单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 1
+    lesson: 习作·变形记
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 1
+    unit: 1
+    lesson: 语文园地一
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
+      - wenyan-recite
+
+  # ---------------- 第二单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 口语交际·演讲
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 习作·多彩的活动
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 1
+    unit: 2
+    lesson: 语文园地二
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - read-infer
+
+  # ---------------- 第三单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 3
+    lesson: 语文园地三
+    knowledge_points:
+      - word-meaning
+      - read-infer
+
+  # ---------------- 第四单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 4
+    lesson: 口语交际·请你支持我
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+
+  - grade: 6
+    volume: 1
+    unit: 4
+    lesson: 习作·笔尖流出的故事
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 1
+    unit: 4
+    lesson: 语文园地四
+    knowledge_points:
+      - word-meaning
+      - idiom-usage
+      - read-infer
