@@ -229,12 +229,12 @@ def test_duplicate_stem_in_a_different_lesson_is_not_flagged(data_copy):
     """去重按课文分组：别的课文用同一句题干不算重复（本题只测去重规则）。"""
     draft_block = (
         "  - id: g6v1u7-013\n    grade: 6\n    volume: 1\n    unit: 7\n"
-        "    lesson: 语文园地七\n    paper_types: [unit, midterm, final, topic]\n"
+        "    lesson: 语文园地七\n    paper_types: [final]\n"
         f"    type_code: T6\n    knowledge_points: [idiom-usage]\n    stem: {_DRAFT_T6_STEM}"
     )
     other_lesson_block = (
         "  - id: g6v1u7-013\n    grade: 6\n    volume: 1\n    unit: 7\n"
-        "    lesson: 京剧趣谈\n    paper_types: [unit, midterm, final, topic]\n"
+        "    lesson: 京剧趣谈\n    paper_types: [final]\n"
         f"    type_code: T6\n    knowledge_points: [idiom-usage]\n    stem: {_EXISTING_T6_STEM}"
     )
     mutate(unit7_file(data_copy), draft_block, other_lesson_block)

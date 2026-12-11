@@ -154,7 +154,12 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"输出 JSON 路径（默认 {DEFAULT_PAPER_JSON_OUT}；目录不存在会自动创建，同名覆盖）",
     )
     build_paper_cmd.add_argument(
-        "--units", default=None, help="单元号，逗号分隔（如 1,2,3,4）；不给 = 全册"
+        "--units",
+        default=None,
+        help=(
+            "单元号，逗号分隔（如 1,2,3,4）；不给 = 按配比的 default_units"
+            "（期中 1–4 单元，期末全册）"
+        ),
     )
     build_paper_cmd.add_argument(
         "--seed",

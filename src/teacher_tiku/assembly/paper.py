@@ -34,7 +34,7 @@ from teacher_tiku.models.paper_profile import (
 )
 from teacher_tiku.models.question import Question
 from teacher_tiku.selection.export_guard import assert_exportable
-from teacher_tiku.selection.selector import ScopeNotSupported, select
+from teacher_tiku.selection.selector import ScopeNotSupported, check_scope, select
 
 # 不给 `--seed` 时的固定默认值：结果仍然可复现，且把实际 seed 写进输出。
 DEFAULT_SEED = 42
@@ -85,13 +85,17 @@ class QuestionGap:
 class InsufficientQuestionsError(PaperAssemblyError):
     """题量不足：一次列全所有缺题条目，一条也不瞒。"""
 
-    def __init__(self, gaps: list[QuestionGap]) -> None:
+    def __init__(self, gaps: list[QuestionGap], scope: str = "") -> None:
         self.gaps = list(gaps)
+        self.scope = scope
         super().__init__(self.render())
 
     def render(self) -> str:
+        headline = "组卷失败：题库 approved 题不足"
+        if self.scope:
+            headline += f"（范围：{self.scope}）"
         lines = [
-            "组卷失败：题库 approved 题不足，按规则不静默减分、也不换低分题凑数。",
+            f"{headline}，按规则不静默减分、也不换低分题凑数。",
             f"缺题清单（共 {len(self.gaps)} 条，部分 / 题型）：",
         ]
         lines.extend(gap.render() for gap in self.gaps)
@@ -120,19 +124,32 @@ def build_paper(
 
     `academic_year` 必填：学年是命令行参数（`build-paper --academic-year 2025-2026`），
     配比数据里没有默认值——不给就报错，不猜一个年份，也不生成不带学年的标题。
+
+    `units` 不给时取配比上的 `default_units`（期中 1–4 单元；期末没写 = 全册），
+    范围规则只在 `data/config/paper-profiles.yaml` 里，代码里没有第二份单元数组。
+    显式给了 `units` 就以调用方为准，不叠加默认值。
     """
     paper_type = _resolve_exam(exam)
     actual_seed = DEFAULT_SEED if seed is None else int(seed)
-    unit_list = _normalize_units(units)
+    requested_units = _normalize_units(units)
     if type_codes is not None:
         _check_type_filter(repo, type_codes)
     year = _resolve_academic_year(academic_year)
 
+    # V1 范围闸门先于配比查找：超出范围要报「V1 仅支持……」并退出 2，
+    # 不能被「缺配比」这类数据错误抢先（入口契约见需求基线 §2）。
+    try:
+        check_scope(repo, grade=grade, volume=volume, paper_type=paper_type)
+    except ScopeNotSupported as exc:
+        raise ScopeNotSupported(f"{_SCOPE_HINT}{exc}") from exc
+
+    profile = _profile_for(repo, grade=grade, volume=volume, paper_type=paper_type)
+    _check_profile_config(repo, profile)
+    unit_list = requested_units or list(profile.default_units or ())
+
     pools = _collect_pools(
         repo, grade=grade, volume=volume, paper_type=paper_type, units=unit_list
     )
-    profile = _profile_for(repo, grade=grade, volume=volume, paper_type=paper_type)
-    _check_profile_config(repo, profile)
 
     rng = random.Random(actual_seed)
     used: set[str] = set()
@@ -169,7 +186,7 @@ def build_paper(
         picked_by_section.append(picked_section)
 
     if gaps:
-        raise InsufficientQuestionsError(gaps)
+        raise InsufficientQuestionsError(gaps, scope=_unit_label(unit_list))
 
     # ADR 0002 §5 硬规则 2：正式产物前再断言一次（selection 已只给 approved，这里兜底）。
     assert_exportable([question for picked in picked_by_section for question in picked])
@@ -380,9 +397,24 @@ def _grade_label(grade: int, volume: int) -> str:
 
 
 def _unit_label(units: list[int]) -> str:
+    """范围文案：连续单元压成区间（`第1–4单元`），不连续用顿号（`第1、3–4单元`）。"""
     if not units:
         return _UNIT_BLANK
-    return "第" + "、".join(str(unit) for unit in units) + "单元"
+    ordered = sorted(units)
+    runs: list[str] = []
+    start = previous = ordered[0]
+    for unit in ordered[1:]:
+        if unit == previous + 1:
+            previous = unit
+            continue
+        runs.append(_run_label(start, previous))
+        start = previous = unit
+    runs.append(_run_label(start, previous))
+    return "第" + "、".join(runs) + "单元"
+
+
+def _run_label(start: int, end: int) -> str:
+    return str(start) if start == end else f"{start}–{end}"
 
 
 def _check_result(paper: Paper, profile: PaperProfile) -> None:

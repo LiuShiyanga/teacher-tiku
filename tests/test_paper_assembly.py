@@ -110,8 +110,15 @@ def write_fixture_bank(
     *,
     supply: dict[str, tuple[int, int]] | None = None,
     extra_unit6: bool = True,
+    spread_units: tuple[int, ...] = (1, 2, 3, 4),
 ) -> Path:
-    """把临时 data 目录的题库换成夹具题库（题量按供给表铺）。"""
+    """把临时 data 目录的题库换成夹具题库（题量按供给表铺）。
+
+    第七单元保留整套供给（`--units 7` 的用例要用）；`spread_units` 里的每个单元
+    再各写一份**不含 T1** 的同款供给，让「期中默认取 1–4 单元」有足够题可组。
+    T1（抄写句子）只放在第七单元：期末配比要 1 道 T1，于是「期末能选中第七单元」
+    是确定性的，不靠 random seed 抽中。
+    """
     for path in (data_root / "questions").rglob("*.yaml"):
         path.unlink()
 
@@ -123,6 +130,21 @@ def write_fixture_bank(
             index += 1
             unit7.append(_question(f"g6v1u7-{index:03d}", type_code, score, 7))
     _write_bank(data_root / "questions" / "grade-6-vol-1" / "unit-7.yaml", 7, unit7)
+
+    for unit in spread_units:
+        spread: list[dict] = []
+        index = 0
+        for type_code, (score, count) in supply.items():
+            if type_code == "T1":
+                continue
+            for _ in range(count):
+                index += 1
+                spread.append(
+                    _question(f"g6v1u{unit}-{index:03d}", type_code, score, unit)
+                )
+        _write_bank(
+            data_root / "questions" / "grade-6-vol-1" / f"unit-{unit}.yaml", unit, spread
+        )
 
     if extra_unit6:
         # 第六单元放两道 T4：用来证明 --units 真的限制了取题范围。
@@ -282,10 +304,12 @@ def test_build_paper_is_config_driven(data_copy):
 
 
 def test_insufficient_questions_reports_section_type_and_count(data_copy):
+    # 期中默认范围 1–4：只把供给铺在第一单元，缺题数才是确定值（3 道 T4）。
     write_fixture_bank(
         data_copy,
         supply={**SUPPLY, "T16": (30, 0), "T4": (2, 3)},
         extra_unit6=False,
+        spread_units=(1,),
     )
     repo = load_repository(data_copy)
 
@@ -301,6 +325,7 @@ def test_insufficient_questions_reports_section_type_and_count(data_copy):
     assert "缺 3 题" in report, report
     assert "表达" in report and "T16" in report
     assert "缺 1 题" in report, report
+    assert "范围：第1–4单元" in report, "缺题清单要写清是按哪个范围找的题"
 
 
 def test_real_repository_midterm_reports_shortfall(repo):
@@ -313,8 +338,9 @@ def test_real_repository_midterm_reports_shortfall(repo):
         )
 
     report = str(excinfo.value)
-    for expected in ("积累与运用", "阅读", "表达", "缺"):
+    for expected in ("积累与运用", "阅读", "表达", "缺", "范围：第1–4单元"):
         assert expected in report, report
+    assert "第七单元" not in report, "期中范围不该再提第七单元"
 
 
 def test_same_seed_writes_byte_identical_json(data_copy, tmp_path):
@@ -651,3 +677,174 @@ def test_invalid_academic_year_is_rejected_with_readable_message(data_copy, tmp_
     assert result.returncode == 1, result.stderr
     assert "学年" in result.stderr
     assert not out.exists()
+
+
+# --------------------------------------------------------------------------
+# LSYE-28：期中默认范围收敛到 1–4 单元 + 第七单元 paper_types 收敛为 [final]
+# --------------------------------------------------------------------------
+
+
+def _selected_units(repo, paper) -> set[int]:
+    units: set[int] = set()
+    for section in paper.sections:
+        for question in section.questions:
+            loaded = repo.by_id(question.source_id)
+            assert loaded is not None
+            units.add(loaded.question.unit)
+    return units
+
+
+def test_midterm_defaults_to_units_1_to_4(data_copy):
+    """期中不给 --units 时按配比的 default_units 取 1–4 单元，不碰第七单元。
+
+    第七单元在夹具里同样有整套 approved 供给：它没被选中只能是因为范围闸门，
+    不是因为没题。
+    """
+    write_fixture_bank(data_copy)
+    repo = load_repository(data_copy)
+
+    from teacher_tiku.assembly.paper import build_paper
+
+    for seed in (1, 7, 42):
+        paper = build_paper(
+            repo,
+            grade=6,
+            volume=1,
+            exam="midterm",
+            seed=seed,
+            academic_year="2025-2026",
+        )
+        units = _selected_units(repo, paper)
+        assert units <= {1, 2, 3, 4}, f"期中选中了范围外的单元：{sorted(units)}"
+        assert 7 not in units
+        assert paper.unit == "第1–4单元"
+
+
+def test_final_default_still_covers_the_whole_volume(data_copy):
+    """期末不给 --units 时仍是全册；T1 只在第七单元，期末必须能选中它。"""
+    write_fixture_bank(data_copy)
+    repo = load_repository(data_copy)
+
+    from teacher_tiku.assembly.paper import build_paper
+
+    paper = build_paper(
+        repo, grade=6, volume=1, exam="final", seed=9, academic_year="2025-2026"
+    )
+    assert paper.unit == "全册"
+
+    unit7 = [
+        question
+        for section in paper.sections
+        for question in section.questions
+        if repo.by_id(question.source_id).question.unit == 7
+    ]
+    assert unit7, "期末卷必须能选到第七单元的题（T1 只有第七单元有）"
+    t1 = [
+        question
+        for section in paper.sections
+        for question in section.questions
+        if repo.by_id(question.source_id).question.type_code == "T1"
+    ]
+    assert t1, "期末配比要 1 道 T1，T1 只在第七单元，必须能选中"
+    assert all(
+        repo.by_id(question.source_id).question.unit == 7 for question in t1
+    )
+
+
+def test_explicit_units_override_profile_default(data_copy):
+    """显式 --units 以用户给的为准，不叠加配比的 default_units。"""
+    write_fixture_bank(data_copy)
+    repo = load_repository(data_copy)
+
+    from teacher_tiku.assembly.paper import build_paper
+
+    paper = build_paper(
+        repo,
+        grade=6,
+        volume=1,
+        exam="midterm",
+        units=[1, 2],
+        seed=2,
+        academic_year="2025-2026",
+    )
+    assert _selected_units(repo, paper) <= {1, 2}
+    assert paper.unit == "第1–2单元"
+
+
+def test_default_units_is_config_driven(data_copy):
+    """默认单元范围是配比数据，不是代码常量：只改 YAML 就改范围。"""
+    write_fixture_bank(data_copy)
+    profile_path = data_copy / "config" / "paper-profiles.yaml"
+    raw = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+    target = next(item for item in raw["profiles"] if item["id"] == "g6v1-midterm")
+    target["default_units"] = [2]
+    profile_path.write_text(
+        yaml.safe_dump(raw, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    repo = load_repository(data_copy)
+    from teacher_tiku.assembly.paper import build_paper
+
+    paper = build_paper(
+        repo, grade=6, volume=1, exam="midterm", seed=4, academic_year="2025-2026"
+    )
+    assert _selected_units(repo, paper) == {2}
+    assert paper.unit == "第2单元"
+
+
+def test_default_units_declared_in_profiles():
+    """六上/六下的期中配比声明 1–4 单元；期末不写（= 全册）。"""
+    table = _profile_table(DATA_SRC)
+    for volume in (1, 2):
+        midterm = table.find(6, volume, "midterm")
+        assert midterm is not None
+        assert midterm.default_units == [1, 2, 3, 4], f"{volume} 册期中默认范围不对"
+        final = table.find(6, volume, "final")
+        assert final is not None
+        assert final.default_units is None, "期末不写 default_units，保持全册"
+
+
+def test_unit_7_questions_are_final_only():
+    """第七单元不在期中范围：21 道既有题的 paper_types 必须是 [final]。"""
+    raw = yaml.safe_load(
+        (DATA_SRC / "questions" / "grade-6-vol-1" / "unit-7.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+    questions = raw["questions"]
+    legacy_ids = {f"g6v1u7-{index:03d}" for index in range(1, 22)}
+    assert legacy_ids <= {question["id"] for question in questions}
+
+    for question in questions:
+        assert question["paper_types"] == ["final"], (
+            f"{question['id']} 的 paper_types 应为 [final]，实际 {question['paper_types']}"
+        )
+
+    # 只改卷型元数据：18 道人工审过的题必须保持 approved。
+    legacy = [question for question in questions if question["id"] in legacy_ids]
+    assert sum(1 for question in legacy if question["review_status"] == "approved") == 18
+
+
+def test_midterm_cli_prints_default_scope(data_copy, tmp_path):
+    write_fixture_bank(data_copy)
+    out = tmp_path / "m.json"
+    result = run_cli(
+        "--data-dir",
+        str(data_copy),
+        "build-paper",
+        "--grade",
+        "6",
+        "--volume",
+        "1",
+        "--exam",
+        "midterm",
+        "--academic-year",
+        "2025-2026",
+        "--out",
+        str(out),
+    )
+    assert result.returncode == 0, result.stderr
+    assert "第1–4单元" in result.stdout, result.stdout
+
