@@ -33,6 +33,7 @@ def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
         if question.review_status.value == "draft"
     )
     outcome = _export(data_copy, out)
+    # 期望值从仓库算，不写死整库数字：四个单元的 PR 按任何顺序合都不会互相踩红。
     assert outcome.count == len(expected_ids)
     assert outcome.snapshot_path.is_file()
 
@@ -227,12 +228,24 @@ def test_dry_run_does_not_write(tmp_path, data_copy):
 
 
 def test_review_stats_counts_three_states(tmp_path, data_copy):
-    stats = review_stats(load_repository(data_copy))
-    stat = next(
-        item for item in stats if (item.grade, item.volume, item.unit) == (6, 1, 7)
-    )
+    repo = load_repository(data_copy)
+    stats = review_stats(repo)
+    # 铺量后同一册有多个单元：按 (年级, 册, 单元) 取要验的那个单元，不假设只有一个单元。
+    by_unit = {(stat.grade, stat.volume, stat.unit): stat for stat in stats}
+    unit7 = by_unit[(6, 1, 7)]
     # LSYE-17 的验收数字：第七单元 draft 37 / approved 18 / rejected 1
-    assert (stat.draft, stat.approved, stat.rejected, stat.total) == (37, 18, 1, 56)
+    assert (unit7.draft, unit7.approved, unit7.rejected, unit7.total) == (37, 18, 1, 56)
+    # 每个单元的三个计数都必须与库里该单元的状态分布一致（不写死单元列表本身）
+    for key, stat in by_unit.items():
+        in_unit = [
+            question.review_status.value
+            for question in repo.questions()
+            if (question.grade, question.volume, question.unit) == key
+        ]
+        assert stat.draft == in_unit.count("draft")
+        assert stat.approved == in_unit.count("approved")
+        assert stat.rejected == in_unit.count("rejected")
+        assert stat.total == len(in_unit)
 
 
 def test_duplicate_row_ids_are_rejected(tmp_path, data_copy):
@@ -261,9 +274,13 @@ def test_export_filters_by_unit(tmp_path, data_copy):
 
 
 def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
-    """没有 draft 的单元是正常状态：只写表头、照常写快照，不报错。"""
-    out = tmp_path / "unit1.csv"
-    outcome = _export(data_copy, out, unit=1)
+    """没有 draft 的单元是正常状态：只写表头、照常写快照，不报错。
+
+    第一到第四单元各有自己的铺量 PR，第七单元是样例题库，都会陆续有 draft；
+    第五单元还没有题，用它当「空单元」，四个 PR 谁先合都不会把这条测试弄红。
+    """
+    out = tmp_path / "unit5.csv"
+    outcome = _export(data_copy, out, unit=5)
     assert outcome.count == 0
     assert csv_io.read_csv(out) == []
     text = out.read_text(encoding="utf-8-sig").strip()
@@ -411,9 +428,9 @@ def test_apply_detects_removed_pinyin_suffix_as_stem_edit(tmp_path, data_copy):
 def test_cli_export_empty_unit_prints_notice_and_exits_zero(tmp_path, data_copy, capsys):
     from teacher_tiku.cli.main import main
 
-    out = tmp_path / "unit1.csv"
-    code = main(["--data-dir", str(data_copy), "review", "export", "--unit", "1", "--out", str(out)])
+    out = tmp_path / "unit5.csv"
+    code = main(["--data-dir", str(data_copy), "review", "export", "--unit", "5", "--out", str(out)])
     assert code == 0
     captured = capsys.readouterr()
-    assert "第 1 单元没有待审题" in captured.out
+    assert "第 5 单元没有待审题" in captured.out
     assert csv_io.read_csv(out) == []

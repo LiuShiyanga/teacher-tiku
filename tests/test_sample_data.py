@@ -19,7 +19,7 @@ def test_sample_bank_validates_with_zero_errors(repo):
 
 
 def test_sample_scope_is_grade6_vol1_unit7(repo):
-    """样例题库的范围是六上第七单元；第二单元起是铺量数据，不是样例。"""
+    """样例题库的范围是六上第七单元；第一到第四单元是铺量数据，不是样例。"""
     questions = [question for question in repo.questions() if question.unit == 7]
     assert questions, "样例题库是空的"
     assert {question.grade for question in questions} == {6}
