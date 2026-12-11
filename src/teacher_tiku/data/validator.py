@@ -6,9 +6,12 @@
 
 from __future__ import annotations
 
+import unicodedata
+
 from teacher_tiku.data.checks import CheckContext, check_question
 from teacher_tiku.data.repository import LoadedQuestion, Repository
-from teacher_tiku.models.enums import Severity
+from teacher_tiku.models.enums import QuestionSource, Severity
+from teacher_tiku.models.knowledge import nfc
 from teacher_tiku.report import Report
 
 # 卷式规格 §4 的 V1 题型集合：缺一个都算白名单被改坏了。
@@ -35,11 +38,73 @@ def validate_repository(repo: Repository) -> Report:
 
     report.extend(_check_question_type_table(repo))
     report.extend(_check_lesson_mapping(repo))
+    report.extend(_check_stem_duplicates(repo))
 
     for item in repo.loaded:
         report.extend(_validate_one(repo, item))
 
     return report
+
+
+def normalize_stem(text: str) -> str:
+    """题干比对口径：NFC 后去掉所有标点与空白，再 casefold。
+
+    只差标点或空格的题干对老师是同一道题，算重复（LSYE-17 的去重口径）。
+    不做同义词/繁简归并：那是模型判断，不是确定性规则。
+    """
+    kept = [
+        char
+        for char in nfc(text)
+        if not char.isspace() and unicodedata.category(char)[0] not in {"P", "Z"}
+    ]
+    return "".join(kept).casefold()
+
+
+def _check_stem_duplicates(repo: Repository) -> list:
+    """生成题的题干不得与同（册 / 单元 / 课文 / 题型）下的任何题重复。
+
+    为什么只约束 `source: generated`：既有题是人工审过的，本任务的硬约束是
+    「不改既有题的任何字段」，所以历史重复（例如 014/015 的同一句提示不同填空）
+    不追溯；但生成流程不许再产出一道与它们撞车的新题。每题只跟「id 更小的题 +
+    全部非生成题」比，一道重复只报一次。
+    """
+    from teacher_tiku.report import Issue
+
+    groups: dict[tuple[int, int, int, str, str], list[LoadedQuestion]] = {}
+    for item in repo.loaded:
+        question = item.question
+        key = (question.grade, question.volume, question.unit, question.lesson, question.type_code)
+        groups.setdefault(key, []).append(item)
+
+    issues: list[Issue] = []
+    for (_, _, _, lesson, type_code), items in groups.items():
+        for item in items:
+            question = item.question
+            if question.source is not QuestionSource.GENERATED:
+                continue
+            stem_key = normalize_stem(question.stem)
+            if not stem_key:
+                continue
+            rivals = [
+                other
+                for other in items
+                if other is not item
+                and (other.question.source is not QuestionSource.GENERATED
+                     or other.question.id < question.id)
+                and normalize_stem(other.question.stem) == stem_key
+            ]
+            if not rivals:
+                continue
+            issues.append(
+                Issue(
+                    Severity.ERROR,
+                    f"{item.rel}#{question.id}",
+                    f"题干与 {'、'.join(other.question.id for other in rivals)} 重复"
+                    f"（{lesson}·{type_code} 下同题干算重复，只差标点或空格也算）",
+                    "stem.duplicate",
+                )
+            )
+    return issues
 
 
 def _validate_one(repo: Repository, item: LoadedQuestion) -> list:

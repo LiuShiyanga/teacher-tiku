@@ -10,14 +10,20 @@
 from __future__ import annotations
 
 import datetime as _dt
+import re
+from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
 
 import yaml
 
+from teacher_tiku.models.question import QUESTION_ID_RE
+
 _BLOCK_START = "  - id:"
 _FIELD_INDENT = "    "
+# 题目块与材料块都是 2 空格缩进的 `- id:`，靠 id 格式区分（题 g… / 材料 m-g…）。
+_BLOCK_ID_RE = re.compile(r"^\s*-\s*id:\s*(?P<id>\S+)\s*$")
 
 
 def _plain(value: Any) -> Any:
@@ -142,3 +148,90 @@ def _comparable(value: Any) -> Any:
     if isinstance(value, list):
         return [_comparable(item) for item in value]
     return value
+
+
+# ---- 幂等追加：题库铺量的写入步骤（LSYE-17） ------------------------------
+
+
+@dataclass
+class AppendOutcome:
+    """一次追加的结果：`added` 是真正写进去的 id，`skipped` 是已存在而跳过的 id。"""
+
+    added: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
+
+    def render(self) -> str:
+        parts: list[str] = []
+        if self.added:
+            parts.append(f"新增 {len(self.added)} 题：{'、'.join(self.added)}")
+        if self.skipped:
+            parts.append(f"跳过已存在 {len(self.skipped)} 题：{'、'.join(self.skipped)}")
+        return "；".join(parts) or "没有题目可追加"
+
+
+def question_ids_in(text: str) -> list[str]:
+    """按出现顺序列出文本里的**题目** id（跳过 `m-` 开头的材料块）。"""
+    ids: list[str] = []
+    for line in text.split("\n"):
+        match = _BLOCK_ID_RE.match(line)
+        if match:
+            candidate = match.group("id").strip("'\"")
+            if QUESTION_ID_RE.match(candidate):
+                ids.append(candidate)
+    return ids
+
+
+def append_question_blocks(path: Path, blocks: Iterable[str]) -> AppendOutcome:
+    """把生成好的 YAML 题目块追加到单元文件末尾；文件里已有的 id 一律跳过。
+
+    幂等是硬要求（LSYE-17）：同一次生成跑两遍，第二遍必须**一个字节都不改**文件
+    ——否则导出过的待审 CSV 快照会白白失效。所以「没有新题」时不重写文件。
+
+    写入前先整体重新解析 YAML、核对题目 id 序列；对不上就把原文写回去并抛错
+    ——宁可失败，不要写坏题库（与 `write_question_fields` 同一个原则）。
+    """
+    original = path.read_text(encoding="utf-8-sig")
+    known = question_ids_in(original)
+    known_set = set(known)
+    accepted: list[str] = []
+    added: list[str] = []
+    skipped: list[str] = []
+
+    for block in blocks:
+        text = block.strip("\n")
+        if not text.strip():
+            raise ValueError("追加的题目块是空的")
+        first_line = text.split("\n", 1)[0]
+        match = _BLOCK_ID_RE.match(first_line)
+        if match is None:
+            raise ValueError(f"追加的题目块必须以 `- id:` 开头，实际是：{first_line!r}")
+        question_id = match.group("id").strip("'\"")
+        if not QUESTION_ID_RE.match(question_id):
+            raise ValueError(f"追加的题目块 id 格式非法：{question_id!r}，应形如 g6v1u7-022")
+        if question_id in known_set:
+            skipped.append(question_id)
+            continue
+        known_set.add(question_id)
+        accepted.append(text)
+        added.append(question_id)
+
+    if not accepted:
+        return AppendOutcome(added=[], skipped=skipped)
+
+    new_text = original.rstrip("\n") + "\n\n" + "\n\n".join(accepted) + "\n"
+    _write_appended(path, original, new_text, expected_ids=[*known, *added])
+    return AppendOutcome(added=added, skipped=skipped)
+
+
+def _write_appended(path: Path, original: str, new_text: str, *, expected_ids: list[str]) -> None:
+    path.write_text(new_text, encoding="utf-8", newline="\n")
+    try:
+        payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("追加后文件不再是 YAML 映射")
+        actual = [str(item.get("id")) for item in payload.get("questions") or []]
+        if actual != expected_ids:
+            raise ValueError(f"追加后题目 id 序列对不上：期望 {expected_ids}，实际 {actual}")
+    except Exception:
+        path.write_text(original, encoding="utf-8", newline="\n")
+        raise

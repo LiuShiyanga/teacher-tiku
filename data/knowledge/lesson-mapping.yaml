@@ -39,6 +39,8 @@ mappings:
     unit: 7
     lesson: 京剧趣谈
     knowledge_points:
+      - pinyin-tone
+      - char-write
       - word-meaning
       - read-extract
 

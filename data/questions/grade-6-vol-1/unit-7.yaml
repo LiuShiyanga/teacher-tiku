@@ -484,3 +484,771 @@ questions:
     reviewed_by: 刘老师
     reviewed_at: 2026-12-11
     created_at: 2026-12-11
+
+  - id: g6v1u7-022
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《伯牙鼓琴》）
+    pinyin_hints: [gǔ qín, liú shuǐ, pò qín, jué xián, zhōng shēn, shàn zāi]
+    answer_blanks: [鼓琴, 流水, 破琴, 绝弦, 终身, 善哉]
+    answer: 鼓琴；流水；破琴；绝弦；终身；善哉
+    explanation: 六个词都出自《伯牙鼓琴》。「鼓琴」的「鼓」是弹奏，不是打鼓；「绝弦」的「绝」是扯断，「弦」是琴弦，左边是弓字旁；「终身」的「终」是绞丝旁；「善哉」的「哉」读 zāi，不读 zhāi。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-023
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《书戴嵩画牛》）
+    pinyin_hints: [shū huà, yù zhóu, mù tóng, liǎng gǔ, diào wěi, bì nǚ]
+    answer_blanks: [书画, 玉轴, 牧童, 两股, 掉尾, 婢女]
+    answer: 书画；玉轴；牧童；两股；掉尾；婢女
+    explanation: 「轴」是车字旁，指卷轴，读 zhóu；「股」在「两股间」里是大腿，不是屁股；「掉尾」的「掉」是摇动、摆动，不是掉落；「婢女」的「婢」是女字旁，读 bì。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-024
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-duoyin, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意多音字的读音）
+    pinyin_hints: [chǔ shì, yī zhóu, zì suí, gǔ yǔ, suǒ bǎo, dòu niú]
+    answer_blanks: [处士, 一轴, 自随, 古语, 所宝, 斗牛]
+    answer: 处士；一轴；自随；古语；所宝；斗牛
+    explanation: 「处士」的「处」读 chǔ，指有才德而隐居不仕的人，不读 chù；「斗牛」的「斗」读 dòu，是相斗的意思，不读 dǒu；「所宝」的「宝」在这里作动词，意思是珍藏。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-025
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，出自《月光曲》）
+    pinyin_hints: [máo wū, pí xié, chún shú, yōu jìng, shī míng, jì lù]
+    answer_blanks: [茅屋, 皮鞋, 纯熟, 幽静, 失明, 记录]
+    answer: 茅屋；皮鞋；纯熟；幽静；失明；记录
+    explanation: 「茅屋」的「茅」是草字头，不要写成「矛」；「纯熟」的「纯」是绞丝旁，指技艺熟练；「幽静」的「幽」是半包围结构，里面是「山」；「记录」的「录」下半部分是「水」的变形。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-026
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，描写联想中的画面）
+    pinyin_hints: [wēi bō lín lín, shà shí jiān, shuǐ tiān xiāng jiē, yín guāng, jù làng, duàn duàn xù xù]
+    answer_blanks: [微波粼粼, 霎时间, 水天相接, 银光, 巨浪, 断断续续]
+    answer: 微波粼粼；霎时间；水天相接；银光；巨浪；断断续续
+    explanation: 「粼粼」是米字旁加「粦」，形容水清澈；「霎时间」的「霎」是雨字头，表示极短的时间；「水天相接」写海面与天空连成一片；「断断续续」的「续」是绞丝旁；「巨浪」的「巨」是独体字，不要写成「臣」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-027
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意人名、地名的写法）
+    pinyin_hints: [bèi duō fēn, lái yīn hé, máng gū niáng, xiōng mèi, yuè guāng, gāng qín]
+    answer_blanks: [贝多芬, 莱茵河, 盲姑娘, 兄妹, 月光, 钢琴]
+    answer: 贝多芬；莱茵河；盲姑娘；兄妹；月光；钢琴
+    explanation: 「贝多芬」是德国音乐家，「芬」是草字头；「莱茵河」的「莱」「茵」都是草字头，「茵」不要写成「因」；「盲姑娘」的「盲」是目字底，指眼睛看不见；「钢琴」的「钢」是金字旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-028
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，出自《京剧趣谈》）
+    pinyin_hints: [mǎ biān, liàng xiàng, xū nǐ, dào jù, yǎn yuán, wǔ tái]
+    answer_blanks: [马鞭, 亮相, 虚拟, 道具, 演员, 舞台]
+    answer: 马鞭；亮相；虚拟；道具；演员；舞台
+    explanation: 「马鞭」的「鞭」是革字旁；「亮相」的「亮」不要写成「谅」，指演员上下场或表演中摆出的静止造型；「虚拟」的「拟」是提手旁；「道具」的「具」里面是三横。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-029
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，戏曲舞台上的常用词）
+    pinyin_hints: [jīng jù, luó gǔ, zào xíng, guān zhòng, biǎo yǎn, jīng cǎi]
+    answer_blanks: [京剧, 锣鼓, 造型, 观众, 表演, 精彩]
+    answer: 京剧；锣鼓；造型；观众；表演；精彩
+    explanation: 「京剧」的「剧」是立刀旁；「锣鼓」的「锣」是金字旁；「造型」的「型」下面是「土」，不是「王」；「精彩」的「彩」是彩色的彩，不要写成「采」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-030
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。伯牙鼓琴，志在太山，锺子期听出琴声里有（wēi é）的泰山；伯牙志在流水，锺子期又听出（shāng shāng）的流水声。锺子期死后，伯牙破琴绝弦，因为他觉得世上再没有值得他为之弹琴的人，两人从此成了千古传诵的（zhī yīn）。
+    pinyin_hints: [wēi é, shāng shāng, zhī yīn]
+    answer_blanks: [巍峨, 汤汤, 知音]
+    answer: 巍峨；汤汤；知音
+    explanation: 「巍峨」写泰山的高大，「峨」是山字旁，不要写成「娥」；「汤汤」在文言里读 shāng shāng，形容水流大而急，不读 tāng tāng；「知音」指真正了解自己的人，出自伯牙、锺子期的故事。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-031
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。一天夜晚，贝多芬在（yōu jìng）的小路上散步，忽然听到一阵（duàn duàn xù xù）的钢琴声。他走进茅屋，为盲姑娘弹起琴来，兄妹俩听得（táo zuì）了，仿佛看到了月光下的大海。
+    pinyin_hints: [yōu jìng, duàn duàn xù xù, táo zuì]
+    answer_blanks: [幽静, 断断续续, 陶醉]
+    answer: 幽静；断断续续；陶醉
+    explanation: 「幽静」写环境幽雅安静，「幽」是半包围结构；「断断续续」写琴声时有时无，「续」是绞丝旁；「陶醉」表示沉浸在某种境界或感受里，「醉」是酉字旁，不要写成「碎」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-032
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, wenyan-meaning]
+    stem: 「善哉乎鼓琴」中「善哉」的意思是（　　）。
+    options: [好啊, 善良啊, 擅长啊, 好听的琴声]
+    answer: A
+    explanation: 「善哉」是赞叹之词，意思是「好啊」。「善」在文言里常表示「好」，「哉」是语气词；不能按现代汉语理解成「善良」或「擅长」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-033
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [wenyan-meaning, word-meaning]
+    stem: 「尾搐入两股间」的意思是（　　）。
+    options: [尾巴抽缩着夹在两条大腿中间, 尾巴翘起来，两条腿分开, 尾巴垂到地上，两条腿并拢, 尾巴用力甩动，抽打两条腿]
+    answer: A
+    explanation: 「搐」是抽缩，「股」是大腿，「两股间」指两条大腿中间。牛相斗时力气用在角上，尾巴夹在两腿之间，所以牧童说戴嵩画的牛「掉尾而斗」是错的。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-034
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《月光曲》中，贝多芬弹完一曲后又弹了一曲，原因是（　　）。
+    options: [他被盲姑娘的懂事和对音乐的渴望打动了, 兄妹俩请他再弹一首, 他想多挣一些钱, 他想试试这架旧钢琴的音色]
+    answer: A
+    explanation: 盲姑娘听出弹琴的人就是贝多芬，却没有提任何要求；贝多芬被她的懂事和对音乐的渴望打动，主动说「我再给您弹一首吧」。所以不是兄妹俩请求，也不是为了挣钱或试琴。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-035
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 《京剧趣谈》中，演员只拿一根马鞭，观众就能看出人物在骑马飞奔，这是因为京剧（　　）。
+    options: [道具是虚拟的，讲究以虚代实, 道具做得特别逼真, 演员真的会骑马, 舞台上不允许出现真马]
+    answer: A
+    explanation: 京剧舞台上的马鞭是虚拟的道具：一根马鞭加上演员的动作，就能表现人物骑马飞奔。这正是京剧「以虚代实」的特点，不是靠道具逼真，也不是真的把马牵上台。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-036
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [idiom-usage]
+    stem: 「高山流水」这个成语出自（　　）。
+    options: [伯牙与锺子期的故事, 苏轼与牧童的故事, 贝多芬与盲姑娘的故事, 梅兰芳学戏的故事]
+    answer: A
+    explanation: 「高山流水」出自《伯牙鼓琴》：伯牙志在太山、流水，锺子期都能听出来。后来用「高山流水」比喻知音难觅或乐曲高妙。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-037
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [idiom-usage]
+    stem: 下列成语中，与音乐无关的一项是（　　）。
+    options: [天籁之音, 余音绕梁, 巧夺天工, 黄钟大吕]
+    answer: C
+    explanation: 「天籁之音」「余音绕梁」「黄钟大吕」都形容音乐或声音；「巧夺天工」形容人工技艺精巧胜过天然，多用于工艺品、建筑，与音乐无关。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-038
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「锺子期」中「锺」的读音是（　　）。
+    options: [zhōng, zhǒng, chōng, zhòng]
+    answer: A
+    explanation: 「锺」读 zhōng，是「钟」的异体写法，《伯牙鼓琴》里写「锺子期」。不要受「种」「重」等字影响读成 zhǒng、zhòng。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-039
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「蜀中有杜处士」中「处士」指的是（　　）。
+    options: [有才德而隐居不仕的人, 做官的人, 读书人, 画师]
+    answer: A
+    explanation: 「处士」指有才德而隐居不仕的人。「处」读 chǔ，是居住、隐居的意思；不能理解成做官的人或画师。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-040
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「恬静」中「恬」的读音是（　　）。
+    options: [tián, guā, kuò, tiǎn]
+    answer: A
+    explanation: 「恬」读 tián，是竖心旁，表示安静、安然，如「恬静」「恬淡」。不要因为右边是「舌」就读成 guā 或 kuò。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-041
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「戛然而止」中「戛然」的意思是（　　）。
+    options: [声音突然停止的样子, 慢慢消失的样子, 十分响亮的样子, 断断续续的样子]
+    answer: A
+    explanation: 「戛然」形容声音突然中止，「戛然而止」就是声音突然停下来。「戛」读 jiá，不要读成 gā。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-042
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「有板有眼」中「板」和「眼」指的是（　　）。
+    options: [戏曲中的节拍, 木板和眼睛, 表情和眼神, 舞台和道具]
+    answer: A
+    explanation: 「板」「眼」是戏曲音乐里的节拍：强拍为「板」，弱拍为「眼」。「有板有眼」原指唱腔合乎节拍，后来比喻说话做事有条理。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-043
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：幽静　清幽。夜晚的莱茵河畔十分（　　）；贝多芬的琴声从茅屋里飘出来，显得格外（　　）。
+    answer_blanks: [幽静, 清幽]
+    answer: 幽静；清幽
+    explanation: 「幽静」写环境幽雅安静，多指地方；「清幽」写景色清静幽美，带有美好、清雅的意味。两个词都指安静，但搭配对象不同：河畔的小路用「幽静」，琴声的意境用「清幽」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-044
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：虚拟　虚假。京剧舞台上的马鞭是（　　）的道具，却能表现真实的生活场景。
+    answer: 虚拟
+    explanation: 「虚拟」指虚构、模拟，是中性词，戏曲舞台上用假道具表现真生活正是「虚拟」；「虚假」指不真实、虚伪，带贬义，不能用来夸京剧的表演手法。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-045
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：功夫　工夫。京剧演员的（　　）很深，一个「亮相」就要练上好几年。
+    answer: 功夫
+    explanation: 「功夫」指本领、造诣，也指武术；「工夫」指时间、空闲。句中说的是演员的本领深，所以用「功夫」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-046
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [idiom-usage]
+    stem: 选词填空：画龙点睛　锦上添花。这篇文章的结尾只有一句话，却点明了全文的主旨，起了（　　）的作用。
+    answer: 画龙点睛
+    explanation: 「画龙点睛」比喻在关键处加上一笔，使内容更加传神；「锦上添花」比喻在美好的基础上再增添美好。结尾一句点明主旨，是「画龙点睛」，不是「锦上添花」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-047
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：方鼓琴而志在太山，锺子期曰：「善哉乎鼓琴，巍巍乎若太山。」　　　　，锺子期又曰：「善哉乎鼓琴，汤汤乎若流水。」（《伯牙鼓琴》）
+    answer: 少选之间而志在流水
+    explanation: 「少选之间」指一会儿、不久；伯牙心里转而想着流水，锺子期又听出来了。默写时「少选」不要写成「少倾」，「志在流水」不要漏掉「志在」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-048
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：伯牙鼓琴，　　　　。（《伯牙鼓琴》）
+    answer: 锺子期听之
+    explanation: 课文开头是「伯牙鼓琴，锺子期听之」，写伯牙弹琴、锺子期听琴。「锺」不要写成「钟」，课文用的是「锺」字。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-049
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：有戴嵩《牛》一轴，尤所爱，　　　　，常以自随。（《书戴嵩画牛》）
+    answer: 锦囊玉轴
+    explanation: 「锦囊玉轴」指用锦缎做的袋子装画、用玉石做画轴，写杜处士对这幅画的珍爱。默写时不要写成「锦囊玉袖」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-050
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：牧童拊掌大笑，曰：「此画斗牛也。牛斗，力在角，　　　　，今乃掉尾而斗，谬矣。」（《书戴嵩画牛》）
+    answer: 尾搐入两股间
+    explanation: 这句话是牧童指出画错的理由：牛相斗时力气用在角上，尾巴抽缩着夹在两条大腿中间。「搐」读 chù，是抽缩的意思，容易误写成「畜」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-051
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-translate, wenyan-meaning]
+    stem: 用自己的话说说下面句子的意思：方鼓琴而志在太山，锺子期曰：「善哉乎鼓琴，巍巍乎若太山。」
+    answer: 伯牙弹琴的时候，心里想着高山，锺子期说：「弹得真好啊！琴声高亢激越，像巍峨的泰山一样。」
+    explanation: 「方」是正在，「志在太山」是心里想着高山，「善哉」是赞叹，「若」是像。翻译要把「巍巍乎」的高大样子说出来，不能只写「像太山」。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-052
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-translate, wenyan-meaning]
+    stem: 用自己的话说说下面句子的意思：此画斗牛也。牛斗，力在角，尾搐入两股间，今乃掉尾而斗，谬矣。
+    answer: 这幅画画的是斗牛。牛相斗时，力气用在角上，尾巴抽缩着夹在两条大腿中间；现在画上的牛却翘着尾巴相斗，画错了。
+    explanation: 「乃」是却，「掉尾」是翘起尾巴，「谬」是错。「尾搐入两股间」要译出抽缩、夹的意思，不能只写「尾巴在两腿间」。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-053
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-translate, wenyan-meaning]
+    stem: 用自己的话说说下面句子的意思：古语有云：「耕当问奴，织当问婢。」不可改也。
+    answer: 古语说：「耕田的事应当问农夫，织布的事应当问婢女。」这个道理是不能改变的。
+    explanation: 「奴」指耕田的男仆，可译作农夫；「婢」指织布的女仆；「当」是应当；「不可改」是不能改变。这句话的道理是做事要向内行请教。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-054
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：一天夜晚，贝多芬在幽静的小路上散步时，忽然听到一阵断断续续的、时断时续的琴声。
+    answer: 一天夜晚，贝多芬在幽静的小路上散步时，忽然听到一阵断断续续的琴声。
+    explanation: 病因是语义重复：「断断续续」和「时断时续」意思相同，不能并列修饰同一个「琴声」，删去其中一个即可。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-055
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：贝多芬走进茅屋，座在旧钢琴前面，按起琴建来。盲姑娘听得入了谜，仿拂看到了月光下的大海。
+    answer_blanks: [坐, 键, 迷, 佛]
+    answer: 坐；键；迷；佛
+    explanation: 「座」是名词（座位），这里应是动词「坐」；「琴建」应为「琴键」，键是金字旁；「入了谜」应为「入了迷」，迷是入迷的迷；「仿拂」应为「仿佛」，佛读 fú。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
+
+  - id: g6v1u7-056
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 口语交际·聊聊书法
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [idiom-usage]
+    stem: 同学小林练了半年楷书，觉得进步太慢，想放弃。请你用几句话劝劝他，要求用上一个成语，语气要真诚。
+    answer: 小林，练字就像盖房子打地基，急不得。王羲之练字把池水都染黑了，才练出「入木三分」的笔力。只要坚持下去，你一定能看到自己的进步，别放弃！
+    explanation: 评分要点：①有称呼，语气真诚；②说清练字要慢慢积累的道理；③用上一个成语（如「持之以恒」「锲而不舍」「入木三分」）；④语言连贯，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T23:26:39
+    created_at: 2026-12-11
