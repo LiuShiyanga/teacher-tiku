@@ -56,25 +56,36 @@ _TR_HEIGHT_SUCCESSORS = (
 )
 
 
-def _border(side: str, *, visible: bool, size_eighth_pt: int, color: str) -> object:
-    """一个 `w:<side>` 边框元素；不可见的边也显式写 `w:val="none"`，避免继承样式。"""
+def _border(side: str, *, val: str, size_eighth_pt: int, color: str) -> object:
+    """一个 `w:<side>` 边框元素；不可见的边显式写 `w:val="none"`，避免继承样式。"""
     element = OxmlElement(f"w:{side}")
-    element.set(qn("w:val"), "single" if visible else "none")
+    element.set(qn("w:val"), val)
     element.set(qn("w:sz"), str(size_eighth_pt))
     element.set(qn("w:space"), "0")
     element.set(qn("w:color"), color)
     return element
 
 
+def _side_style(side: str, drawn: set[str], dashed: set[str]) -> str:
+    if side not in drawn:
+        return "none"
+    return "dashed" if side in dashed else "single"
+
+
 def set_table_borders(
     table: object,
     drawn: Iterable[str] = BORDER_SIDES,
     *,
+    dashed: Iterable[str] = (),
     size_eighth_pt: int = 6,
     color: str = "000000",
 ) -> None:
-    """设置表格外框与内线；`drawn` 里没有的边显式关掉。"""
+    """设置表格外框与内线；`drawn` 里没有的边显式关掉，`dashed` 里的边画虚线。
+
+    田字格就是「外框实线 + 中间十字虚线」：`drawn=BORDER_SIDES, dashed=("insideH", "insideV")`。
+    """
     drawn_sides = set(drawn)
+    dashed_sides = set(dashed)
     tbl_pr = table._tbl.tblPr  # type: ignore[attr-defined]
     old = tbl_pr.find(qn("w:tblBorders"))
     if old is not None:
@@ -84,7 +95,7 @@ def set_table_borders(
         borders.append(
             _border(
                 side,
-                visible=side in drawn_sides,
+                val=_side_style(side, drawn_sides, dashed_sides),
                 size_eighth_pt=size_eighth_pt,
                 color=color,
             )
@@ -96,11 +107,13 @@ def set_cell_borders(
     cell: object,
     drawn: Iterable[str] = BORDER_SIDES,
     *,
+    dashed: Iterable[str] = (),
     size_eighth_pt: int = 6,
     color: str = "000000",
 ) -> None:
     """设置单个单元格的边框（只画 `drawn` 里的边，其余显式 none）。"""
     drawn_sides = set(drawn)
+    dashed_sides = set(dashed)
     tc_pr = cell._tc.get_or_add_tcPr()  # type: ignore[attr-defined]
     old = tc_pr.find(qn("w:tcBorders"))
     if old is not None:
@@ -110,7 +123,7 @@ def set_cell_borders(
         borders.append(
             _border(
                 side,
-                visible=side in drawn_sides,
+                val=_side_style(side, drawn_sides, dashed_sides),
                 size_eighth_pt=size_eighth_pt,
                 color=color,
             )
@@ -146,16 +159,19 @@ def set_fixed_table_layout(table: object, widths_cm: Sequence[float]) -> None:
             cell.width = Cm(width)
 
 
+def set_row_cant_split(row: object) -> None:
+    """禁止这一行跨页切开（`w:cantSplit`）；行高仍由内容决定。"""
+    tr_pr = row._tr.get_or_add_trPr()  # type: ignore[attr-defined]
+    if tr_pr.find(qn("w:cantSplit")) is None:
+        tr_pr.insert_element_before(OxmlElement("w:cantSplit"), *_TR_HEIGHT_SUCCESSORS)
+
+
 def set_row_exact_height(
     row: object, height_cm: float, *, cant_split: bool = True
 ) -> None:
     """固定行高（`w:trHeight` EXACTLY）；`cantSplit` 保证一行不被跨页切开。"""
     if cant_split:
-        tr_pr = row._tr.get_or_add_trPr()  # type: ignore[attr-defined]
-        if tr_pr.find(qn("w:cantSplit")) is None:
-            tr_pr.insert_element_before(
-                OxmlElement("w:cantSplit"), *_TR_HEIGHT_SUCCESSORS
-            )
+        set_row_cant_split(row)
     row.height = Cm(height_cm)  # type: ignore[attr-defined]
     row.height_rule = WD_ROW_HEIGHT_RULE.EXACTLY  # type: ignore[attr-defined]
 

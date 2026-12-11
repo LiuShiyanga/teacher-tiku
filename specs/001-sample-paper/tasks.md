@@ -23,7 +23,7 @@
 - [x] T004 [US1] 读 YAML → `SamplePaper`，含字段校验与中文报错，in `src/teacher_tiku/data/sample.py`
 - [x] T005 [US1] `SamplePaper` → `Paper`，固定顺序组卷，in `src/teacher_tiku/assembly/sample.py`
 - [x] T006 [US1] `Paper` → `.docx`：卷头、3 大题、9 小题、田字格、四线三格、页脚 `PAGE` / `NUMPAGES` 域、`w:rFonts/@w:eastAsia`，in `src/teacher_tiku/render/docx.py`（唯一允许碰 OOXML）
-- [ ] T007 [US1] CLI 子命令 `build-sample-paper --out`，in `src/teacher_tiku/cli/main.py`；补 `[project.scripts]` 入口与打包配置，使 `uv run teacher-tiku` 可用；`uv run pytest -q` 转绿（green 证据贴 PR）
+- [x] T007 [US1] CLI 子命令 `build-sample-paper --out`，in `src/teacher_tiku/cli/main.py`；补 `[project.scripts]` 入口与打包配置，使 `uv run teacher-tiku` 可用；`uv run pytest -q` 转绿（green 证据贴 PR）
 
 ## Phase 3：验收
 

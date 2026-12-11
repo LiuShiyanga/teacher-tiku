@@ -48,6 +48,10 @@ class Layout:
     # 答题横线：单行表格下边框，行高即答题间距（ADR 0001 §8.1 R6）
     answer_line_cm: float = 0.9
 
+    # 一行并排放几道「小作答区」题（田字格 / 四线三格）。按 owner 2026-12-11 的排版要求：
+    # 一行一题、整页空白不可接受；3 列是 A4 2cm 页边距下每格约 5.6cm 的暂定值。
+    compact_columns: int = 3
+
     # 中文字体：标题黑体、正文楷体、拼音宋体（ADR 0001 §8.3 第 4 条）。
     # `*_latin` 只影响西文/数字字形；中文必须靠 w:rFonts/@w:eastAsia，否则回退。
     font_title: str = "黑体"

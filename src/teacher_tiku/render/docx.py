@@ -12,7 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from docx import Document
-from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
@@ -197,6 +197,10 @@ def _write_section(
             size_pt=layout.instruction_size_pt,
         )
 
+    if _is_compact(paper_section, layout):
+        _write_compact_questions(document, paper_section.questions, layout)
+        return
+
     previous_has_area = False
     for question in paper_section.questions:
         _write_question(
@@ -210,6 +214,55 @@ def _write_section(
             ),
         )
         previous_has_area = question.answer_area is not AnswerArea.NONE
+
+
+# 作答区小的题型：一行可以并排放多题（配合 Layout.compact_columns）。
+_COMPACT_AREAS = frozenset({AnswerArea.TIANZIGE, AnswerArea.PINYIN_GRID})
+
+
+def _is_compact(paper_section: PaperSection, layout: Layout) -> bool:
+    """田字格 / 四线三格这类小作答区，一行放多题，避免「一行只放一题、整页空白」。"""
+    return (
+        layout.compact_columns > 1
+        and len(paper_section.questions) > 1
+        and all(q.answer_area in _COMPACT_AREAS for q in paper_section.questions)
+    )
+
+
+def _write_compact_questions(
+    document: object, questions: list[Question], layout: Layout
+) -> None:
+    """把同一大题的多个小题并排放进一张无边框表格：每格一题（题干 + 作答区）。"""
+    columns = min(layout.compact_columns, len(questions))
+    rows = -(-len(questions) // columns)
+    cell_width_cm = layout.content_width_cm / columns
+
+    table = document.add_table(rows=rows, cols=columns)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(table, [cell_width_cm] * columns)
+    ooxml.set_table_zero_margins(table)
+    ooxml.set_table_borders(table, drawn=())
+    for table_row in table.rows:
+        ooxml.set_row_cant_split(table_row)
+
+    for index, question in enumerate(questions):
+        cell = table.cell(index // columns, index % columns)
+        paragraph = cell.paragraphs[0]
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(0)
+        ooxml.add_run(
+            paragraph,
+            f"{question.number}. {question.stem}",
+            east_asia=layout.font_body,
+            latin=layout.font_body_latin,
+            size_pt=layout.question_size_pt,
+        )
+        _write_answer_area(
+            cell,
+            question,
+            layout,
+            width_cm=cell_width_cm - 0.2,
+            center=True,
+        )
 
 
 def _write_question(
@@ -226,23 +279,35 @@ def _write_question(
         latin=layout.font_body_latin,
         size_pt=layout.question_size_pt,
     )
-    _write_answer_area(document, question, layout)
+    _write_answer_area(document, question, layout, width_cm=layout.content_width_cm)
 
 
-def _write_answer_area(document: object, question: Question, layout: Layout) -> None:
-    """按 `answer_area` 画作答区。"""
+def _write_answer_area(
+    container: object,
+    question: Question,
+    layout: Layout,
+    *,
+    width_cm: float,
+    center: bool = False,
+) -> None:
+    """按 `answer_area` 画作答区；`container` 可以是文档，也可以是表格单元格。"""
     area = question.answer_area
     if area is AnswerArea.NONE:
         return
     if area is AnswerArea.LINE:
-        _add_answer_line(document, layout)
+        _add_answer_line(container, layout)
         return
     if area is AnswerArea.TIANZIGE:
         # 田字格数量 = 答案字数：卷面按答案长度留格（“看拼音写词语”的常规版式）。
-        _add_tianzige(document, _text_length(question.answer), layout)
+        _add_tianzige(container, _text_length(question.answer), layout, center=center)
         return
     if area is AnswerArea.PINYIN_GRID:
-        _add_pinyin_grid(document, layout)
+        _add_pinyin_grid(
+            container,
+            layout,
+            width_cm=min(layout.pinyin_width_cm, width_cm),
+            center=center,
+        )
         return
     raise UnsupportedAnswerAreaError(
         f"第 {question.number} 题的作答区「{area}」还没实现：本 feature 只渲染"
@@ -267,16 +332,20 @@ def _add_answer_line(document: object, layout: Layout) -> None:
     )
 
 
-def _add_tianzige(document: object, boxes: int, layout: Layout) -> None:
-    """田字格：外框 + 居中十字（2×2 表格 + insideH/insideV），不得有对角线。
+def _add_tianzige(
+    container: object, boxes: int, layout: Layout, *, center: bool = False
+) -> None:
+    """田字格：外框实线 + 居中十字虚线（2×2 表格 + insideH/insideV），不得有对角线。
 
     多个字时用一层无边框表格横排多个 2×2 田字格；每个田字格整格 1.5cm（暂定）。
     """
     grid_cm = layout.tianzi_cell_cm * 2
-    outer = document.add_table(rows=1, cols=boxes)  # type: ignore[attr-defined]
+    outer = container.add_table(rows=1, cols=boxes)  # type: ignore[attr-defined]
     ooxml.set_fixed_table_layout(outer, [grid_cm] * boxes)
     ooxml.set_table_zero_margins(outer)
     ooxml.set_table_borders(outer, drawn=())
+    if center:
+        outer.alignment = WD_TABLE_ALIGNMENT.CENTER
     outer_row = outer.rows[0]
     ooxml.set_row_exact_height(outer_row, grid_cm, cant_split=True)
 
@@ -287,18 +356,31 @@ def _add_tianzige(document: object, boxes: int, layout: Layout) -> None:
             grid, [layout.tianzi_cell_cm, layout.tianzi_cell_cm]
         )
         ooxml.set_table_zero_margins(grid)
-        ooxml.set_table_borders(grid, size_eighth_pt=_GRID_LINE_EIGHTH_PT)
+        # 外框实线、中间十字虚线（owner 2026-12-11 要求）。
+        ooxml.set_table_borders(
+            grid,
+            dashed=("insideH", "insideV"),
+            size_eighth_pt=_GRID_LINE_EIGHTH_PT,
+        )
         for grid_row in grid.rows:
             ooxml.set_row_exact_height(grid_row, layout.tianzi_cell_cm, cant_split=True)
         # Word 要求单元格最后是一个段落；缩到最小，避免把 1.5cm 的格撑高。
         _shrink_paragraph(outer_cell.paragraphs[-1])
 
 
-def _add_pinyin_grid(document: object, layout: Layout) -> None:
+def _add_pinyin_grid(
+    container: object,
+    layout: Layout,
+    *,
+    width_cm: float,
+    center: bool = False,
+) -> None:
     """四线三格：4 行等高、3 段等距的拼音格（ADR 0001 §8.2 的 0.40cm 规格）。"""
-    grid = document.add_table(rows=4, cols=1)  # type: ignore[attr-defined]
-    ooxml.set_fixed_table_layout(grid, [layout.pinyin_width_cm])
+    grid = container.add_table(rows=4, cols=1)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(grid, [width_cm])
     ooxml.set_table_zero_margins(grid)
+    if center:
+        grid.alignment = WD_TABLE_ALIGNMENT.CENTER
     # 只画上边框与 3 条内线：4 条横线、3 段等距；不画左右与下边框。
     ooxml.set_table_borders(
         grid, drawn=("top", "insideH"), size_eighth_pt=_GRID_LINE_EIGHTH_PT
