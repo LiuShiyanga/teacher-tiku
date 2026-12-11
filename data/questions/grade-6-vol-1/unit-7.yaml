@@ -350,7 +350,7 @@ questions:
     paper_types: [unit, midterm, final, topic]
     type_code: T7
     knowledge_points: [wenyan-recite]
-    stem: 根据课文填空：善哉乎鼓琴，　　　　。（《伯牙鼓琴》）
+    stem: 根据课文填空：少选之间而志在流水，锺子期又曰：「善哉乎鼓琴，　　　　。」（《伯牙鼓琴》）
     answer: 汤汤乎若流水
     explanation: 「汤汤」读 shāng shāng，形容水流大而急；默写时不要写成「荡荡乎若流水」。
     difficulty: medium
@@ -1135,8 +1135,8 @@ questions:
     type_code: T8
     knowledge_points: [sentence-translate, wenyan-meaning]
     stem: 用自己的话说说下面句子的意思：方鼓琴而志在太山，锺子期曰：「善哉乎鼓琴，巍巍乎若太山。」
-    answer: 伯牙弹琴的时候，心里想着高山，锺子期说：「弹得真好啊！琴声高亢激越，像巍峨的泰山一样。」
-    explanation: 「方」是正在，「志在太山」是心里想着高山，「善哉」是赞叹，「若」是像。翻译要把「巍巍乎」的高大样子说出来，不能只写「像太山」。
+    answer: 伯牙弹琴时心里想着高山，锺子期说：「弹得真好啊，琴声像巍巍的泰山一样高峻。」
+    explanation: 「方」是正在，「志在太山」是心里想着高山；「善哉」是赞叹，相当于「弹得真好啊」；「巍巍乎」形容高大，指琴声像巍巍的泰山一样高峻，不是「高亢激越」；「若」是像。
     difficulty: medium
     score: 3
     source: generated
