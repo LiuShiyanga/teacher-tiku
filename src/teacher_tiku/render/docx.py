@@ -246,7 +246,15 @@ def _write_compact_questions(
 
     for index, question in enumerate(questions):
         cell = table.cell(index // columns, index % columns)
+        syllables = _pinyin_syllables(question.stem)
+        if question.answer_area is AnswerArea.TIANZIGE and len(
+            syllables
+        ) == _text_length(question.answer):
+            # 拼音逐音节对准田字格（owner 2026-12-11：拼音要在田字格正上方）。
+            _write_pinyin_over_tianzige(cell, question, syllables, layout)
+            continue
         paragraph = cell.paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         paragraph.paragraph_format.space_before = Pt(0)
         paragraph.paragraph_format.space_after = Pt(0)
         ooxml.add_run(
@@ -263,6 +271,62 @@ def _write_compact_questions(
             width_cm=cell_width_cm - 0.2,
             center=True,
         )
+
+
+def _pinyin_syllables(stem: str) -> list[str]:
+    """题干按空白拆成音节；「看拼音写词语」的题干就是一串音节（如 `chūn tiān`）。"""
+    return stem.split()
+
+
+def _write_pinyin_over_tianzige(
+    cell: object, question: Question, syllables: list[str], layout: Layout
+) -> None:
+    """题号 + 音节行 + 田字格行。
+
+    音节与田字格用同一组列宽，保证每个音节正好落在对应田字格的正上方
+    （owner 2026-12-11 修正：之前音节行左对齐、田字格居中，看起来错位）。
+    """
+    box_cm = layout.tianzi_cell_cm * 2
+    number_cm = 0.85
+    widths = [number_cm, *[box_cm] * len(syllables)]
+
+    _clear_cell_paragraphs(cell)
+    block = cell.add_table(rows=2, cols=len(syllables) + 1)
+    ooxml.set_fixed_table_layout(block, widths)
+    ooxml.set_table_zero_margins(block)
+    ooxml.set_table_borders(block, drawn=())
+    block.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+    number_paragraph = block.cell(0, 0).paragraphs[0]
+    number_paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
+    number_paragraph.paragraph_format.space_before = Pt(0)
+    number_paragraph.paragraph_format.space_after = Pt(0)
+    ooxml.add_run(
+        number_paragraph,
+        f"{question.number}.",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+
+    for column, syllable in enumerate(syllables, start=1):
+        paragraph = block.cell(0, column).paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(0)
+        ooxml.add_run(
+            paragraph,
+            syllable,
+            east_asia=layout.font_body,
+            latin=layout.font_body_latin,
+            size_pt=layout.pinyin_size_pt,
+        )
+
+    ooxml.set_row_cant_split(block.rows[0])
+    ooxml.set_row_exact_height(block.rows[1], box_cm, cant_split=True)
+    for column in range(1, len(syllables) + 1):
+        _add_grid_in_cell(block.cell(1, column), layout)
+    _shrink_paragraph(cell.paragraphs[-1])
 
 
 def _write_question(
@@ -346,26 +410,28 @@ def _add_tianzige(
     ooxml.set_table_borders(outer, drawn=())
     if center:
         outer.alignment = WD_TABLE_ALIGNMENT.CENTER
-    outer_row = outer.rows[0]
-    ooxml.set_row_exact_height(outer_row, grid_cm, cant_split=True)
+    ooxml.set_row_exact_height(outer.rows[0], grid_cm, cant_split=True)
 
-    for outer_cell in outer_row.cells:
-        _clear_cell_paragraphs(outer_cell)
-        grid = outer_cell.add_table(rows=2, cols=2)
-        ooxml.set_fixed_table_layout(
-            grid, [layout.tianzi_cell_cm, layout.tianzi_cell_cm]
-        )
-        ooxml.set_table_zero_margins(grid)
-        # 外框实线、中间十字虚线（owner 2026-12-11 要求）。
-        ooxml.set_table_borders(
-            grid,
-            dashed=("insideH", "insideV"),
-            size_eighth_pt=_GRID_LINE_EIGHTH_PT,
-        )
-        for grid_row in grid.rows:
-            ooxml.set_row_exact_height(grid_row, layout.tianzi_cell_cm, cant_split=True)
-        # Word 要求单元格最后是一个段落；缩到最小，避免把 1.5cm 的格撑高。
-        _shrink_paragraph(outer_cell.paragraphs[-1])
+    for outer_cell in outer.rows[0].cells:
+        _add_grid_in_cell(outer_cell, layout)
+
+
+def _add_grid_in_cell(cell: object, layout: Layout) -> None:
+    """在一个单元格里放一个 2×2 田字格：外框实线、中间十字虚线、无对角线。"""
+    _clear_cell_paragraphs(cell)
+    grid = cell.add_table(rows=2, cols=2)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(grid, [layout.tianzi_cell_cm, layout.tianzi_cell_cm])
+    ooxml.set_table_zero_margins(grid)
+    # 外框实线、中间十字虚线（owner 2026-12-11 要求）。
+    ooxml.set_table_borders(
+        grid,
+        dashed=("insideH", "insideV"),
+        size_eighth_pt=_GRID_LINE_EIGHTH_PT,
+    )
+    for grid_row in grid.rows:
+        ooxml.set_row_exact_height(grid_row, layout.tianzi_cell_cm, cant_split=True)
+    # Word 要求单元格最后是一个段落；缩到最小，避免把 1.5cm 的格撑高。
+    _shrink_paragraph(cell.paragraphs[-1])
 
 
 def _add_pinyin_grid(

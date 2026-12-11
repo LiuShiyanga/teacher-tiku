@@ -148,9 +148,39 @@ def set_table_zero_margins(table: object) -> None:
     )
 
 
+_TWIPS_PER_CM = 566.929
+
+_TBL_WIDTH_SUCCESSORS = (
+    "w:jc",
+    "w:tblCellSpacing",
+    "w:tblInd",
+    "w:tblBorders",
+    "w:shd",
+    "w:tblLayout",
+    "w:tblCellMar",
+    "w:tblLook",
+    "w:tblCaption",
+    "w:tblDescription",
+    "w:tblPrChange",
+)
+
+
+def set_table_width_cm(table: object, width_cm: float) -> None:
+    """表格总宽（`w:tblW`）：与 `w:gridCol` 保持一致，Word 固定布局下不会按页面重排。"""
+    tbl_pr = table._tbl.tblPr  # type: ignore[attr-defined]
+    old = tbl_pr.find(qn("w:tblW"))
+    if old is not None:
+        tbl_pr.remove(old)
+    tbl_width = OxmlElement("w:tblW")
+    tbl_width.set(qn("w:w"), str(int(round(width_cm * _TWIPS_PER_CM))))
+    tbl_width.set(qn("w:type"), "dxa")
+    tbl_pr.insert_element_before(tbl_width, *_TBL_WIDTH_SUCCESSORS)
+
+
 def set_fixed_table_layout(table: object, widths_cm: Sequence[float]) -> None:
-    """固定列宽（`w:tblLayout` + `w:gridCol` + `w:tcW`），打印时不被 Word 重新分配。"""
+    """固定列宽（`w:tblLayout` + `w:tblW` + `w:gridCol` + `w:tcW`），打印时不被 Word 重排。"""
     table.autofit = False  # type: ignore[attr-defined]
+    set_table_width_cm(table, sum(widths_cm))
     columns = table.columns  # type: ignore[attr-defined]
     for column, width in zip(columns, widths_cm, strict=True):
         column.width = Cm(width)
