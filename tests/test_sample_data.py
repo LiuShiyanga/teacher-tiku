@@ -18,12 +18,19 @@ def test_sample_bank_validates_with_zero_errors(repo):
     assert report.warnings == [], report.render()
 
 
-def test_sample_scope_is_grade6_vol1_unit7(repo):
+def test_sample_scope_is_grade6_vol1(repo):
+    """样例题库最初只有第七单元；第二轮铺量后同一册会有多个单元（LSYE-24 起）。
+
+    所以这里断言「整库都是六年级上册，且第七单元的样例题还在、三种状态齐全」，
+    不再要求整库只有一个单元——那是铺量前的临时事实，不是长期约定。
+    """
     questions = repo.questions()
     assert questions, "样例题库是空的"
     assert {question.grade for question in questions} == {6}
     assert {question.volume for question in questions} == {1}
-    assert {question.unit for question in questions} == {7}
+    unit7_ids = {question.id for question in questions if question.unit == 7}
+    assert len(unit7_ids) >= 20, f"第七单元样例题量 {len(unit7_ids)} < 20"
+    assert {"g6v1u7-001", "g6v1u7-019", "g6v1u7-056"} <= unit7_ids
 
 
 def test_sample_bank_has_enough_questions_and_types(repo):

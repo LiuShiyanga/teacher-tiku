@@ -26,8 +26,11 @@ def test_default_selection_only_returns_approved(repo):
 
 def test_drafts_in_scope_are_reported_even_when_excluded(repo):
     result = select(repo, grade=6, volume=1, paper_type="final", unit=7)
+    # 「范围内」= 这次的 unit=7 查出来的题；铺量后同一册还有别的单元，按范围取。
     in_scope_drafts = {
-        question.id for question in repo.questions() if question.review_status.value == "draft"
+        item.question.id
+        for item in repo.query(grade=6, volume=1, unit=7)
+        if item.question.review_status.value == "draft"
     }
     assert {question.id for question in result.drafts_in_scope} == in_scope_drafts
     assert result.preview_notice() is None

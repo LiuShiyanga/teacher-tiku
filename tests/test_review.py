@@ -26,7 +26,8 @@ def _set(rows: list[dict[str, str]], question_id: str, **changes: str) -> None:
 
 def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
     out = tmp_path / "out" / "review-2026-12-11.csv"
-    outcome = _export(data_copy, out)
+    # 按单元导出：铺量后同一册不只有第七单元（LSYE-24 起第四单元也有 draft）。
+    outcome = _export(data_copy, out, unit=7)
     # LSYE-17 铺量后：第七单元 draft = 既有 2 道 + 本轮 35 道
     assert outcome.count == 37
     assert outcome.snapshot_path.is_file()
@@ -49,7 +50,7 @@ def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
 
 def test_export_include_approved_for_recheck(tmp_path, data_copy):
     out = tmp_path / "review-all.csv"
-    outcome = _export(data_copy, out, include_approved=True)
+    outcome = _export(data_copy, out, include_approved=True, unit=7)
     # 55 = draft 37 + approved 18；rejected 永不进校对清单
     assert outcome.count == 55
     rows = csv_io.read_csv(out)
@@ -59,7 +60,7 @@ def test_export_include_approved_for_recheck(tmp_path, data_copy):
 
 def test_apply_approve_moves_draft_to_approved(tmp_path, data_copy):
     out = tmp_path / "review.csv"
-    _export(data_copy, out)
+    _export(data_copy, out, unit=7)
     rows = csv_io.read_csv(out)
     _set(rows, "g6v1u7-013", 审核结果="approve")
     csv_io.write_csv(out, rows)
@@ -216,12 +217,17 @@ def test_dry_run_does_not_write(tmp_path, data_copy):
 
 
 def test_review_stats_counts_three_states(tmp_path, data_copy):
-    stats = review_stats(load_repository(data_copy))
-    assert len(stats) == 1
-    stat = stats[0]
-    assert (stat.grade, stat.volume, stat.unit) == (6, 1, 7)
+    # 铺量后同一册有多个单元：按 (年级, 册, 单元) 取要验的那个单元，不假设只有一个单元。
+    stats = {
+        (stat.grade, stat.volume, stat.unit): stat
+        for stat in review_stats(load_repository(data_copy))
+    }
+    unit7 = stats[(6, 1, 7)]
     # LSYE-17 的验收数字：第七单元 draft 37 / approved 18 / rejected 1
-    assert (stat.draft, stat.approved, stat.rejected, stat.total) == (37, 18, 1, 56)
+    assert (unit7.draft, unit7.approved, unit7.rejected, unit7.total) == (37, 18, 1, 56)
+    # LSYE-24 的验收数字：第四单元 draft 35 / approved 0 / rejected 0
+    unit4 = stats[(6, 1, 4)]
+    assert (unit4.draft, unit4.approved, unit4.rejected, unit4.total) == (35, 0, 0, 35)
 
 
 def test_duplicate_row_ids_are_rejected(tmp_path, data_copy):
@@ -261,7 +267,8 @@ def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
 
 
 def test_export_filters_by_grade_and_volume(tmp_path, data_copy):
-    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == 37
+    # 六年级上册 draft = 第七单元 37 + 第四单元 35（LSYE-24）
+    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == 72
     assert _export(data_copy, tmp_path / "g6v2.csv", grade=6, volume=2).count == 0
 
 

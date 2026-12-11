@@ -1,0 +1,836 @@
+# 六年级上册第四单元 生成题（LSYE-24：第二轮铺量的第四单元）。
+#
+# 覆盖 9 种题型 / 35 道题：T2×8、T3×2、T4×9、T5×6、T6×4、T7×0、T8×3、T9×1、T10×1、T11×1。
+# 第四单元是小说单元，教材里没有古诗文固定文本，按 issue 约定 T7 出 0 道：原本的 3 道
+# 额度转给 T4（+2）、T5（+1）。全部为 draft：生成流程不 approve，等产品主人批审 CSV。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]`；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 4
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u4-001
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《桥》里山洪暴发的场面）
+    pinyin_hints: [páo xiào, kuáng bēn, níng xiào, fàng sì, shì bù kě dāng, jīng huāng]
+    answer_blanks: [咆哮, 狂奔, 狞笑, 放肆, 势不可当, 惊慌]
+    answer: 咆哮；狂奔；狞笑；放肆；势不可当；惊慌
+    explanation: 六个词都写山洪来势凶猛。「咆哮」的「哮」是口字旁；「狞笑」的「狞」是反犬旁，形容面目凶恶；「势不可当」的「当」是抵挡的意思；「惊慌」的「慌」是竖心旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-002
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《桥》中写老汉和村民的句子）
+    pinyin_hints: [diē diē zhuàng zhuàng, yōng dài, qīng shòu, shā yǎ, jiū chū, jì diàn]
+    answer_blanks: [跌跌撞撞, 拥戴, 清瘦, 沙哑, 揪出, 祭奠]
+    answer: 跌跌撞撞；拥戴；清瘦；沙哑；揪出；祭奠
+    explanation: 「跌跌撞撞」四个字都是足字旁；「拥戴」的「戴」不要写成「带」；「揪出」的「揪」是提手旁，不是「秋」；「祭奠」的「奠」上面是「酋」，下面是「大」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-003
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《桥》开头写洪水的句子）
+    pinyin_hints: [lí míng, shān hóng, mù qiáo, lǎo hàn, hóng shuǐ, yě mǎ]
+    answer_blanks: [黎明, 山洪, 木桥, 老汉, 洪水, 野马]
+    answer: 黎明；山洪；木桥；老汉；洪水；野马
+    explanation: 「黎明」的「黎」右上不要多写一点；「山洪」「洪水」的「洪」都是三点水；「老汉」的「汉」也是三点水；「野马」的「野」左边是「里」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-004
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《穷人》开头写渔家小屋的句子）
+    pinyin_hints: [gē bǎn, bào yuàn, qīng tīng, jiāng yìng, sī pò, shū shì]
+    answer_blanks: [搁板, 抱怨, 倾听, 僵硬, 撕破, 舒适]
+    answer: 搁板；抱怨；倾听；僵硬；撕破；舒适
+    explanation: 「搁板」的「搁」是提手旁，指放东西的木板；「抱怨」的「抱」是提手旁；「倾听」的「倾」是单人旁；「僵硬」的「僵」是单人旁；「舒适」的「适」是走之旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-005
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《穷人》中写海上风暴的句子）
+    pinyin_hints: [xiōng yǒng péng pài, xīn jīng ròu tiào, cháo shī, shí jù, wēn nuǎn, xiān qǐ]
+    answer_blanks: [汹涌澎湃, 心惊肉跳, 潮湿, 食具, 温暖, 掀起]
+    answer: 汹涌澎湃；心惊肉跳；潮湿；食具；温暖；掀起
+    explanation: 「汹涌澎湃」四个字都是三点水，写海浪又急又大；「心惊肉跳」形容担心灾祸临头、非常害怕；「潮湿」的「湿」是三点水；「掀起」的「掀」是提手旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-006
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《穷人》中写桑娜和渔夫的句子）
+    pinyin_hints: [tǎn tè bù ān, zì zuò zì shòu, kuí wú, lí hēi, yōu lǜ, gù xī]
+    answer_blanks: [忐忑不安, 自作自受, 魁梧, 黧黑, 忧虑, 顾惜]
+    answer: 忐忑不安；自作自受；魁梧；黧黑；忧虑；顾惜
+    explanation: 「忐忑」都是心字底，写心里七上八下；「自作自受」的「作」不要写成「做」；「魁梧」的「梧」是木字旁，不要写成「捂」；「黧黑」的「黧」下面是「黑」，指脸色黑。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-007
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《在柏林》开头写车厢的句子）
+    pinyin_hints: [chē xiāng, lǚ kè, xū ruò, chén sī, chóng fù, jì jìng]
+    answer_blanks: [车厢, 旅客, 虚弱, 沉思, 重复, 寂静]
+    answer: 车厢；旅客；虚弱；沉思；重复；寂静
+    explanation: 「车厢」的「厢」是厂字头，不要写成「箱」；「旅客」的「旅」右边不要多写一撇；「重复」的「重」读 chóng，是又一次的意思；「寂静」的「寂」是宝盖头。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-008
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《在柏林》中写老兵和两个小姑娘的句子）
+    pinyin_hints: [hòu bèi yì, chī xiào, shén zhì bù qīng, zhǐ shǒu huà jiǎo, shǎ xiào, fēng rén yuàn]
+    answer_blanks: [后备役, 嗤笑, 神志不清, 指手画脚, 傻笑, 疯人院]
+    answer: 后备役；嗤笑；神志不清；指手画脚；傻笑；疯人院
+    explanation: 「后备役」的「役」是双人旁；「嗤笑」的「嗤」是口字旁，指讥笑；「神志不清」的「志」不要写成「智」；「指手画脚」的「画」不要写成「划」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u4-009
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。黎明的时候，雨突然大了，像泼，像倒。山洪（páo xiào）着，像一群受惊的野马，从山谷里狂奔而来，（shì bù kě dāng）。木桥前，老汉沙哑地喊话，指挥一百多人排成一队过桥。五天以后，洪水退了，一个老太太被人搀扶着，来这里（jì diàn）她的丈夫和儿子。
+    pinyin_hints: [páo xiào, shì bù kě dāng, jì diàn]
+    answer_blanks: [咆哮, 势不可当, 祭奠]
+    answer: 咆哮；势不可当；祭奠
+    explanation: 三个词都出自《桥》。「咆哮」的「哮」是口字旁；「势不可当」的「当」是抵挡，不要写成「挡」；「祭奠」指为死者举行仪式，表示追念。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-010
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。屋外寒风呼啸，桑娜一边补帆，一边（qīng tīng）着波涛的轰鸣。邻居西蒙死了，她把两个孩子抱回家，坐在床前（tǎn tè bù ān）地想：「他会说什么呢？」
+    pinyin_hints: [qīng tīng, tǎn tè bù ān]
+    answer_blanks: [倾听, 忐忑不安]
+    answer: 倾听；忐忑不安
+    explanation: 「倾听」的「倾」是单人旁，指侧着头认真地听；「忐忑不安」都是心字底，写桑娜抱回孩子后心里七上八下的样子，两处都不要写成「忐忒」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u4-011
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 「老汉清瘦的脸上淌着雨水。他不说话，盯着乱哄哄的人们。他像一座山。」这句话主要表现了老汉的什么特点？
+    options:
+      - 他身材清瘦，但力气比一般人强
+      - 他在危急时刻镇定自若，是村民的主心骨
+      - 他被雨淋得全身湿透，已经说不出话
+      - 他站在木桥上，用身体挡住了洪水
+    answer: B
+    explanation: 「像一座山」是比喻，写老汉在慌乱的人群面前站得稳、不动摇，是全村人可以依靠的人。A、C、D 都只说了表面现象，没有点出他的镇定和威信。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-012
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 小说结尾写老太太被人搀扶着来祭奠「她丈夫和她儿子」，这样写的作用，下面说法最恰当的一项是：
+    options:
+      - 说明洪水退了以后，村里人才敢走上木桥
+      - 点明老汉和小伙子是父子，使老汉的形象更加感人
+      - 交代老汉家里还有一位老太太需要人照顾
+      - 说明老太太还不知道丈夫和儿子已经死去
+    answer: B
+    explanation: 结尾才点明老汉与小伙子的父子关系，读者回头再想老汉「揪出」儿子、又把儿子推上木桥的举动，人物的无私和悲痛就更感人了。这一笔不是交代桥的情况，也不是写老太太不知情。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-013
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 「山洪咆哮着，像一群受惊的野马，从山谷里狂奔而来，势不可当。」这句话主要写了什么？
+    options:
+      - 山洪来势凶猛，速度极快
+      - 山谷里有一群野马在奔跑
+      - 人们被洪水吓得四处逃散
+      - 雨下得很大，像泼像倒
+    answer: A
+    explanation: 句子把山洪比作受惊的野马，「狂奔而来」「势不可当」都写洪水又猛又快。「野马」是比喻，不是真的写马；这一句也没有写人们逃跑或雨势。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-014
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 桑娜把西蒙的两个孩子抱回家后「忐忑不安」，下面理解正确的一项是：
+    options:
+      - 她担心丈夫会责怪她，又觉得非这样做不可，心里矛盾不安
+      - 她怕两个孩子哭闹，会吵醒自己的五个孩子
+      - 她后悔没有早一点去看望生病的西蒙
+      - 她担心家里的食物不够，一家人要挨饿
+    answer: A
+    explanation: 桑娜的内心独白里反复出现「他会说什么呢」「他会揍我的」，说明她怕丈夫责怪；可「揍我一顿也好」又说明她认定这样做是对的。这种矛盾的心情就是「忐忑不安」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-015
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 「哦，我们，我们总能熬过去的！」这句话中「熬」的意思是（　　）。
+    options:
+      - 把粮食放在锅里慢慢地煮
+      - 忍受艰难的生活，坚持过去
+      - 熬夜不睡觉
+      - 把锅里的水一点点煮干
+    answer: B
+    explanation: 「熬过去」是忍受艰难、坚持到底的意思。渔夫一家生活穷苦，但他相信只要一家人在一起，总能挺过难关；这里不是煮东西，也不是熬夜。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-016
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《在柏林》中，老妇人一遍遍数着「一、二、三」，原因是（　　）。
+    options:
+      - 她在数车厢里一共有多少位旅客
+      - 她在数火车已经经过了多少个车站
+      - 她的三个儿子都死在战场上，她因此神志不清
+      - 她在教两个小姑娘学数数
+    answer: C
+    explanation: 老兵的话点明了原因：他们刚刚在战争中失去三个儿子。老妇人受了刺激，神志不清，才一遍遍数「一、二、三」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-017
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 小说结尾写「车厢里一片寂静，静得可怕」，下面理解最恰当的一项是：
+    options:
+      - 火车到站了，旅客们都已经下车
+      - 两个小姑娘认识到自己错了，不再笑
+      - 老兵的话让所有人受到震动，人们在沉默中体会到战争的残酷
+      - 车厢里的旅客都累了，很快睡着了
+    answer: C
+    explanation: 「寂静」不是没人说话这么简单：老兵一家失去三个儿子的遭遇让所有旅客震惊，笑声消失了。这一个「静」字写出战争给普通家庭带来的苦难。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-018
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 语文园地四
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 「忐忑不安」最适合用来形容下面哪一种心情？
+    options:
+      - 心里七上八下，安定不下来
+      - 非常高兴，忍不住笑出声来
+      - 十分生气，想找人吵一架
+      - 又累又困，只想马上睡觉
+    answer: A
+    explanation: 「忐忑」是心神不定的样子，「不安」是心里不踏实，合起来形容心里七上八下、安定不下来。高兴、生气、疲倦都不是「不安」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-019
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 语文园地四
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 读小说时要关注情节、环境，感受人物形象。下面做法最恰当的一项是：
+    options:
+      - 只记住人物的名字和身份
+      - 边读边想人物为什么这样做，留意故事发生的环境
+      - 先把所有生字抄写一遍，再读故事
+      - 只看插图，不看文字
+    answer: B
+    explanation: 小说靠情节推进，靠环境烘托，人物的性格就藏在「做了什么」和「为什么这样做」里。只记名字、只抄生字、只看插图，都读不出人物形象。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T5 选择正确读音 ----------------
+  - id: g6v1u4-020
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「咆哮」中「哮」的读音是（　　）。
+    options: [xiào, xiāo, xiáo, xiè]
+    answer: A
+    explanation: 「哮」读 xiào，四声，是口字旁。「咆哮」形容水流奔腾轰鸣，也形容人暴怒喊叫，不要受右边「孝」的影响读成 xiāo。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-021
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「狞笑」中「狞」的读音是（　　）。
+    options: [líng, níng, nìng, nǐng]
+    answer: B
+    explanation: 「狞」读 níng，二声，是反犬旁，形容面目凶恶。「狞笑」指凶恶地笑，不要读成 nìng 或 nǐng。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-022
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「蜷缩」中「蜷」的读音是（　　）。
+    options: [juǎn, quǎn, quán, juàn]
+    answer: C
+    explanation: 「蜷」读 quán，二声，指身体弯曲。桑娜看到两个孩子「蜷缩」在西蒙身边睡着，心里非常难受。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-023
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「黧黑」中「黧」的读音是（　　）。
+    options: [lì, lǐ, lái, lí]
+    answer: D
+    explanation: 「黧」读 lí，二声，下面是「黑」，指脸色黑。「魁梧黧黑」写渔夫又高又大、脸被海风吹得发黑。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-024
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「嗤笑」中「嗤」的读音是（　　）。
+    options: [cī, chī, zhī, chǐ]
+    answer: B
+    explanation: 「嗤」读 chī，一声，是口字旁，指讥笑。「嗤笑」就是讥笑、嘲笑，不要读成 cī 或 chǐ。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-025
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「后备役」中「役」的读音是（　　）。
+    options: [yí, yì, yù, yī]
+    answer: B
+    explanation: 「役」读 yì，四声，是双人旁，指战事、兵役。「后备役」指随时准备应征入伍的兵员。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T6 选词填空 / 词语辨析 ----------------
+  - id: g6v1u4-026
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：咆哮　呼啸。山洪（　　）着，像一群受惊的野马，从山谷里狂奔而来；北风（　　），卷着雪花扑在脸上。
+    answer_blanks: [咆哮, 呼啸]
+    answer: 咆哮；呼啸
+    explanation: 「咆哮」多写洪水、猛兽发出的巨大声音；「呼啸」多写风、子弹等又快又响地经过。山洪用「咆哮」，北风用「呼啸」，两个词的位置不能互换。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-027
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 选词填空：忐忑不安　心惊肉跳。桑娜听着波涛的轰鸣和狂风的怒吼，感到（　　）；把西蒙的两个孩子抱回家后，她又（　　）地想：「他会说什么呢？」
+    answer_blanks: [心惊肉跳, 忐忑不安]
+    answer: 心惊肉跳；忐忑不安
+    explanation: 「心惊肉跳」写因担心灾祸而害怕，形容桑娜担心出海未归的丈夫；「忐忑不安」写心里七上八下，形容她抱回孩子后既怕丈夫责怪、又放不下孩子的心情。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-028
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 在柏林
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：平静　寂静。一个老头狠狠扫了她们一眼，随即车厢里（　　）了；老兵说完话，车厢里一片（　　），静得可怕。
+    answer_blanks: [平静, 寂静]
+    answer: 平静；寂静
+    explanation: 「平静」指不再吵闹、恢复安静，程度轻；「寂静」指一点声音也没有，程度重。结尾用「寂静」，更能写出旅客们听完老兵的话之后的震惊。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-029
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 语文园地四
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：犹豫不决　忐忑不安。面对老师的提问，他（　　），半天说不出话；第一次上台演讲前，她心里（　　），手心全是汗。
+    answer_blanks: [犹豫不决, 忐忑不安]
+    answer: 犹豫不决；忐忑不安
+    explanation: 「犹豫不决」是拿不定主意，写选择上的迟疑；「忐忑不安」是心里不踏实，写情绪上的紧张。两句话分别对应「说不出话」和「手心全是汗」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u4-030
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成「被」字句：桑娜把西蒙的两个孩子抱回了家。
+    answer: 西蒙的两个孩子被桑娜抱回了家。
+    explanation: 「把」字句改成「被」字句，要把「把」后面的对象提到前面作主语，原来的主语放到「被」的后面。「桑娜」和「两个孩子」位置互换，「抱回了家」不动。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-031
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把渔夫的话转述给桑娜（改成转述句）：渔夫说：「我们总能熬过去的！」
+    answer: 渔夫说，他们总能熬过去的。
+    explanation: 转述句要去掉冒号和引号，中间用逗号连接；渔夫说的「我们」指他和桑娜一家，转述时改成「他们」。原句的意思和语气不能改变。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  - id: g6v1u4-032
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把老汉的话改成转述句：老汉冷冷地说：「可以退党，到我这儿报名。」
+    answer: 老汉冷冷地说，可以退党，到他那儿报名。
+    explanation: 转述分两步：先去掉冒号和引号，再用第三人称改写——「我」改成「他」，「这儿」改成「那儿」。「冷冷地说」照原样保留。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u4-033
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 穷人
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [sentence-imitate]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：渔夫一进门，就看见桑娜坐在床前，低声地小声念叨着什么。
+    answer: 渔夫一进门，就看见桑娜坐在床前，低声念叨着什么。
+    explanation: 病因是语义重复：「低声地」和「小声」说的是同一件事，都形容声音低，不能同时修饰「念叨」。删去其中一个，句子就通顺了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T10 标点 / 字词纠错 ----------------
+  - id: g6v1u4-034
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 桥
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：黎明的时候，雨突然大了。山洪咆啸着，从山谷里狂奔而来，势不可当。老汉青瘦的脸上淌着雨水，他不说话，盯着乱轰轰的人们。一个老太太，被人掺扶着，来这里祭奠。
+    answer_blanks: [哮, 清, 哄, 搀]
+    answer: 哮；清；哄；搀
+    explanation: 「咆啸」应为「咆哮」，「哮」是口字旁；「青瘦」应为「清瘦」，写老汉清癯消瘦；「乱轰轰」应为「乱哄哄」，「哄」是口字旁，形容人声嘈杂；「掺扶」应为「搀扶」，「搀」是提手旁。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v1u4-035
+    grade: 6
+    volume: 1
+    unit: 4
+    lesson: 口语交际·请你支持我
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [sentence-imitate]
+    stem: 学校要办「班级图书角」，你想请班主任同意每周五下午留出二十分钟给大家读书。请你说一段话，争取老师的支持：说清自己的想法和理由，语气礼貌、得体。
+    answer: 示例：老师，您好！我想和您商量一件事：我们想在每周五下午留出二十分钟，办一个班级图书角，让大家一起读书。理由有两条：一是同学们平时课业比较紧，很难挤出整块的读书时间；二是读书能开阔眼界，对写作文也有帮助。图书角的书由同学们自愿带来，不会影响正常上课。请您支持我们，好吗？
+    explanation: 评分要点：①有称呼，语气礼貌；②说清做什么、怎么做；③理由具体，至少两条；④想到老师可能的顾虑并作出说明；⑤用商量的口吻提出请求。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:02:36
+    created_at: 2026-12-11

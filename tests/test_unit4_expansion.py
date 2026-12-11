@@ -61,7 +61,8 @@ class TestUnit4Expansion:
 
     def test_type_quota_is_hit_exactly(self, repo):
         counts = Counter(question.type_code for question in _unit4_questions(repo))
-        assert dict(counts) == TYPE_QUOTA
+        # T7 的配额是 0：Counter 不会为没出现的题型补键，这里显式补 0 再比。
+        assert {code: counts.get(code, 0) for code in TYPE_QUOTA} == TYPE_QUOTA
 
     def test_dialogue_rehearsal_t7_is_zero(self, repo):
         """本单元没有古诗文固定文本：宁可 T7 为 0，也不许写课文里没有的诗句。"""
