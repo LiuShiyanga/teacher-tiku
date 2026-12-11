@@ -18,12 +18,14 @@ def test_sample_bank_validates_with_zero_errors(repo):
     assert report.warnings == [], report.render()
 
 
-def test_sample_scope_is_grade6_vol1_unit7(repo):
+def test_sample_scope_is_grade6_vol1(repo):
+    """V1 只支持六年级上册；样例题库仍在第七单元，第一单元由 LSYE-21 铺量。"""
     questions = repo.questions()
     assert questions, "样例题库是空的"
     assert {question.grade for question in questions} == {6}
     assert {question.volume for question in questions} == {1}
-    assert {question.unit for question in questions} == {7}
+    assert {question.unit for question in questions} == {1, 7}
+    assert any(question.unit == 7 for question in questions), "样例题库必须在第七单元"
 
 
 def test_sample_bank_has_enough_questions_and_types(repo):
