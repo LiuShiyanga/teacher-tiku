@@ -29,17 +29,19 @@ teacher-tiku/
 ├─ specs/                     # 每个 feature 的 spec.md / plan.md / tasks.md
 ├─ docs/adr/                  # 架构决策记录，ADR 编号只增不改顺序
 ├─ data/                      # 题库事实来源（YAML），进 git，不散落进代码
-│  ├─ curriculum/             # 教材目录：学段/年级/册/单元/课文
-│  ├─ knowledge/              # 知识点定义与课文映射
-│  └─ questions/              # 题目：题干/答案/解析/题型/难度
+│  ├─ config/                 # 题型白名单（卷式规格 §4 的机器可读副本）
+│  ├─ curriculum/             # 教材目录：年级/册/单元/课文（学段由年级派生）
+│  ├─ knowledge/              # 知识点定义、课文映射、古诗文固定文本、拼音白名单
+│  └─ questions/              # 题目：一个单元一个文件，含 materials + questions
 ├─ templates/                 # .docx 样式底座（Word 手工维护的资产）
 ├─ spikes/                    # 可丢弃实验，不进主依赖、不进 CI
 ├─ src/teacher_tiku/
 │  ├─ models/                 # 纯数据结构（pydantic），无 IO、无 Word
-│  ├─ data/                   # YAML 读取/校验 → SQLite 索引
-│  ├─ selection/              # 出题（暂定：等 LSYE-7 决定检索 / 生成 / 混合）
-│  ├─ assembly/               # 组卷：题量/配比/分值/难度 → Paper
-│  ├─ render/                 # Paper → .docx（唯一允许出现 OOXML）
+│  ├─ data/                   # YAML 读取/校验/行级回写 + 内存复合索引
+│  ├─ review/                 # 校对口：review export / apply / stats
+│  ├─ selection/              # 出题：按范围取题（只读 approved）+ 导出断言
+│  ├─ assembly/               # 组卷（LSYE-4，未落地）
+│  ├─ render/                 # Paper → .docx（LSYE-5，未落地；唯一允许出现 OOXML）
 │  └─ cli/                    # 命令行入口
 ├─ tests/                     # 与 src/ 对应，先于实现存在（单元 + 渲染结构测试）
 └─ pyproject.toml
@@ -92,18 +94,33 @@ teacher-tiku/
 
 ## 如何运行
 
-> 当前是**骨架阶段**：仓库有 SDD 配置与 `pyproject.toml`（跑测试用），`src/` 由 feature 001 的实现任务建立。
-> 以下 `teacher-tiku` 命令在实现落地后生效。
+> 当前有：题库数据层 + 校对口 + 按范围取题。**还没有**组卷（LSYE-4）与 Word 导出（LSYE-5），所以没有 `build-paper` 命令。
 
 ```bash
-uv sync                          # 安装依赖（Python 3.12）
-uv run teacher-tiku --help       # 命令行入口
-uv run teacher-tiku build-paper \
-    --grade 6 --volume 1 --exam midterm \
-    --out out/六年级上册期中.docx
+uv sync                                   # 安装依赖（Python 3.12），首次会生成 uv.lock
+uv run teacher-tiku --help                # 命令行入口
+
+# 1) 校验整库（有错误退出码 1；警告不算失败）
+uv run teacher-tiku validate
+
+# 2) 校对口三条命令（ADR 0002 §10）
+uv run teacher-tiku review export --out out/review-2026-12-11.csv
+uv run teacher-tiku review apply out/review-2026-12-11.csv --reviewer 刘老师
+uv run teacher-tiku review stats
+
+# 3) 按「单元 + 题型」取题（只出 approved）
+uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --type T7
+uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --include-drafts  # 预览
+
+# 4) 文档与 schema 是否同步
+uv run teacher-tiku check-docs
 ```
 
-打印验收：用 Word 打开 `out/*.docx`，**按 A4、100% 比例**打印，按 ADR 0001 §8.3 的步骤记录（田字格边长、答题线间距、跨页完整性、页码与实纸一致）；Word 与最低支持版本 WPS 各过一次。
+退出码：`0` 成功、`1` 校验/数据错误、`2` 超出 V1 范围（非六年级，或单元卷/专项卷）。
+
+> 没有 `uv` 的环境（或离线安装）：`python -m venv .venv` + `pip install -e .`，然后直接调 `.venv/Scripts/teacher-tiku.exe`。Windows 下把 `PYTHONUTF8=1` 设上，避免控制台编码炸。
+
+打印验收：Word 导出落地后，用 Word 打开 `out/*.docx`，**按 A4、100% 比例**打印，按 ADR 0001 §8.3 的步骤记录（田字格边长、答题线间距、跨页完整性、页码与实纸一致）；Word 与最低支持版本 WPS 各过一次。
 
 ## 如何测试
 
@@ -117,8 +134,10 @@ uv run ruff check . && uv run ruff format --check .
 
 分层：
 
-- **数据层**：YAML 结构校验（pydantic），教材目录引用完整性（课文必须属于某一单元）。
+- **数据层**：YAML 结构校验（pydantic）+ 内容规则（答案非空、选择题自洽、默写逐字命中、知识点必须挂课文、分值在题型区间）；教材目录引用完整性（课文必须属于某一单元）。拼音与 `pypinyin` 不一致**只警告**，见 ADR 0002 §9。
+- **校对口**：CSV 往返（列冻结）、并发快照冲突、退回 draft 的原因必须可读。
 - **业务层**：给定题库 + 范围 + 配比，组卷结果可断言（题量、题型比例、分值合计）。
+- **文档一致性**：`teacher-tiku check-docs` 断言 ADR 0002 的字段清单与 pydantic 模型双向一致（schema 有、ADR 无 / 反之都失败）。改字段必须两边同步。
 - **渲染层**：渲染产物是 zip，测试可解压读取 XML——断言分节数、页码域（`w:fldSimple` / `PAGE` / `NUMPAGES`）、`w:rFonts/@w:eastAsia`、表格边框与固定列宽、行高、`cantSplit` / `keepNext`。田字格断言外框 + 居中十字（不得有对角线）；米字格另断言 `w:tl2br` / `w:tr2bl` 按整格成对（不是每个子格两条）；四线三格量 3 段等距。快照基线放 `tests/snapshots/`。
 - **打印精度不进 CI**：必须人工按 ADR 0001 §8.3 打印并记录；Word/WPS 渲染已实测通过，但**物理打印未验收前不得写「打印精度已通过」**。没有打印样张的排版改动，视为未验收。
 
@@ -137,5 +156,7 @@ uv run ruff check . && uv run ruff format --check .
 - 不要做账号、多租户、在线协作——v1 是「每个老师各自单机」的单用户形态；后期服务器部署也不引入账号与权限体系，多人使用形态（多台单机 / 一个服务多人访问同一套题库）等部署时再定（`docs/需求基线.md` §7）。
 - 不要把题库数据塞进代码或 prompt。
 - 不要在物理打印验收（ADR 0001 §8.3 第 3 条）完成前声称打印精度已通过。
-- 不要在 LSYE-7 未决或打包/部署形态未定时，把题源、数据模型或打包形态写成结论；标「暂定」并注明等哪个 issue。
+- 不要在打包/部署形态未定时把它写成结论，标「暂定」并注明等哪个 issue；题源与数据模型已由 ADR 0002 定案（LSYE-7 / LSYE-8 已关闭），卷式见 `docs/卷式规格.md`，不再标「暂定」。
 - 不要把 `.specify/templates/` 里强制的测试任务改回「可选」，也不要为了让实现通过而放宽断言。
+- 不要绕过 `selection` / `review` 直接读 YAML 取题：`approved` 闸门与并发保护都在那两层里。
+- 不要把 draft 题放进任何要发给学生的产物；`selection.export_guard.assert_exportable` 是执行点。

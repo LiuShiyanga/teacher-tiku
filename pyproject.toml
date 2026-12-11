@@ -4,13 +4,14 @@ build-backend = "hatchling.build"
 
 [project]
 name = "teacher-tiku"
-version = "0.0.0"
+version = "0.1.0"
 description = "小学语文自动出题工具：按范围出题、组卷、导出可打印的 Word 试卷"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "lxml>=5.0",
     "pydantic>=2.7",
+    "pypinyin>=0.51",
     "python-docx>=1.1",
     "PyYAML>=6.0",
 ]

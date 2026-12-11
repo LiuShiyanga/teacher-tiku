@@ -1,0 +1,486 @@
+# 六年级上册第七单元 样例题库（ADR 0002 §8：一个单元一个文件）。
+#
+# 覆盖 8 种题型 / 21 道题：T2×2、T3×1、T4×5、T5×3、T6×2、T7×4、T8×2、T13×2。
+# 数据只填六年级（V1 范围），但字段是 ADR 0002 里的全量定义。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 7
+
+materials:
+  - id: m-g6v1u7-001
+    title: 伯牙鼓琴
+    source_note: 据《吕氏春秋·本味》，用字从统编版六年级上册课文
+    body: 伯牙鼓琴，锺子期听之。方鼓琴而志在太山，锺子期曰：“善哉乎鼓琴，巍巍乎若太山。”少选之间而志在流水，锺子期又曰：“善哉乎鼓琴，汤汤乎若流水。”锺子期死，伯牙破琴绝弦，终身不复鼓琴，以为世无足复为鼓琴者。
+
+  - id: m-g6v1u7-002
+    title: 书戴嵩画牛
+    source_note: 据苏轼《东坡志林》，用字从统编版六年级上册课文
+    body: 蜀中有杜处士，好书画，所宝以百数。有戴嵩《牛》一轴，尤所爱，锦囊玉轴，常以自随。一日曝书画，有一牧童见之，拊掌大笑，曰：“此画斗牛也。牛斗，力在角，尾搐入两股间，今乃掉尾而斗，谬矣。”处士笑而然之。古语有云：“耕当问奴，织当问婢。”不可改也。
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u7-001
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T2
+    knowledge_points: [pinyin-tone, pinyin-duoyin, char-write]
+    stem: 看拼音，写词语。
+    pinyin_hints: [qín xián, wēi wēi, shāng shāng, jǐn náng, fǔ zhǎng, miù yǐ]
+    answer_blanks: [琴弦, 巍巍, 汤汤, 锦囊, 拊掌, 谬矣]
+    answer: 琴弦；巍巍；汤汤；锦囊；拊掌；谬矣
+    explanation: 六个词都出自《伯牙鼓琴》《书戴嵩画牛》。「汤汤」是文言读音，读 shāng shāng，形容水流大而急的样子，不读 tāng tāng；「拊掌」的「拊」是提手旁，读 fǔ；「谬矣」的「谬」读 miù。
+    difficulty: medium
+    score: 6
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-002
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [unit, midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write, word-meaning]
+    stem: 看拼音，写词语。
+    pinyin_hints: [pǔ xiě, qīng yōu, tián jìng, táo zuì, sū xǐng, là zhú]
+    answer_blanks: [谱写, 清幽, 恬静, 陶醉, 苏醒, 蜡烛]
+    answer: 谱写；清幽；恬静；陶醉；苏醒；蜡烛
+    explanation: 「幽」是半包围结构，山字头不要写成「幺」；「恬」是竖心旁，读 tián，与「括」不同；「蜡」是虫字旁。
+    difficulty: medium
+    score: 6
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u7-003
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [unit, midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。2026年元旦，学校举行「艺术节」音乐会。同学们从《月光曲》的故事里找到（líng gǎn），用（qín jiàn）弹奏出美妙的乐声，全场观众（táo zuì）其中。
+    pinyin_hints: [líng gǎn, qín jiàn, táo zuì]
+    answer_blanks: [灵感, 琴键, 陶醉]
+    answer: 灵感；琴键；陶醉
+    explanation: 「灵感」的「感」是心字底，共 13 画；「琴键」的「键」是金字旁，指钢琴上按下去发声的部分；「陶醉」表示很满意地沉浸在某种境界里。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-v4
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T09:30:00
+    created_at: 2026-12-11
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u7-004
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T4
+    knowledge_points: [pinyin-tone, pinyin-duoyin]
+    stem: 下列词语中，括号内字的读音全部正确的一项是（　　）。
+    options:
+      - 汤（shāng）汤　巍（wēi）巍　拊（fǔ）掌　锦囊（náng）
+      - 汤（tāng）汤　巍（wēi）巍　拊（fǔ）掌　锦囊（láng）
+      - 汤（shāng）汤　巍（wēi）巍　拊（bǔ）掌　锦囊（náng）
+      - 汤（tāng）汤　巍（wěi）巍　拊（fǔ）掌　锦囊（náng）
+    answer: A
+    explanation: 「汤汤乎若流水」的「汤汤」读 shāng shāng；「拊」读 fǔ，不读 bǔ；「囊」读 náng，不读 láng；「巍」读 wēi，不读 wěi。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-005
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T4
+    knowledge_points: [word-meaning, wenyan-meaning]
+    stem: 「巍巍乎若太山」中「若」的意思是（　　）。
+    options:
+      - 好像
+      - 如果
+      - 你
+      - 比得上
+    answer: A
+    explanation: 「巍巍乎若太山」意思是「（琴声）高亢激越，像巍峨的泰山」，「若」是「好像」。「若」在文言文中还有「如果」「你」等义，要结合语境判断。
+    difficulty: easy
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-006
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, wenyan-meaning]
+    stem: 「处士笑而然之」中「然」的意思是（　　）。
+    options:
+      - ……的样子
+      - 认为……对
+      - 然而
+      - 这样
+    answer: B
+    explanation: 「然之」是意动用法，「认为它（牧童的话）是对的」。这里的「然」不是「然而」，也不是形容词词尾「……的样子」。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-007
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T4
+    knowledge_points: [wenyan-meaning, read-infer]
+    stem: 下列关于《伯牙鼓琴》的说法，不正确的一项是（　　）。
+    options:
+      - 伯牙鼓琴时心里想着高山，锺子期听出来了。
+      - 「少选之间」的意思是「过了一会儿」。
+      - 锺子期死后，伯牙不再弹琴，是因为他年老体衰。
+      - 「破琴绝弦」表现了伯牙失去知音后的悲痛。
+    answer: C
+    explanation: 伯牙「破琴绝弦」不是因为年老体衰，而是因为锺子期死了，他认为世上再没有值得为之弹琴的人——这是「知音难觅」的悲痛。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-008
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T4
+    knowledge_points: [wenyan-meaning, read-extract]
+    stem: 《书戴嵩画牛》中，牧童认为画错了的原因是（　　）。
+    options:
+      - 画上的牛翘着尾巴相斗，而牛相斗时尾巴是夹在两条腿之间的
+      - 画上的牛少了一条腿
+      - 画上的牛没有画角
+      - 画上的牛颜色不对
+    answer: A
+    explanation: 原文说「牛斗，力在角，尾搐入两股间，今乃掉尾而斗，谬矣」——牛相斗时力气用在角上，尾巴夹在两腿之间，画上的牛却翘着尾巴相斗。
+    difficulty: easy
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  # ---------------- T5 选择正确读音 ----------------
+  - id: g6v1u7-009
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T5
+    knowledge_points: [pinyin-duoyin]
+    stem: 「少选之间而志在流水」中「少」的读音是（　　）。
+    options:
+      - shǎo
+      - shào
+    answer: A
+    explanation: 「少选」是「一会儿，不久」的意思，读 shǎo xuǎn；读 shào 时表示年纪轻，如「少年」。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-010
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T5
+    knowledge_points: [pinyin-duoyin]
+    stem: 「一日曝书画」中「曝」的读音是（　　）。
+    options:
+      - pù
+      - bào
+    answer: A
+    explanation: 「曝」在这里是「晒」的意思，读 pù；「曝光」的「曝」读 bào。同一个字两个读音，要看词义。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-011
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-duoyin]
+    stem: 「尾搐入两股间」中「搐」的读音是（　　）。
+    options:
+      - chù
+      - xù
+      - chǔ
+    answer: A
+    explanation: 「搐」读 chù，指肌肉抽缩；「尾搐入两股间」是说牛的尾巴抽缩着夹在两条腿中间。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  # ---------------- T6 词语辨析 / 选词填空 ----------------
+  - id: g6v1u7-012
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    paper_types: [unit, midterm, final, topic]
+    type_code: T6
+    knowledge_points: [idiom-usage]
+    stem: 把词语补充完整：伯牙与锺子期的故事后来演变成一个成语「　　　　」，用来比喻知音难觅或乐曲高妙。
+    answer: 高山流水
+    explanation: 「高山流水」出自伯牙、锺子期的故事，比喻知音或乐曲高妙。同类的还有「天籁之音」「余音绕梁」。
+    difficulty: easy
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-013
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    paper_types: [unit, midterm, final, topic]
+    type_code: T6
+    knowledge_points: [idiom-usage]
+    stem: 选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，那乐声仿佛还在耳边回响，真可谓「　　　　」。
+    answer: 余音绕梁
+    explanation: 「余音绕梁」形容歌声或乐声优美动听，给人留下深刻的印象，与「仿佛还在耳边回响」相呼应。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-v4
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T09:31:00
+    created_at: 2026-12-11
+
+  # ---------------- T7 古诗文默写 ----------------
+  - id: g6v1u7-014
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：善哉乎鼓琴，　　　　。（《伯牙鼓琴》）
+    answer: 巍巍乎若太山
+    explanation: 锺子期听出伯牙「志在太山」，于是说「善哉乎鼓琴，巍巍乎若太山」。默写时不要写成「巍巍乎若泰山」。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-015
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：善哉乎鼓琴，　　　　。（《伯牙鼓琴》）
+    answer: 汤汤乎若流水
+    explanation: 「汤汤」读 shāng shāng，形容水流大而急；默写时不要写成「荡荡乎若流水」。
+    difficulty: medium
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-016
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：锺子期死，伯牙破琴绝弦，终身不复鼓琴，　　　　。（《伯牙鼓琴》）
+    answer: 以为世无足复为鼓琴者
+    explanation: 「以为世无足复为鼓琴者」意思是「认为世上再没有值得他为之弹琴的人了」，两个「为」的用法不同，默写不要漏字。
+    difficulty: hard
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-017
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final, topic]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：古语有云：「　　　　，织当问婢。」（《书戴嵩画牛》）
+    answer: 耕当问奴
+    explanation: 「耕当问奴，织当问婢」意思是耕田的事应当问农夫，织布的事应当问婢女——做事要向内行请教。
+    difficulty: easy
+    score: 2
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u7-018
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-translate, wenyan-meaning]
+    stem: 用自己的话说说下面句子的意思：伯牙破琴绝弦，终身不复鼓琴，以为世无足复为鼓琴者。
+    answer: 伯牙摔破了琴，扯断了弦，一辈子不再弹琴，他认为世上再没有值得他为之弹琴的人了。
+    explanation: 翻译时「破」「绝」都是动词，「破琴」是摔破琴，「绝弦」是扯断弦；「足」是「值得」，「复」是「再」。
+    difficulty: medium
+    score: 3
+    source: adapted
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-019
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    paper_types: [unit, midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 读句子，注意「好像」的用法，照样子写一句话：月光照进窗子，茅屋里的一切好像披上了银纱。
+    answer: 示例：秋风一吹，满树的叶子好像一只只金色的蝴蝶飞落下来。
+    explanation: 原句用「好像」把月光比作银纱，仿写时要把一个事物比作另一个相似的事物，不要写成猜测。
+    difficulty: medium
+    score: 3
+    source: own
+    review_status: rejected
+    review_note: 仿写题答案是开放性的，只给一个示例会让阅卷误判；等评审给出「开放题答案写法」的统一约定后重写。
+    created_at: 2026-12-11
+
+  # ---------------- T13 课内阅读（材料见 materials） ----------------
+  - id: g6v1u7-020
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T13
+    knowledge_points: [wenyan-meaning, read-extract, read-infer]
+    material_id: m-g6v1u7-001
+    stem: 阅读《伯牙鼓琴》，完成练习。（1）用「／」给下面句子划分朗读节奏（划一处）：方鼓琴而志在太山。（2）「少选之间」中的「少选」是什么意思？（3）读了这篇文言文，你体会到了什么？
+    answer_blanks:
+      - 方鼓琴／而志在太山
+      - 一会儿，不久
+      - 示例：我体会到知音难觅。锺子期能听懂伯牙的琴声，这样的知心朋友很珍贵，我们要珍惜身边的知心朋友。
+    answer: 方鼓琴／而志在太山；一会儿，不久；示例：我体会到知音难觅。锺子期能听懂伯牙的琴声，这样的知心朋友很珍贵，我们要珍惜身边的知心朋友。
+    explanation: 第（1）题按「方鼓琴／而志在太山」断句，「方鼓琴」是一层意思，「而志在太山」是另一层；第（2）题「少选」即一会儿；第（3）题答出「知音难觅」「珍惜朋友」即可。
+    difficulty: hard
+    score: 12
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11
+
+  - id: g6v1u7-021
+    grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    paper_types: [unit, midterm, final]
+    type_code: T13
+    knowledge_points: [wenyan-meaning, read-extract]
+    material_id: m-g6v1u7-002
+    stem: 阅读《书戴嵩画牛》，完成练习。（1）牧童为什么认为戴嵩画错了？（2）这个故事告诉了我们什么道理？
+    answer_blanks:
+      - 因为牛相斗时力气用在角上，尾巴夹在两条腿之间，而画上的牛却翘着尾巴相斗
+      - 示例：艺术创作要尊重生活实际，遇到不懂的事要向内行请教，就像「耕当问奴，织当问婢」一样。
+    answer: 因为牛相斗时力气用在角上，尾巴夹在两条腿之间，而画上的牛却翘着尾巴相斗；示例：艺术创作要尊重生活实际，遇到不懂的事要向内行请教，就像「耕当问奴，织当问婢」一样。
+    explanation: 第（1）题从「牛斗，力在角，尾搐入两股间」提取；第（2）题抓住「耕当问奴，织当问婢」，答出「尊重事实、请教内行」即可。
+    difficulty: medium
+    score: 10
+    source: own
+    review_status: approved
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-11
+    created_at: 2026-12-11

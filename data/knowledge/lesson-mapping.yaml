@@ -1,0 +1,58 @@
+# 课文 → 知识点映射（ADR 0002 §3 / §9 #3）。
+#
+# 题目的 `knowledge_points` 必须是本题课文对应列表的子集；这是「知识点必须挂到课文」
+# 的执行方式。键刻意带上 grade / volume / unit：同一册里《古诗三首》在第一单元和第六
+# 单元各有一篇，只用课文名做键会撞车。
+#
+# 目前只填第七单元（样例范围）。新增课文时先补这里，再写题。
+
+mappings:
+  - grade: 6
+    volume: 1
+    unit: 7
+    lesson: 文言文二则
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - sentence-translate
+      - wenyan-recite
+      - wenyan-meaning
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 7
+    lesson: 月光曲
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 7
+    lesson: 京剧趣谈
+    knowledge_points:
+      - word-meaning
+      - read-extract
+
+  - grade: 6
+    volume: 1
+    unit: 7
+    lesson: 语文园地七
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+
+  - grade: 6
+    volume: 1
+    unit: 7
+    lesson: 口语交际·聊聊书法
+    knowledge_points:
+      - idiom-usage

@@ -8,27 +8,42 @@
 
 交付物是发给学生打印的纸卷，所以**排版精度（字号、行距、答题空行、田字格 / 拼音格、页边距、页码）优先级高于界面美观**。
 
-## 当前状态：骨架阶段
+## 当前状态
 
-仓库目前**只有文档与工程约定，没有可运行的业务代码**。
+题库这一层已经能跑：数据模型、样例题库、校验脚本、校对口、按范围取题。**Word 导出还没做**。
 
-- [x] 技术选型 ADR（**暂定**：Word/WPS 渲染已实测通过，物理打印未验；题源仍待 LSYE-7）：`docs/adr/0001-技术选型.md`
+- [x] 技术选型 ADR（**暂定**：Word/WPS 渲染已实测通过，物理打印未验）：`docs/adr/0001-技术选型.md`
 - [x] 需求基线与卷式规格：`docs/需求基线.md`、`docs/卷式规格.md`
+- [x] 题库数据模型 ADR：`docs/adr/0002-题库数据模型.md`
 - [x] V1 范围：六年级上/下 × 期中/期末（`docs/需求基线.md` §2）
 - [x] 工程约定：`AGENTS.md`
-- [ ] 应用骨架（CLI + 数据模型）
+- [x] 应用骨架（CLI + 数据模型）
+- [x] 题库数据层：教材目录、知识点、题型白名单、六上第七单元样例题库（21 题 / 8 种题型）
+- [x] 校验脚本 + 校对口（`review export / apply / stats`）+ 按范围取题（`select`，只出 approved）
 - [x] Word 导出 spike（田字格 / 米字格 / 四线格 / 页码 / 跨页，Word 2021 LTSC 与 WPS 12.1 已实测；物理打印待有打印机时补）
-- [ ] 教材目录与题库数据
-- [ ] 出题 / 组卷
+- [ ] 题库铺量（六上全 8 个单元 → 一册 250–300 题；见 ADR 0002 §12）
+- [ ] 组卷引擎
 
-## 技术栈（详见 ADR 0001，状态以 ADR 为准）
+## 快速开始
+
+```bash
+uv sync
+uv run teacher-tiku validate                                        # 校验整库，0 错误
+uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --type T7
+uv run teacher-tiku review stats                                    # 各单元 草稿/已审/驳回 计数
+uv run teacher-tiku check-docs                                      # ADR 0002 字段清单 ↔ schema
+```
+
+完整命令与退出码见 `AGENTS.md`「如何运行」。没有 `uv` 时：`python -m venv .venv` + `pip install -e .`，Windows 下设 `PYTHONUTF8=1`。
+
+## 技术栈（详见 ADR 0001 / ADR 0002，状态以 ADR 为准）
 
 | 项 | 选择 | 状态 |
 |---|---|---|
 | 语言 | Python 3.12（`uv` 管理依赖） | 已定 |
 | Word 导出 | python-docx 打开 `templates/paper-base.docx` 样式底座 + lxml 直写 OOXML | **暂定（只剩物理打印）**：Word/WPS 渲染已实测通过；模板路线作为备选保留 |
-| 题库 | `data/` 下 YAML 为事实来源，SQLite 只做可重建的查询索引 | **暂定（等 LSYE-7）** |
-| 出题 | 题库检索 / LLM 生成 / 混合 | **未定（等 LSYE-7）** |
+| 题库 | `data/` 下 YAML 为事实来源，UTF-8 无 BOM；内存复合索引，SQLite 只做可重建索引 | **已定**（ADR 0002）：字段含来源 `own/adapted/generated`、审定状态 `draft/approved/rejected`、生成模型与提示词版本 |
+| 出题 | 题库优先，缺口 LLM 生成；生成题进待校对队列（题源决策 C） | **已定**（ADR 0002） |
 | 形态 | v1 本机命令行（`uv run`）；后期若部署服务器再定形态 | **v1 已定；后期待定** |
 | 分发 | v1 不打包；打包形态待定 | **不承诺**单文件 exe 与包体 |
 
@@ -37,6 +52,7 @@
 ## 文档
 
 - `docs/adr/0001-技术选型.md` —— 为什么是 Python + python-docx，以及换栈的迁移成本
+- `docs/adr/0002-题库数据模型.md` —— 题目字段、审定状态机、索引键、校对三条命令、确定性命中优先的校验规则
 - `docs/需求基线.md` —— 用户与场景、V1 范围与范围外、不做清单、已拍板决策、交付形态与部署口径
 - `docs/卷式规格.md` —— 一份合格的小学语文试卷长什么样：卷头、大题结构、题型清单、分值分布、字体字号行距、作答区尺寸、页数上限
 - `AGENTS.md` —— 目录约定、如何运行、如何测试、如何提交

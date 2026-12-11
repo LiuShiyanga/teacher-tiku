@@ -1,0 +1,138 @@
+# 题型白名单 —— docs/卷式规格.md §4 的机器可读副本。
+#
+# 改动规则：
+#   1. 先改 docs/卷式规格.md §4，再改本文件（规格是唯一来源）。
+#   2. T17（看图写话）V1 不支持：保留条目但 v1_enabled: false，
+#      校验时出现即报错，不静默接受（ADR 0002 §4）。
+#   3. score_min / score_max 是「一道小题」的分值区间；T2 的题目单位是
+#      一道大题（一道题 6 个词语），所以区间是 6–10。
+#
+# spec_ref 指向规格里的题型编号，便于评审时对照。
+
+types:
+  - code: T1
+    name: 抄写句子
+    score_min: 2
+    score_max: 3
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T1
+
+  - code: T2
+    name: 看拼音写词语
+    score_min: 6
+    score_max: 10
+    v1_enabled: true
+    requires_pinyin_hints: true
+    spec_ref: 卷式规格 §4 T2
+
+  - code: T3
+    name: 读拼音写语段
+    score_min: 6
+    score_max: 8
+    v1_enabled: true
+    requires_pinyin_hints: true
+    spec_ref: 卷式规格 §4 T3
+
+  - code: T4
+    name: 单项选择题
+    score_min: 1
+    score_max: 2
+    v1_enabled: true
+    requires_options: true
+    spec_ref: 卷式规格 §4 T4
+
+  - code: T5
+    name: 选择正确读音/字形/词义
+    score_min: 2
+    score_max: 2
+    v1_enabled: true
+    requires_options: true
+    spec_ref: 卷式规格 §4 T5
+
+  - code: T6
+    name: 词语/句子辨析（选词填空）
+    score_min: 2
+    score_max: 6
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T6
+
+  - code: T7
+    name: 古诗文/名言默写
+    score_min: 1
+    score_max: 2
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T7
+
+  - code: T8
+    name: 句子练习（仿写/改写/扩写/缩句）
+    score_min: 2
+    score_max: 3
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T8
+
+  - code: T9
+    name: 修改病句
+    score_min: 2
+    score_max: 2
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T9
+
+  - code: T10
+    name: 标点/字词纠错
+    score_min: 2
+    score_max: 3
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T10
+
+  - code: T11
+    name: 口语交际 / 情境表达
+    score_min: 3
+    score_max: 4
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T11
+
+  - code: T12
+    name: 非连续性文本阅读
+    score_min: 6
+    score_max: 6
+    v1_enabled: true
+    requires_material: true
+    spec_ref: 卷式规格 §4 T12
+
+  - code: T13
+    name: 课内阅读
+    score_min: 8
+    score_max: 12
+    v1_enabled: true
+    requires_material: true
+    spec_ref: 卷式规格 §4 T13
+
+  - code: T14
+    name: 课外阅读
+    score_min: 12
+    score_max: 18
+    v1_enabled: true
+    requires_material: true
+    spec_ref: 卷式规格 §4 T14
+
+  - code: T15
+    name: 整本书阅读
+    score_min: 6
+    score_max: 8
+    v1_enabled: true
+    requires_material: true
+    spec_ref: 卷式规格 §4 T15
+
+  - code: T16
+    name: 习作
+    score_min: 25
+    score_max: 30
+    v1_enabled: true
+    spec_ref: 卷式规格 §4 T16
+
+  - code: T17
+    name: 看图写话（低年级）
+    score_min: 15
+    score_max: 20
+    v1_enabled: false
+    spec_ref: 卷式规格 §4 T17（缺样本，V1 不支持）
