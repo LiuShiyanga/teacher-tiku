@@ -27,6 +27,7 @@ class AnswerArea(StrEnum):
         "mizige"  # 米字格：田字格 + 两条整格对角线（本 feature 不渲染，结构留待后续）
     )
     PINYIN_GRID = "pinyin-grid"  # 四线三格：4 行等高、3 段等距
+    ESSAY_GRID = "essay-grid"  # 作文格（卷式规格 §7.5）：V1 未排版，渲染时降级并逐题提示
 
 
 class _StrictModel(BaseModel):
@@ -44,6 +45,14 @@ class Question(_StrictModel):
     question_type: str = Field(min_length=1, description="题型，例如「看拼音写词语」")
     answer_area: AnswerArea = AnswerArea.NONE
     score: float = Field(ge=0, description="本题分值")
+    options: list[str] = Field(
+        default_factory=list,
+        description="选择题选项，已带 A./B. 前缀；非选择题为空（卷式规格 §6 选项列）",
+    )
+    source_id: str | None = Field(
+        default=None,
+        description="题库题目 id（组卷产出才有；样例卷没有）。用于溯源与查重，不参与排版",
+    )
 
 
 class SampleSection(_StrictModel):
@@ -94,8 +103,15 @@ class Paper(_StrictModel):
     unit: str
     notice: str = ""
     total_score: float = Field(ge=0)
+    seed: int | None = Field(
+        default=None, description="组卷用的随机种子；给了种子就能逐字节复现同一份卷"
+    )
+    exam: str = Field(default="", description="卷型（midterm / final）；样例卷为空")
     sections: list[PaperSection] = Field(min_length=1)
 
     @property
     def question_count(self) -> int:
         return sum(len(section.questions) for section in self.sections)
+
+    def questions(self) -> list[Question]:
+        return [question for section in self.sections for question in section.questions]

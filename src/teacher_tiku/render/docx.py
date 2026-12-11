@@ -9,6 +9,7 @@ python-docx 与 lxml 组装 `w:*` 元素；其他业务代码只看到 `Paper` �
 
 from __future__ import annotations
 
+import unicodedata
 from pathlib import Path
 
 from docx import Document
@@ -29,6 +30,33 @@ _IDENTITY_ROW_CM = 0.8
 # 田字格、四线三格、答题横线的线宽（eighth pt）：0.75pt，打印后可见且不糊。
 _GRID_LINE_EIGHTH_PT = 6
 
+# 本轮还没实现的作答区（卷式规格 §7.3 米字格、§7.5 作文格）。
+# 已实现：none / line / tianzige / pinyin-grid；作文格按答题横线**降级**并逐题提示。
+_AREA_LABELS: dict[AnswerArea, str] = {
+    AnswerArea.NONE: "无作答区",
+    AnswerArea.LINE: "答题横线",
+    AnswerArea.TIANZIGE: "田字格",
+    AnswerArea.MIZIGE: "米字格（mizige）",
+    AnswerArea.PINYIN_GRID: "四线三格",
+    AnswerArea.ESSAY_GRID: "作文格（essay-grid）",
+}
+
+_DEGRADED_AREAS: dict[AnswerArea, str] = {
+    AnswerArea.ESSAY_GRID: "作文格版式留待 feature 003，本轮按答题横线排版",
+}
+
+# 降级作文格画几行横线：够写一小段的占位值，不是版式规格（真版式见卷式规格 §7.5）。
+_DEGRADED_ESSAY_LINES = 8
+
+_SUPPORTED_AREAS = frozenset(
+    {
+        AnswerArea.NONE,
+        AnswerArea.LINE,
+        AnswerArea.TIANZIGE,
+        AnswerArea.PINYIN_GRID,
+    }
+) | frozenset(_DEGRADED_AREAS)
+
 
 def _pt_to_cm(points: float) -> float:
     """磅 → 厘米（1pt = 2.54/72 cm）。"""
@@ -39,6 +67,35 @@ class UnsupportedAnswerAreaError(NotImplementedError):
     """渲染器还不支持的作答区类型（例如米字格），消息为中文。"""
 
 
+def area_label(area: AnswerArea) -> str:
+    return _AREA_LABELS.get(area, area.value)
+
+
+def unsupported_questions(paper: Paper) -> list[Question]:
+    """卷面里**未排版**的题（本渲染器没有对应作答区实现），顺序即卷面顺序。"""
+    return [
+        question for question in paper.questions() if question.answer_area not in _SUPPORTED_AREAS
+    ]
+
+
+def degraded_questions(paper: Paper) -> list[tuple[Question, str]]:
+    """卷面里按**降级版式**排版的题：明确列出来，不假装已经支持。"""
+    return [
+        (question, _DEGRADED_AREAS[question.answer_area])
+        for question in paper.questions()
+        if question.answer_area in _DEGRADED_AREAS
+    ]
+
+
+def format_unsupported(questions: list[Question]) -> str:
+    lines = ["以下题目的作答区 V1 还不支持排版，卷面会错位，已中止（不输出半张卷）："]
+    for question in questions:
+        lines.append(
+            f"  第 {question.number} 题（{question.question_type}）：{area_label(question.answer_area)}"
+        )
+    return "\n".join(lines)
+
+
 def render_paper(
     paper: Paper,
     out_path: Path | str,
@@ -47,8 +104,13 @@ def render_paper(
     """把 `Paper` 渲染成可打印的 `.docx`，返回产物路径。
 
     - 输出目录不存在会自动创建；同名文件直接覆盖（spec Edge Cases）。
+    - 任何一个题的作答区没有实现就**先报错再写文件**，并列出全部未排版的题号。
     - 答案解析版不在本 feature 范围内；同一份 `Paper` 后续可复用本入口。
     """
+    unsupported = unsupported_questions(paper)
+    if unsupported:
+        raise UnsupportedAnswerAreaError(format_unsupported(unsupported))
+
     document = Document()
     _configure_document(document, layout)
     _write_header(document, paper, layout)
@@ -342,7 +404,7 @@ def _write_pinyin_over_tianzige(
 def _write_question(
     document: object, question: Question, layout: Layout, *, space_before_pt: float
 ) -> None:
-    """一道小题：题号 + 题干，紧跟作答区；题干与作答区不分页（keepNext）。"""
+    """一道小题：题号 + 题干，选项逐条成行，紧跟作答区；题干与作答区不分页（keepNext）。"""
     paragraph = document.add_paragraph()  # type: ignore[attr-defined]
     paragraph.paragraph_format.space_before = Pt(space_before_pt)
     paragraph.paragraph_format.keep_with_next = True
@@ -353,7 +415,27 @@ def _write_question(
         latin=layout.font_body_latin,
         size_pt=layout.question_size_pt,
     )
+    for option in question.options:
+        _write_option(document, option, layout)
     _write_answer_area(document, question, layout, width_cm=layout.content_width_cm)
+
+
+def _write_option(document: object, option: str, layout: Layout) -> None:
+    """选项：左缩进 2 字符、悬挂 1.5 字符（卷式规格 §6 选项行）。
+
+    暂定：悬挂量按字号折算，等 feature 003 的选项版式校准。
+    """
+    paragraph = document.add_paragraph()  # type: ignore[attr-defined]
+    paragraph.paragraph_format.left_indent = Pt(layout.question_size_pt * 2)
+    paragraph.paragraph_format.first_line_indent = Pt(layout.question_size_pt * -1.5)
+    paragraph.paragraph_format.line_spacing = Pt(22)
+    ooxml.add_run(
+        paragraph,
+        option,
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
 
 
 def _write_answer_area(
@@ -383,15 +465,28 @@ def _write_answer_area(
             center=center,
         )
         return
+    if area is AnswerArea.ESSAY_GRID:
+        # 降级：真正的 20×19 作文格等 feature 003（卷式规格 §7.5）。
+        for _ in range(_DEGRADED_ESSAY_LINES):
+            _add_answer_line(container, layout)
+        return
     raise UnsupportedAnswerAreaError(
-        f"第 {question.number} 题的作答区「{area}」还没实现：本 feature 只渲染"
-        "答题横线、田字格、四线三格，米字格留待后续。"
+        f"第 {question.number} 题的作答区「{area_label(area)}」还没实现：本 feature 只渲染"
+        "答题横线、田字格、四线三格；米字格留待后续。"
     )
 
 
 def _text_length(text: str) -> int:
-    """统计答案里的字（忽略空白），用来决定留几个田字格。"""
-    return max(1, len("".join(text.split())))
+    """统计答案里的字（忽略空白与标点），用来决定留几个田字格。
+
+    「琴弦；巍巍」里的分号是分隔符，不是要写的字，不能给它留格。
+    """
+    counted = [
+        char
+        for char in text
+        if not char.isspace() and not unicodedata.category(char).startswith("P")
+    ]
+    return max(1, len(counted))
 
 
 def _add_answer_line(document: object, layout: Layout) -> None:
@@ -411,19 +506,25 @@ def _add_tianzige(
 ) -> None:
     """田字格：外框实线 + 居中十字虚线（2×2 表格 + insideH/insideV），不得有对角线。
 
-    多个字时用一层无边框表格横排多个 2×2 田字格；每个田字格整格 1.5cm（暂定）。
+    多个字时用一层无边框表格横排田字格；一行最多 `tianzi_max_per_row` 个（卷式规格 §7.2），
+    超出就换行——否则一整排会顶出版心（6 个词 12 个字 = 18cm > 17cm 版心）。
     """
     grid_cm = layout.tianzi_cell_cm * 2
-    outer = container.add_table(rows=1, cols=boxes)  # type: ignore[attr-defined]
-    ooxml.set_fixed_table_layout(outer, [grid_cm] * boxes)
-    ooxml.set_table_zero_margins(outer)
-    ooxml.set_table_borders(outer, drawn=())
-    if center:
-        outer.alignment = WD_TABLE_ALIGNMENT.CENTER
-    ooxml.set_row_exact_height(outer.rows[0], grid_cm, cant_split=True)
+    per_row = max(1, layout.tianzi_max_per_row)
+    remaining = boxes
+    while remaining > 0:
+        count = min(per_row, remaining)
+        remaining -= count
+        outer = container.add_table(rows=1, cols=count)  # type: ignore[attr-defined]
+        ooxml.set_fixed_table_layout(outer, [grid_cm] * count)
+        ooxml.set_table_zero_margins(outer)
+        ooxml.set_table_borders(outer, drawn=())
+        if center:
+            outer.alignment = WD_TABLE_ALIGNMENT.CENTER
+        ooxml.set_row_exact_height(outer.rows[0], grid_cm, cant_split=True)
 
-    for outer_cell in outer.rows[0].cells:
-        _add_grid_in_cell(outer_cell, layout)
+        for outer_cell in outer.rows[0].cells:
+            _add_grid_in_cell(outer_cell, layout)
 
 
 def _add_grid_in_cell(cell: object, layout: Layout) -> None:

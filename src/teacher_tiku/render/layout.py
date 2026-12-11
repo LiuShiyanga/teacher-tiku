@@ -44,6 +44,8 @@ class Layout:
 
     # 田字格：整格 1.5cm、2×2 分格（ADR 0001 §8.2 实测 14.94×15.08mm）
     tianzi_cell_cm: float = 0.75
+    # 一行最多几个田字格（卷式规格 §7.2：一行最多 8 格 = 12cm，留出题干宽度）
+    tianzi_max_per_row: int = 8
 
     # 四线三格：4 行等高、3 段等距（ADR 0001 §8.2 的 0.40cm 规格）
     pinyin_row_cm: float = 0.40

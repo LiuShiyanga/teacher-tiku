@@ -10,7 +10,7 @@
 
 ## 当前状态
 
-题库这一层已经能跑：数据模型、样例题库、校验脚本、校对口、按范围取题。**Word 导出还没做**。
+题库 + 组卷 + Word 导出已经串起来：数据模型、样例题库、校验脚本、校对口、按范围取题、**组卷引擎**（配比在数据里）、**`Paper` → `.docx` 入口**。版式（作文格、米字格、得分框、密封线、部分层编号）仍在推进（feature 003）。
 
 - [x] 技术选型 ADR（**暂定**：Word/WPS 渲染已实测通过，物理打印未验）：`docs/adr/0001-技术选型.md`
 - [x] 需求基线与卷式规格：`docs/需求基线.md`、`docs/卷式规格.md`
@@ -20,9 +20,11 @@
 - [x] 应用骨架（CLI + 数据模型）
 - [x] 题库数据层：教材目录、知识点、题型白名单、六上第七单元样例题库（21 题 / 8 种题型）
 - [x] 校验脚本 + 校对口（`review export / apply / stats`）+ 按范围取题（`select`，只出 approved）
+- [x] 组卷引擎（`build-paper`：`data/config/paper-profiles.yaml` 配比 → `Paper` JSON，seed 可复现）
+- [x] Word 导出入口（`render-paper`：`Paper` JSON → `.docx`；未支持的作答区先报错并点名题号）
 - [x] Word 导出 spike（田字格 / 米字格 / 四线格 / 页码 / 跨页，Word 2021 LTSC 与 WPS 12.1 已实测；物理打印待有打印机时补）
 - [ ] 题库铺量（六上全 8 个单元 → 一册 250–300 题；见 ADR 0002 §12）
-- [ ] 组卷引擎
+- [ ] 卷式版式（作文格 / 米字格 / 得分框 / 密封线 / 三层编号，feature 003）
 
 ## 快速开始
 
@@ -30,6 +32,8 @@
 uv sync
 uv run teacher-tiku validate                                        # 校验整库，0 错误
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --type T7
+uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --out out/paper.json
+uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx
 uv run teacher-tiku review stats                                    # 各单元 草稿/已审/驳回 计数
 uv run teacher-tiku check-docs                                      # ADR 0002 字段清单 ↔ schema
 ```

@@ -1,0 +1,435 @@
+"""组卷引擎：规则（`data/config/paper-profiles.yaml`）→ 结构化试卷 `Paper`。
+
+本模块是**纯逻辑层**：不碰 Word、不碰 OOXML（AGENTS.md 硬规则 1），只消费
+`Repository`（题库索引 + 卷式配比）并产出 `Paper`；`Paper` 之后交给 `render/`。
+
+设计口径（LSYE-4）：
+
+- 配比是数据：代码里没有第二份分值表，换配比只改 YAML。
+- 选题只从 `approved` 取，复用 `selection.select`（不另写扫描，不绕 approved 闸门）。
+- 约束显式校验、失败即抛异常：同题不重复、每部分至少 1 题、部分分值 = 题分之和、
+  三部分合计 = 满分；题量不足时给「部分 / 题型 / 缺几题」的可读清单，
+  **不静默减分、不换低分题凑数**。
+- `seed` 可复现：同 seed 两次输出逐字节一致；不给 seed 用固定默认值，并把实际 seed 写进输出。
+"""
+
+from __future__ import annotations
+
+import json
+import random
+from dataclasses import dataclass
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from teacher_tiku.assembly.numbering import chinese_number
+from teacher_tiku.data.repository import Repository
+from teacher_tiku.models.enums import PaperType
+from teacher_tiku.models.paper import Paper, PaperSection
+from teacher_tiku.models.paper import Question as PaperQuestion
+from teacher_tiku.models.paper_profile import PaperProfile, ProfileItem
+from teacher_tiku.models.question import Question
+from teacher_tiku.selection.export_guard import assert_exportable
+from teacher_tiku.selection.selector import ScopeNotSupported, select
+
+# 不给 `--seed` 时的固定默认值：结果仍然可复现，且把实际 seed 写进输出。
+DEFAULT_SEED = 42
+
+_SCOPE_HINT = "V1 仅支持六年级上/下册的期中、期末卷（T1–T16）。"
+_EXAM_LABELS = {"midterm": "期中", "final": "期末"}
+_UNIT_BLANK = "全册"
+
+
+class PaperAssemblyError(RuntimeError):
+    """组卷失败；消息本身就是给老师看的中文说明，不吞、不降级。"""
+
+
+class PaperProfileError(PaperAssemblyError):
+    """卷式配比缺失或自相矛盾（数据问题，不是题库题量问题）。"""
+
+
+class PaperConstraintError(PaperAssemblyError):
+    """组卷结果违反约束（重复题、部分分值或总分不等于配比声明）。"""
+
+
+@dataclass(frozen=True)
+class QuestionGap:
+    """缺题清单里的一条：哪个部分 / 哪个题型 / 缺几题。"""
+
+    section_title: str
+    type_code: str
+    type_name: str
+    needed: int
+    available: int
+    required_score: float
+    note: str = ""
+
+    @property
+    def missing(self) -> int:
+        return max(0, self.needed - self.available)
+
+    def render(self) -> str:
+        detail = f"需要 {self.needed} 题，可用 {self.available} 题，要求每题 {self.required_score:g} 分"
+        if self.note:
+            detail = f"{detail}；{self.note}"
+        return (
+            f"  - {self.section_title} / {self.type_code} {self.type_name}："
+            f"缺 {self.missing} 题（{detail}）"
+        )
+
+
+class InsufficientQuestionsError(PaperAssemblyError):
+    """题量不足：一次列全所有缺题条目，一条也不瞒。"""
+
+    def __init__(self, gaps: list[QuestionGap]) -> None:
+        self.gaps = list(gaps)
+        super().__init__(self.render())
+
+    def render(self) -> str:
+        lines = [
+            "组卷失败：题库 approved 题不足，按规则不静默减分、也不换低分题凑数。",
+            f"缺题清单（共 {len(self.gaps)} 条，部分 / 题型）：",
+        ]
+        lines.extend(gap.render() for gap in self.gaps)
+        lines.append(
+            "补齐方式：按 ADR 0002 §12 铺题；或调整 data/config/paper-profiles.yaml 的配比"
+            "（改数据不改代码）。"
+        )
+        return "\n".join(lines)
+
+    def __str__(self) -> str:
+        return self.render()
+
+
+def build_paper(
+    repo: Repository,
+    *,
+    grade: int,
+    volume: int,
+    exam: PaperType | str,
+    units: list[int] | int | None = None,
+    seed: int | None = None,
+    type_codes: set[str] | None = None,
+) -> Paper:
+    """按配比从 approved 题库组一份 `Paper`；任何约束不满足都抛异常，不返回半成品。"""
+    paper_type = _resolve_exam(exam)
+    actual_seed = DEFAULT_SEED if seed is None else int(seed)
+    unit_list = _normalize_units(units)
+    if type_codes is not None:
+        _check_type_filter(repo, type_codes)
+
+    pools = _collect_pools(
+        repo, grade=grade, volume=volume, paper_type=paper_type, units=unit_list
+    )
+    profile = _profile_for(repo, grade=grade, volume=volume, paper_type=paper_type)
+    _check_profile_config(repo, profile)
+
+    rng = random.Random(actual_seed)
+    used: set[str] = set()
+    gaps: list[QuestionGap] = []
+    picked_by_section: list[list[Question]] = []
+
+    for section in profile.sections:
+        picked_section: list[Question] = []
+        for item in section.items:
+            allowed = _allowed_type_codes(repo, item, type_codes)
+            pool = [
+                question
+                for code in allowed
+                for question in pools.get(code, ())
+                if question.score == item.score and question.id not in used
+            ]
+            if len(pool) < item.count:
+                gaps.append(
+                    QuestionGap(
+                        section_title=section.title,
+                        type_code=item.type_code,
+                        type_name=_type_name(repo, item.type_code),
+                        needed=item.count,
+                        available=len(pool),
+                        required_score=item.score,
+                        note=_gap_note(allowed, item, type_codes),
+                    )
+                )
+                continue
+            pool.sort(key=lambda question: question.id)
+            picked = rng.sample(pool, item.count)
+            used.update(question.id for question in picked)
+            picked_section.extend(picked)
+        picked_by_section.append(picked_section)
+
+    if gaps:
+        raise InsufficientQuestionsError(gaps)
+
+    # ADR 0002 §5 硬规则 2：正式产物前再断言一次（selection 已只给 approved，这里兜底）。
+    assert_exportable([question for picked in picked_by_section for question in picked])
+
+    sections: list[PaperSection] = []
+    number = 0
+    for index, (profile_section, picked) in enumerate(
+        zip(profile.sections, picked_by_section, strict=True), start=1
+    ):
+        paper_questions: list[PaperQuestion] = []
+        for bank_question in picked:
+            number += 1
+            spec = repo.question_types.get(bank_question.type_code)
+            assert spec is not None  # _check_profile_config 已确保题型存在
+            paper_questions.append(
+                PaperQuestion(
+                    number=number,
+                    stem=bank_question.stem,
+                    answer=bank_question.answer,
+                    question_type=spec.name,
+                    answer_area=spec.answer_area,
+                    score=float(bank_question.score),
+                    options=bank_question.options_for_display(),
+                    source_id=bank_question.id,
+                )
+            )
+        sections.append(
+            PaperSection(
+                number=chinese_number(index),
+                title=profile_section.title,
+                instruction="",
+                questions=paper_questions,
+            )
+        )
+
+    paper = Paper(
+        title=_paper_title(grade, volume, paper_type),
+        grade=_grade_label(grade, volume),
+        unit=_unit_label(unit_list),
+        notice=profile.notice,
+        total_score=profile.total_score,
+        seed=actual_seed,
+        exam=paper_type.value,
+        sections=sections,
+    )
+    _check_result(paper, profile)
+    return paper
+
+
+# ---- 内部：范围、配比、选题 ------------------------------------------------
+
+
+def _resolve_exam(value: PaperType | str) -> PaperType:
+    if isinstance(value, PaperType):
+        return value
+    text = str(value).strip().lower()
+    if text == PaperType.MIDTERM.value:
+        return PaperType.MIDTERM
+    if text == PaperType.FINAL.value:
+        return PaperType.FINAL
+    raise ScopeNotSupported(
+        f"{_SCOPE_HINT}无法识别的卷型 {value!r}：只接受 midterm（期中）/ final（期末）。"
+    )
+
+
+def _normalize_units(units: list[int] | int | None) -> list[int]:
+    if units is None:
+        return []
+    values = [units] if isinstance(units, int) else list(units)
+    normalized: list[int] = []
+    for value in values:
+        try:
+            unit = int(value)
+        except (TypeError, ValueError) as exc:
+            raise PaperAssemblyError(f"单元号必须是整数，收到 {value!r}。") from exc
+        if unit < 1:
+            raise PaperAssemblyError(f"单元号必须是正整数，收到 {value!r}。")
+        if unit not in normalized:
+            normalized.append(unit)
+    return normalized
+
+
+def _check_type_filter(repo: Repository, type_codes: set[str]) -> None:
+    known = {spec.code for spec in repo.question_types.types}
+    unknown = sorted(code for code in type_codes if code not in known)
+    if unknown:
+        raise PaperAssemblyError(
+            f"未知题型：{'、'.join(unknown)}。题型白名单见 data/config/question-types.yaml"
+            "（V1 为 T1–T16）。"
+        )
+
+
+def _collect_pools(
+    repo: Repository,
+    *,
+    grade: int,
+    volume: int,
+    paper_type: PaperType,
+    units: list[int],
+) -> dict[str, list[Question]]:
+    """按范围取 approved 题，按题型归堆；范围闸门复用 `selection`。"""
+    pools: dict[str, dict[str, Question]] = {}
+    for unit in units or [None]:
+        try:
+            result = select(
+                repo, grade=grade, volume=volume, paper_type=paper_type, unit=unit
+            )
+        except ScopeNotSupported as exc:
+            raise ScopeNotSupported(f"{_SCOPE_HINT}{exc}") from exc
+        for question in result.questions:
+            pools.setdefault(question.type_code, {})[question.id] = question
+    return {
+        code: sorted(questions.values(), key=lambda question: question.id)
+        for code, questions in pools.items()
+    }
+
+
+def _profile_for(
+    repo: Repository, *, grade: int, volume: int, paper_type: PaperType
+) -> PaperProfile:
+    profile = repo.paper_profiles.find(grade, volume, paper_type.value)
+    if profile is None:
+        label = _EXAM_LABELS.get(paper_type.value, paper_type.value)
+        raise PaperProfileError(
+            f"还没有 {_grade_label(grade, volume)}的{label}卷配比："
+            f"data/config/paper-profiles.yaml 里缺 (grade={grade}, volume={volume}, "
+            f"exam={paper_type.value}) 这一档。补配比是数据改动，不要套用别的年级/册次。"
+        )
+    return profile
+
+
+def _check_profile_config(repo: Repository, profile: PaperProfile) -> None:
+    problems = repo.paper_profiles.problems(repo.question_types)
+    if problems:
+        raise PaperProfileError(
+            f"卷式配比自相矛盾（当前档 {profile.id}），拒绝组卷（不静默改分）：\n"
+            + "\n".join(f"  - {problem}" for problem in problems)
+        )
+
+
+def _allowed_type_codes(
+    repo: Repository, item: ProfileItem, type_codes: set[str] | None
+) -> list[str]:
+    """`--types` 只影响「用哪些题型」：原题型被排除时，用同分值的允许题型顶替。"""
+    if type_codes is None or item.type_code in type_codes:
+        return [item.type_code]
+    substitutes = sorted(
+        code
+        for code in type_codes
+        if (spec := repo.question_types.get(code)) is not None
+        and spec.v1_enabled
+        and spec.score_in_range(item.score)
+    )
+    return substitutes
+
+
+def _gap_note(
+    allowed: list[str], item: ProfileItem, type_codes: set[str] | None
+) -> str:
+    if type_codes is not None and item.type_code not in type_codes:
+        if not allowed:
+            return "--types 排除了该题型，且没有同分值的可替代题型"
+        return f"--types 允许的替代题型：{'、'.join(allowed)}"
+    return ""
+
+
+def _type_name(repo: Repository, type_code: str) -> str:
+    spec = repo.question_types.get(type_code)
+    return spec.name if spec is not None else type_code
+
+
+# ---- 内部：卷头文案与结果校验 ---------------------------------------------
+
+
+def _paper_title(grade: int, volume: int, paper_type: PaperType) -> str:
+    """卷头主标题。
+
+    暂定：卷式规格 §2 的完整写法（`{学年}学年第一/二学期{年级}语文{卷型}`）需要学年与学期，
+    等 feature 003 把卷头参数化后再补；这里只保证「年级 + 卷型」可辨识。
+    """
+    season = "上册" if volume == 1 else "下册"
+    exam = _EXAM_LABELS.get(paper_type.value, paper_type.value)
+    return f"{chinese_number(grade)}年级{season}语文{exam}试卷"
+
+
+def _grade_label(grade: int, volume: int) -> str:
+    return f"{chinese_number(grade)}年级{'上' if volume == 1 else '下'}册"
+
+
+def _unit_label(units: list[int]) -> str:
+    if not units:
+        return _UNIT_BLANK
+    return "第" + "、".join(str(unit) for unit in units) + "单元"
+
+
+def _check_result(paper: Paper, profile: PaperProfile) -> None:
+    """组卷结果的显式约束校验：重复题、每部分至少 1 题、分值合计。"""
+    if len(paper.sections) != len(profile.sections):
+        raise PaperConstraintError(
+            f"组卷结果有 {len(paper.sections)} 个部分，配比声明 {len(profile.sections)} 个。"
+        )
+
+    source_ids = [question.source_id for question in paper.questions()]
+    duplicates = sorted({item for item in source_ids if source_ids.count(item) > 1})
+    if duplicates:
+        raise PaperConstraintError(
+            f"组卷结果里同一道题出现了多次：{'、'.join(str(item) for item in duplicates)}。"
+            "不允许重复题。"
+        )
+
+    for section, expected in zip(paper.sections, profile.sections, strict=True):
+        if not section.questions:
+            raise PaperConstraintError(
+                f"部分「{section.title}」一道题都没有，配比未满足。"
+            )
+        subtotal = round(sum(question.score for question in section.questions), 2)
+        if subtotal != round(expected.score, 2):
+            raise PaperConstraintError(
+                f"部分「{section.title}」题分合计 {subtotal:g} 分，"
+                f"配比要求 {expected.score:g} 分（不静默改分）。"
+            )
+
+    total = round(sum(question.score for question in paper.questions()), 2)
+    if total != round(profile.total_score, 2):
+        raise PaperConstraintError(
+            f"全卷题分合计 {total:g} 分，配比满分 {profile.total_score:g} 分。"
+            "各部分分值合计必须等于满分。"
+        )
+
+
+# ---- Paper JSON 读写（产物序列化，不是题库 IO） ----------------------------
+
+
+class PaperFileError(ValueError):
+    """试卷 JSON 读写失败；消息是给老师看的中文。"""
+
+
+def write_paper_json(paper: Paper, path: str | Path) -> Path:
+    """写 `Paper` JSON；同样的 `Paper` 永远写出同样的字节（无时间戳、无随机）。"""
+    target = Path(path)
+    payload = paper.model_dump(mode="json")
+    text = json.dumps(payload, ensure_ascii=False, indent=2) + "\n"
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="\n")
+    except OSError as exc:
+        raise PaperFileError(f"写不了试卷 JSON：{target}（{exc}）") from exc
+    return target
+
+
+def read_paper_json(path: str | Path) -> Paper:
+    """读 `Paper` JSON（`build-paper` 的产物），字段不合法就报错，不猜。"""
+    source = Path(path)
+    if not source.is_file():
+        raise PaperFileError(
+            f"找不到试卷 JSON：{source}（先跑 teacher-tiku build-paper）"
+        )
+    try:
+        raw = json.loads(source.read_text(encoding="utf-8-sig"))
+    except OSError as exc:
+        raise PaperFileError(f"读不了试卷 JSON：{source}（{exc}）") from exc
+    except json.JSONDecodeError as exc:
+        raise PaperFileError(f"试卷 JSON 不是合法 JSON：{source}（{exc}）") from exc
+    if not isinstance(raw, dict):
+        raise PaperFileError(f"试卷 JSON 的顶层必须是对象：{source}")
+    try:
+        return Paper.model_validate(raw)
+    except ValidationError as exc:
+        details = "；".join(
+            f"{'.'.join(str(part) for part in error['loc']) or '(根)'}：{error['msg']}"
+            for error in exc.errors()
+        )
+        raise PaperFileError(f"试卷 JSON 字段不合法：{source}\n  {details}") from exc

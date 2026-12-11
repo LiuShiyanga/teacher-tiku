@@ -14,6 +14,11 @@ from teacher_tiku.report import Report
 # 卷式规格 §4 的 V1 题型集合：缺一个都算白名单被改坏了。
 REQUIRED_V1_TYPES = [f"T{i}" for i in range(1, 17)]
 
+# 需求基线 §2：V1 = 六年级上/下册 × 期中/期末。四档配比缺一个都组不出卷。
+REQUIRED_V1_PROFILES = [
+    (6, volume, exam) for volume in (1, 2) for exam in ("midterm", "final")
+]
+
 
 def context_for(repo: Repository, question) -> CheckContext:
     from teacher_tiku.models.question import Question  # 局部导入避免循环
@@ -34,6 +39,7 @@ def validate_repository(repo: Repository) -> Report:
     report.extend(repo.load_errors)
 
     report.extend(_check_question_type_table(repo))
+    report.extend(_check_paper_profiles(repo))
     report.extend(_check_lesson_mapping(repo))
 
     for item in repo.loaded:
@@ -87,6 +93,27 @@ def _check_question_type_table(repo: Repository) -> list:
                     location,
                     f"{spec.code} 的 score_min({spec.score_min}) 大于 score_max({spec.score_max})",
                     "type.table",
+                )
+            )
+    return issues
+
+
+def _check_paper_profiles(repo: Repository) -> list:
+    """四档配比齐全（需求基线 §2 的 V1 范围）；配比自洽性在加载期已报。"""
+    from teacher_tiku.report import Issue
+
+    issues: list[Issue] = []
+    location = "data/config/paper-profiles.yaml"
+    for grade, volume, exam in REQUIRED_V1_PROFILES:
+        if repo.paper_profiles.find(grade, volume, exam) is None:
+            season = "上册" if volume == 1 else "下册"
+            label = "期中" if exam == "midterm" else "期末"
+            issues.append(
+                Issue(
+                    Severity.ERROR,
+                    location,
+                    f"缺 {grade} 年级{season}的{label}卷配比（V1 四档：六上/六下 × 期中/期末）",
+                    "paper-profile.missing",
                 )
             )
     return issues

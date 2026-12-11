@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from teacher_tiku.models.paper import AnswerArea
+
 
 class QuestionTypeSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -20,9 +22,11 @@ class QuestionTypeSpec(BaseModel):
     requires_options: bool = False
     requires_material: bool = False
     requires_pinyin_hints: bool = False
+    # 作答区形态（卷式规格 §4 最后一列的机器可读副本）；组卷时写进 Paper，渲染器照它排版。
+    answer_area: AnswerArea = AnswerArea.NONE
     spec_ref: str | None = None
 
-    def score_in_range(self, score: int) -> bool:
+    def score_in_range(self, score: float) -> bool:
         return self.score_min <= score <= self.score_max
 
 
