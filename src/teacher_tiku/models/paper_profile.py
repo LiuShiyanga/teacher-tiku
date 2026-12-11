@@ -94,18 +94,17 @@ class PaperProfile(_StrictModel):
 
 
 class PaperProfileTable(_StrictModel):
-    """`data/config/paper-profiles.yaml` 的结构。"""
+    """`data/config/paper-profiles.yaml` 的结构。
+
+    学年**不是**配比数据：这里没有 `academic_year` 字段，也就没有可继承的默认值。
+    学年必须由调用方显式给出（`build-paper --academic-year 2025-2026`），
+    不给就报错——不猜一个年份，也不生成不带学年的标题。
+    字段用 `extra="forbid"`：有人把 `academic_year` 写回 YAML 会直接校验失败，
+    而不是被悄悄当成默认学年。
+    """
 
     schema_version: int = 1
-    # 卷头主标题的学年（`{学年}学年第一/二学期…`）。改这里换默认学年，不用改代码；
-    # 单次运行可用 `build-paper --academic-year 2026-2027` 覆盖。
-    academic_year: str = "2025-2026"
     profiles: list[PaperProfile] = Field(default_factory=list)
-
-    @field_validator("academic_year")
-    @classmethod
-    def _check_academic_year(cls, value: str) -> str:
-        return normalize_academic_year(value)
 
     def find(self, grade: int, volume: int, exam: str) -> PaperProfile | None:
         for profile in self.profiles:

@@ -118,15 +118,15 @@ def build_paper(
 ) -> Paper:
     """按配比从 approved 题库组一份 `Paper`；任何约束不满足都抛异常，不返回半成品。
 
-    `academic_year` 不给时用 `data/config/paper-profiles.yaml` 里的默认值——
-    换学年优先改数据，单次换用 `build-paper --academic-year`。
+    `academic_year` 必填：学年是命令行参数（`build-paper --academic-year 2025-2026`），
+    配比数据里没有默认值——不给就报错，不猜一个年份，也不生成不带学年的标题。
     """
     paper_type = _resolve_exam(exam)
     actual_seed = DEFAULT_SEED if seed is None else int(seed)
     unit_list = _normalize_units(units)
     if type_codes is not None:
         _check_type_filter(repo, type_codes)
-    year = _resolve_academic_year(repo, academic_year)
+    year = _resolve_academic_year(academic_year)
 
     pools = _collect_pools(
         repo, grade=grade, volume=volume, paper_type=paper_type, units=unit_list
@@ -350,8 +350,7 @@ def paper_title(
 ) -> str:
     """卷头主标题：`{学年}学年第一/二学期{年级}语文{卷型}试卷`（卷式规格 §2）。
 
-    学年是参数：默认值来自 `data/config/paper-profiles.yaml` 的 `academic_year`，
-    单次运行可用 `build-paper --academic-year 2026-2027` 覆盖。
+    学年是必填参数（命令行 `build-paper --academic-year 2025-2026`），没有默认值。
     学期由册次派生：上册 = 第一学期，下册 = 第二学期。
 
     暂定：§2 里的学年/学期之外的元素（得分框、密封线、卷首语）仍留 feature 003。
@@ -363,14 +362,17 @@ def paper_title(
     return f"{year}学年{semester}{chinese_number(grade)}年级语文{exam_label}试卷"
 
 
-def _resolve_academic_year(repo: Repository, explicit: str | None) -> str:
-    """命令行 > 配比数据里的默认值；不合法就报错，不猜一个学年出来。"""
-    if explicit is not None and str(explicit).strip():
-        try:
-            return normalize_academic_year(str(explicit))
-        except ValueError as exc:
-            raise PaperAssemblyError(f"--academic-year 不合法：{exc}") from exc
-    return normalize_academic_year(repo.paper_profiles.academic_year)
+def _resolve_academic_year(explicit: str | None) -> str:
+    """学年没有默认值：必须显式给出；不给或不合法就报错，不猜一个学年出来。"""
+    text = "" if explicit is None else str(explicit).strip()
+    if not text:
+        raise PaperAssemblyError(
+            "未指定学年：请用 --academic-year 指定学年，如 2025-2026。"
+        )
+    try:
+        return normalize_academic_year(text)
+    except ValueError as exc:
+        raise PaperAssemblyError(f"--academic-year 不合法：{exc}") from exc
 
 
 def _grade_label(grade: int, volume: int) -> str:

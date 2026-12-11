@@ -132,6 +132,7 @@ def build_parser() -> argparse.ArgumentParser:
         description=(
             "读 data/config/paper-profiles.yaml 的配比，只从 approved 题里选题，"
             "输出一份 100 分的 Paper JSON；题量不足时列出缺题清单并非零退出。"
+            "学年没有默认值，必须用 --academic-year 指定，不给则报错退出。"
         ),
     )
     build_paper_cmd.add_argument("--grade", type=int, required=True)
@@ -160,8 +161,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--academic-year",
         default=None,
         help=(
-            "卷头主标题的学年，如 2025-2026（上册=第一学期、下册=第二学期）；"
-            "不给则用 data/config/paper-profiles.yaml 里的 academic_year"
+            "必填（无默认值）：卷头主标题的学年，如 2025-2026"
+            "（上册=第一学期、下册=第二学期）；不给则报错并非零退出"
         ),
     )
 
@@ -431,7 +432,7 @@ def _cmd_build_paper(repo, args) -> int:
         f"（{len(paper.sections)} 个部分 / {paper.question_count} 个小题 / 共 {paper.total_score:g} 分）"
     )
     print(f"标题：{paper.title}　范围：{paper.unit}　卷型：{paper.exam}　seed：{paper.seed}")
-    print(f"学年：{paper.academic_year}（改默认值：data/config/paper-profiles.yaml 的 academic_year）")
+    print(f"学年：{paper.academic_year}")
     for section in paper.sections:
         subtotal = sum(question.score for question in section.questions)
         print(
