@@ -41,6 +41,11 @@ VERDICT_COLUMN = "审核结果"
 VERDICT_APPROVE = "approve"
 VERDICT_REJECT = "reject"
 
+# 拼音提示的显示格式（ADR 0002 §10.1）：全角括号、全角「／」分隔、单行。
+PINYIN_PREFIX = "（拼音："
+PINYIN_SEPARATOR = "／"
+PINYIN_SUFFIX = "）"
+
 _CN_NUMERALS = {1: "一", 2: "二", 3: "三", 4: "四", 5: "五", 6: "六", 7: "七", 8: "八"}
 _SOURCE_LABELS = {"own": "自编", "adapted": "改编", "generated": "生成"}
 
@@ -56,6 +61,31 @@ def volume_label(volume: int) -> str:
 def fingerprint(text: str) -> str:
     """题干/答案的并发检测指纹。NFC 后取 SHA-256，避免等价码点被误判成改动。"""
     return hashlib.sha256(nfc(text).encode("utf-8")).hexdigest()
+
+
+def render_stem_for_review(question: Question) -> str:
+    """把题干渲染成校对口 CSV 的「题干」列（显示口径，ADR 0002 §10.1）。
+
+    T2/T3 的拼音提示存在 `pinyin_hints` 里，题干本身可能只有「看拼音，写词语。」，
+    老师没法据此核对答案。这里在题干**末尾内联一行**拼音提示，不新增列：
+
+        {stem}（拼音：bīng gùn／xiàng pí／diāo kè）
+
+    - 已经逐字出现在题干里的提示**不重复追加**（T3 的语段本来就把拼音写在括号里）；
+    - `pinyin_hints` 为空时逐字返回原 `stem`，行为与之前完全一致；
+    - 拼音按 `pinyin_hints` 原样拼接，不归一化；题干以「。」结尾也直接接后缀，不补标点。
+
+    `review export` 与 `review apply` **必须共用**这个函数：CSV 里存的是显示口径、
+    题库里存的是原始 `stem`，两边口径不一致会把「老师什么都没改」判成题干被改过。
+    """
+    missing = [
+        hint for hint in question.pinyin_hints if hint and hint not in question.stem
+    ]
+    if not missing:
+        return question.stem
+    return (
+        question.stem + PINYIN_PREFIX + PINYIN_SEPARATOR.join(missing) + PINYIN_SUFFIX
+    )
 
 
 def row_for(
@@ -78,7 +108,7 @@ def row_for(
         "课文": question.lesson,
         "题型": f"{type_name}（{question.type_code}）",
         "知识点": knowledge,
-        "题干": question.stem,
+        "题干": render_stem_for_review(question),
         "选项": options,
         "答案": question.answer,
         "解析": question.explanation,
@@ -150,7 +180,8 @@ def write_snapshot(csv_path: Path, questions: list[Question]) -> Path:
         "generated_at": datetime.now().replace(microsecond=0).isoformat(),
         "rows": {
             question.id: {
-                "stem_sha256": fingerprint(question.stem),
+                # 与 CSV「题干」列同一口径（显示口径，含内联拼音），见 §10.1
+                "stem_sha256": fingerprint(render_stem_for_review(question)),
                 "answer_sha256": fingerprint(question.answer),
                 "review_status": question.review_status.value,
             }
