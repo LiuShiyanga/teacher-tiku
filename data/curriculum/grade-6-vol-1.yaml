@@ -1,0 +1,81 @@
+# 六年级上册教材目录（统编版）。
+#
+# 单元与课文名逐字照录课本目录：题目的 `lesson` 必须与这里的 `name` 完全一致，
+# 差一个空格都算悬空引用。`kind` 取「课文 / 语文园地 / 口语交际 / 习作」。
+#
+# 状态：只有第七单元有题（样例题库）；其余单元先落目录，题目铺量见 ADR 0002 §12。
+
+grade: 6
+volume: 1
+textbook: 统编版
+
+units:
+  - unit: 1
+    title: 第一单元
+    lessons:
+      - {name: 草原, kind: 课文}
+      - {name: 丁香结, kind: 课文}
+      - {name: 古诗词三首, kind: 课文}
+      - {name: 花之歌, kind: 课文}
+      - {name: 语文园地一, kind: 语文园地}
+
+  - unit: 2
+    title: 第二单元
+    lessons:
+      - {name: 七律·长征, kind: 课文}
+      - {name: 狼牙山五壮士, kind: 课文}
+      - {name: 开国大典, kind: 课文}
+      - {name: 灯光, kind: 课文}
+      - {name: 口语交际·演讲, kind: 口语交际}
+      - {name: 语文园地二, kind: 语文园地}
+
+  - unit: 3
+    title: 第三单元
+    lessons:
+      - {name: 竹节人, kind: 课文}
+      - {name: 宇宙生命之谜, kind: 课文}
+      - {name: 故宫博物院, kind: 课文}
+      - {name: 语文园地三, kind: 语文园地}
+
+  - unit: 4
+    title: 第四单元
+    lessons:
+      - {name: 桥, kind: 课文}
+      - {name: 穷人, kind: 课文}
+      - {name: 在柏林, kind: 课文}
+      - {name: 口语交际·请你支持我, kind: 口语交际}
+      - {name: 语文园地四, kind: 语文园地}
+
+  - unit: 5
+    title: 第五单元
+    lessons:
+      - {name: 夏天里的成长, kind: 课文}
+      - {name: 盼, kind: 课文}
+      - {name: 习作例文, kind: 习作}
+
+  - unit: 6
+    title: 第六单元
+    lessons:
+      - {name: 古诗三首, kind: 课文}
+      - {name: 只有一个地球, kind: 课文}
+      - {name: 青山不老, kind: 课文}
+      - {name: 三黑和土地, kind: 课文}
+      - {name: 语文园地六, kind: 语文园地}
+
+  - unit: 7
+    title: 第七单元
+    lessons:
+      - {name: 文言文二则, kind: 课文}
+      - {name: 月光曲, kind: 课文}
+      - {name: 京剧趣谈, kind: 课文}
+      - {name: 口语交际·聊聊书法, kind: 口语交际}
+      - {name: 语文园地七, kind: 语文园地}
+
+  - unit: 8
+    title: 第八单元
+    lessons:
+      - {name: 少年闰土, kind: 课文}
+      - {name: 好的故事, kind: 课文}
+      - {name: 我的伯父鲁迅先生, kind: 课文}
+      - {name: 有的人——纪念鲁迅有感, kind: 课文}
+      - {name: 语文园地八, kind: 语文园地}

@@ -1,0 +1,74 @@
+# 知识点定义（ADR 0002 §3 / §9 #3）。
+#
+# 七大类的 ASCII 标识：ziyin 字音 / zixing 字形 / ciyu 词语 / juzi 句子 /
+# gushiwen 古诗文 / yuedu 阅读理解 / xizuo 习作。
+# 一道题可以挂多个知识点；知识点必须先在这里定义，再挂到课文（lesson-mapping.yaml），
+# 题目才能引用——否则算「知识点悬空」。
+
+points:
+  # ---- 字音 ----
+  - id: pinyin-tone
+    name: 字音·声调
+    category: ziyin
+    description: 读准声调，尤其是带调号的三声连读与轻声。
+
+  - id: pinyin-duoyin
+    name: 字音·多音字
+    category: ziyin
+    description: 按词义确定多音字读音，如「汤汤」「少选」「曝书画」。
+
+  # ---- 字形 ----
+  - id: char-write
+    name: 字形·书写正确
+    category: zixing
+    description: 按拼音写词语时笔画、结构、偏旁不写错。
+
+  # ---- 词语 ----
+  - id: word-meaning
+    name: 词语·词义理解
+    category: ciyu
+    description: 结合语境理解词语、文言实词与虚词的意思。
+
+  - id: idiom-usage
+    name: 词语·成语运用
+    category: ciyu
+    description: 在语境中正确使用成语，理解成语的来源与整体意义。
+
+  # ---- 句子 ----
+  - id: sentence-translate
+    name: 句子·文言句翻译
+    category: juzi
+    description: 用自己的话把文言句子说通顺，保留原意。
+
+  - id: sentence-imitate
+    name: 句子·仿写
+    category: juzi
+    description: 照例句的写法（比喻、排比、连续动作）写一个句子。
+
+  # ---- 古诗文 ----
+  - id: wenyan-recite
+    name: 古诗文·背诵默写
+    category: gushiwen
+    description: 古诗文原句逐字默写，标点、生僻字不写错。
+
+  - id: wenyan-meaning
+    name: 古诗文·文意理解
+    category: gushiwen
+    description: 读懂文言文的故事情节、人物表现与写作意图。
+
+  # ---- 阅读理解 ----
+  - id: read-extract
+    name: 阅读·信息提取
+    category: yuedu
+    description: 从材料中找出直接陈述的信息并准确复述。
+
+  - id: read-infer
+    name: 阅读·推断体会
+    category: yuedu
+    description: 根据材料推断人物心理、作品主旨，并说出理由。
+
+  # ---- 习作 ----
+  - id: writing-narrative
+    name: 习作·记事写人
+    category: xizuo
+    description: 按事情发展顺序写清楚经过，写出人物特点。
