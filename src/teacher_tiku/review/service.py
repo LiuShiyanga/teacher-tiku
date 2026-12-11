@@ -164,6 +164,11 @@ def apply_review(
             outcome.add(RowResult(question_id, "conflict", conflict))
             continue
 
+        stem_conflict = _stem_cell_conflict(item.question, row)
+        if stem_conflict is not None:
+            outcome.add(RowResult(question_id, "conflict", stem_conflict))
+            continue
+
         verdict = row.get(VERDICT_COLUMN, "").strip().lower()
         if verdict not in ("", VERDICT_APPROVE, VERDICT_REJECT):
             outcome.add(
@@ -231,11 +236,28 @@ def _concurrency_conflict(
     snap = snapshot_rows.get(item.question.id)
     if snap is None:
         return "导出快照里没有这个 id（导出后新增的题不能借这份 CSV 改状态）"
-    if fingerprint(item.question.stem) != snap.get("stem_sha256"):
+    # 与 CSV「题干」列同一口径（显示口径，含内联拼音），否则带拼音的题会全员误报
+    rendered = fingerprint(csv_io.render_stem_for_review(item.question))
+    if rendered != snap.get("stem_sha256"):
         return "题干在导出后被改过：拒绝覆盖，请重新导出校对清单"
     if fingerprint(item.question.answer) != snap.get("answer_sha256"):
         return "答案在导出后被改过：拒绝覆盖，请重新导出校对清单"
     return None
+
+
+def _stem_cell_conflict(question: Question, row: dict[str, str]) -> str | None:
+    """CSV 的「题干」是只读的显示口径，改了就是改了。
+
+    `apply` 只用同一渲染函数的结果去比，不会去猜「老师是不是把附加的拼音删了」；
+    删掉「（拼音：…）」、改写题面都算题干被改动，必须重新导出，不静默接受。
+    """
+    cell = (row.get("题干") or "").strip()
+    if cell == csv_io.render_stem_for_review(question):
+        return None
+    return (
+        "题干列被改过：CSV 里的题干是导出时的显示口径（含附加的「（拼音：…）」），"
+        "与题库当前题干不一致；请重新导出校对清单后再填审核结果"
+    )
 
 
 def _plan_row(
