@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from pydantic import ValidationError
 
 from teacher_tiku.data.repository import load_repository
 from teacher_tiku.data.validator import validate_repository
@@ -147,6 +148,7 @@ def run_cli(*args: str) -> subprocess.CompletedProcess:
 
 
 def build_json(data_root: Path, out: Path, *extra: str) -> dict:
+    # 学年没有默认值：正常组卷必须显式给一个；`*extra` 放在后面可覆盖它。
     result = run_cli(
         "--data-dir",
         str(data_root),
@@ -159,6 +161,8 @@ def build_json(data_root: Path, out: Path, *extra: str) -> dict:
         "midterm",
         "--out",
         str(out),
+        "--academic-year",
+        "2025-2026",
         *extra,
     )
     assert result.returncode == 0, (
@@ -200,7 +204,9 @@ def test_build_paper_from_fixture_produces_three_sections_at_100(data_copy):
     from teacher_tiku.assembly.paper import build_paper
 
     for exam in ("midterm", "final"):
-        paper = build_paper(repo, grade=6, volume=1, exam=exam, seed=7)
+        paper = build_paper(
+            repo, grade=6, volume=1, exam=exam, seed=7, academic_year="2025-2026"
+        )
 
         assert [section.title for section in paper.sections] == [
             "积累与运用",
@@ -265,7 +271,9 @@ def test_build_paper_is_config_driven(data_copy):
     repo = load_repository(data_copy)
     from teacher_tiku.assembly.paper import build_paper
 
-    paper = build_paper(repo, grade=6, volume=1, exam="midterm", seed=1)
+    paper = build_paper(
+        repo, grade=6, volume=1, exam="midterm", seed=1, academic_year="2025-2026"
+    )
     first = paper.sections[0]
     assert len(first.questions) == 5
     assert {question.question_type for question in first.questions} == {"看拼音写词语"}
@@ -284,7 +292,9 @@ def test_insufficient_questions_reports_section_type_and_count(data_copy):
     from teacher_tiku.assembly.paper import InsufficientQuestionsError, build_paper
 
     with pytest.raises(InsufficientQuestionsError) as excinfo:
-        build_paper(repo, grade=6, volume=1, exam="midterm", seed=1)
+        build_paper(
+            repo, grade=6, volume=1, exam="midterm", seed=1, academic_year="2025-2026"
+        )
 
     report = str(excinfo.value)
     assert "积累与运用" in report and "T4" in report
@@ -298,7 +308,9 @@ def test_real_repository_midterm_reports_shortfall(repo):
     from teacher_tiku.assembly.paper import InsufficientQuestionsError, build_paper
 
     with pytest.raises(InsufficientQuestionsError) as excinfo:
-        build_paper(repo, grade=6, volume=1, exam="midterm", seed=42)
+        build_paper(
+            repo, grade=6, volume=1, exam="midterm", seed=42, academic_year="2025-2026"
+        )
 
     report = str(excinfo.value)
     for expected in ("积累与运用", "阅读", "表达", "缺"):
@@ -342,7 +354,9 @@ def test_seed_changes_question_order(data_copy):
 
     orders = set()
     for seed in (1, 2, 3, 4, 5):
-        paper = build_paper(repo, grade=6, volume=1, exam="midterm", seed=seed)
+        paper = build_paper(
+            repo, grade=6, volume=1, exam="midterm", seed=seed, academic_year="2025-2026"
+        )
         orders.add(
             tuple(
                 question.source_id
@@ -358,7 +372,15 @@ def test_units_limit_scope(data_copy):
     repo = load_repository(data_copy)
     from teacher_tiku.assembly.paper import InsufficientQuestionsError, build_paper
 
-    paper = build_paper(repo, grade=6, volume=1, exam="midterm", units=[7], seed=3)
+    paper = build_paper(
+        repo,
+        grade=6,
+        volume=1,
+        exam="midterm",
+        units=[7],
+        seed=3,
+        academic_year="2025-2026",
+    )
     for section in paper.sections:
         for question in section.questions:
             loaded = repo.by_id(question.source_id)
@@ -367,7 +389,15 @@ def test_units_limit_scope(data_copy):
 
     # 只给第六单元（2 道 T4）显然不够，必须报缺题而不是跨范围补题
     with pytest.raises(InsufficientQuestionsError):
-        build_paper(repo, grade=6, volume=1, exam="midterm", units=[6], seed=3)
+        build_paper(
+            repo,
+            grade=6,
+            volume=1,
+            exam="midterm",
+            units=[6],
+            seed=3,
+            academic_year="2025-2026",
+        )
 
 
 def test_draft_questions_never_enter_paper(data_copy):
@@ -385,7 +415,9 @@ def test_draft_questions_never_enter_paper(data_copy):
     repo = load_repository(data_copy)
     from teacher_tiku.assembly.paper import build_paper
 
-    paper = build_paper(repo, grade=6, volume=1, exam="midterm", seed=1)
+    paper = build_paper(
+        repo, grade=6, volume=1, exam="midterm", seed=1, academic_year="2025-2026"
+    )
     source_ids = {
         question.source_id
         for section in paper.sections
@@ -416,6 +448,8 @@ def test_out_of_scope_grade_exits_2_with_readable_message(data_copy):
         "1",
         "--exam",
         "midterm",
+        "--academic-year",
+        "2025-2026",
         "--out",
         str(out),
     )
@@ -487,7 +521,9 @@ def test_paper_json_roundtrip(data_copy, tmp_path):
         write_paper_json,
     )
 
-    paper = build_paper(repo, grade=6, volume=1, exam="midterm", seed=11)
+    paper = build_paper(
+        repo, grade=6, volume=1, exam="midterm", seed=11, academic_year="2025-2026"
+    )
     target = write_paper_json(paper, tmp_path / "paper.json")
     loaded = read_paper_json(target)
     assert loaded == paper
@@ -510,15 +546,23 @@ def test_validate_flags_broken_profile(data_copy):
 
 
 # --------------------------------------------------------------------------
-# 卷头：学年参数化（产品主人 2026-12-11：「参数化学年，方便以后调整」）
+# 卷头：学年参数化（产品主人 2026-12-11 定：学年没有默认值，必须命令行指定）
 # --------------------------------------------------------------------------
 
 
-def _academic_year_default(data_root: Path) -> str:
+def test_paper_profiles_config_has_no_default_academic_year():
+    """学年不再是配比数据：data/config 里没有可继承的默认值。"""
     raw = yaml.safe_load(
-        (data_root / "config" / "paper-profiles.yaml").read_text(encoding="utf-8")
+        (DATA_SRC / "config" / "paper-profiles.yaml").read_text(encoding="utf-8")
     )
-    return str(raw["academic_year"])
+    assert "academic_year" not in raw, "配比数据里不得留学年默认值"
+
+    table = _profile_table(DATA_SRC)
+    assert not hasattr(table, "academic_year"), "模型里不得再有 academic_year 默认值"
+
+    # 把旧的默认值塞回配比数据必须被拒绝，不能悄悄当默认学年用。
+    with pytest.raises(ValidationError):
+        PaperProfileTable.model_validate({**raw, "academic_year": "2025-2026"})
 
 
 def test_paper_title_uses_academic_year_and_semester():
@@ -539,28 +583,40 @@ def test_paper_title_uses_academic_year_and_semester():
     )
 
 
-def test_academic_year_defaults_from_data_config(data_copy, tmp_path):
+def test_missing_academic_year_is_rejected_with_readable_message(data_copy, tmp_path):
     write_fixture_bank(data_copy)
-    payload = build_json(data_copy, tmp_path / "paper.json")
-
-    expected = _academic_year_default(data_copy)
-    assert payload["academic_year"] == expected
-    assert payload["title"] == f"{expected}学年第一学期六年级语文期中试卷"
-
-
-def test_academic_year_can_be_changed_in_data_without_code_change(data_copy, tmp_path):
-    write_fixture_bank(data_copy)
-    profile_path = data_copy / "config" / "paper-profiles.yaml"
-    raw = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
-    raw["academic_year"] = "2031-2032"
-    profile_path.write_text(
-        yaml.safe_dump(raw, allow_unicode=True, sort_keys=False),
-        encoding="utf-8",
-        newline="\n",
+    out = tmp_path / "paper.json"
+    result = run_cli(
+        "--data-dir",
+        str(data_copy),
+        "build-paper",
+        "--grade",
+        "6",
+        "--volume",
+        "1",
+        "--exam",
+        "midterm",
+        "--out",
+        str(out),
     )
 
-    payload = build_json(data_copy, tmp_path / "paper.json")
-    assert payload["title"] == "2031-2032学年第一学期六年级语文期中试卷"
+    assert result.returncode == 1, result.stderr
+    assert "请用 --academic-year 指定学年，如 2025-2026" in result.stderr
+    assert not out.exists(), "缺学年时必须报错，不得悄悄生成一份卷子"
+
+
+def test_build_paper_api_requires_explicit_academic_year(data_copy):
+    write_fixture_bank(data_copy)
+    repo = load_repository(data_copy)
+
+    from teacher_tiku.assembly.paper import PaperAssemblyError, build_paper
+
+    for year in (None, "", "   "):
+        with pytest.raises(PaperAssemblyError) as excinfo:
+            build_paper(
+                repo, grade=6, volume=1, exam="midterm", seed=1, academic_year=year
+            )
+        assert "请用 --academic-year 指定学年，如 2025-2026" in str(excinfo.value)
 
 
 def test_academic_year_cli_override(data_copy, tmp_path):
