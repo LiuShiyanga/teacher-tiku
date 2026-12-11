@@ -29,7 +29,9 @@ def test_drafts_in_scope_are_reported_even_when_excluded(repo):
     in_scope_drafts = {
         question.id
         for question in repo.questions()
-        if question.review_status.value == "draft" and question.unit == 7
+        if question.review_status.value == "draft"
+        and (question.grade, question.volume, question.unit) == (6, 1, 7)
+        and PaperType.FINAL in question.paper_types
     }
     assert {question.id for question in result.drafts_in_scope} == in_scope_drafts
     assert result.preview_notice() is None

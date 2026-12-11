@@ -26,17 +26,21 @@ def _set(rows: list[dict[str, str]], question_id: str, **changes: str) -> None:
 
 def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
     out = tmp_path / "out" / "review-2026-12-11.csv"
+    repo = load_repository(data_copy)
+    expected_ids = sorted(
+        question.id
+        for question in repo.questions()
+        if question.review_status.value == "draft"
+    )
     outcome = _export(data_copy, out)
-    # LSYE-17 铺量后第七单元 draft = 既有 2 道 + 本轮 35 道；LSYE-21 再铺第一单元 35 道
-    assert outcome.count == 72
+    # 期望值从仓库算，不写死整库数字：四个单元的 PR 按任何顺序合都不会互相踩红。
+    assert outcome.count == len(expected_ids)
     assert outcome.snapshot_path.is_file()
 
     rows = csv_io.read_csv(out)
     ids = [row["id"] for row in rows]
     assert ids == sorted(ids), "导出按 id 排序"
-    assert ids[:2] == ["g6v1u1-001", "g6v1u1-002"]
-    assert ids[-1] == "g6v1u7-056"
-    assert len(set(ids)) == 72
+    assert ids == expected_ids, "只导出 draft，且每道题只出现一次"
 
     with out.open("r", encoding="utf-8-sig", newline="") as handle:
         header = next(csv.reader(handle))
@@ -49,9 +53,17 @@ def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
 
 def test_export_include_approved_for_recheck(tmp_path, data_copy):
     out = tmp_path / "review-all.csv"
+    repo = load_repository(data_copy)
+    expected_count = len(
+        [
+            question
+            for question in repo.questions()
+            if question.review_status.value in {"draft", "approved"}
+        ]
+    )
     outcome = _export(data_copy, out, include_approved=True)
-    # 90 = draft 72（第一单元 35 + 第七单元 37）+ approved 18；rejected 永不进校对清单
-    assert outcome.count == 90
+    # draft + approved 进校对清单；rejected 永不进
+    assert outcome.count == expected_count
     rows = csv_io.read_csv(out)
     assert any(row["id"] == "g6v1u7-014" for row in rows)
     assert all(row["id"] != "g6v1u7-019" for row in rows)
@@ -72,7 +84,7 @@ def test_apply_approve_moves_draft_to_approved(tmp_path, data_copy):
     assert [result.question_id for result in outcome.rows if result.outcome != "unchanged"] == [
         "g6v1u7-013"
     ]
-    assert len(outcome.rows) == 72
+    assert len(outcome.rows) == len(rows), "CSV 每行都要有处理结果"
 
     reloaded = load_repository(data_copy)
     question = reloaded.by_id("g6v1u7-013").question
@@ -216,13 +228,24 @@ def test_dry_run_does_not_write(tmp_path, data_copy):
 
 
 def test_review_stats_counts_three_states(tmp_path, data_copy):
-    stats = review_stats(load_repository(data_copy))
-    # LSYE-21 铺量后有两个单元：第一单元 35 道 draft，第七单元 37/18/1
-    assert [(stat.grade, stat.volume, stat.unit) for stat in stats] == [(6, 1, 1), (6, 1, 7)]
-    unit1, unit7 = stats
-    assert (unit1.draft, unit1.approved, unit1.rejected, unit1.total) == (35, 0, 0, 35)
+    repo = load_repository(data_copy)
+    stats = review_stats(repo)
+    # 铺量后同一册有多个单元：按 (年级, 册, 单元) 取要验的那个单元，不假设只有一个单元。
+    by_unit = {(stat.grade, stat.volume, stat.unit): stat for stat in stats}
+    unit7 = by_unit[(6, 1, 7)]
     # LSYE-17 的验收数字：第七单元 draft 37 / approved 18 / rejected 1
     assert (unit7.draft, unit7.approved, unit7.rejected, unit7.total) == (37, 18, 1, 56)
+    # 每个单元的三个计数都必须与库里该单元的状态分布一致（不写死单元列表本身）
+    for key, stat in by_unit.items():
+        in_unit = [
+            question.review_status.value
+            for question in repo.questions()
+            if (question.grade, question.volume, question.unit) == key
+        ]
+        assert stat.draft == in_unit.count("draft")
+        assert stat.approved == in_unit.count("approved")
+        assert stat.rejected == in_unit.count("rejected")
+        assert stat.total == len(in_unit)
 
 
 def test_duplicate_row_ids_are_rejected(tmp_path, data_copy):
@@ -253,10 +276,11 @@ def test_export_filters_by_unit(tmp_path, data_copy):
 def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
     """没有 draft 的单元是正常状态：只写表头、照常写快照，不报错。
 
-    第一单元由 LSYE-21 铺量后已有 35 道 draft，这里改用还没铺量的第二单元。
+    第一到第四单元各有自己的铺量 PR，第七单元是样例题库，都会陆续有 draft；
+    第五单元还没有题，用它当「空单元」，四个 PR 谁先合都不会把这条测试弄红。
     """
-    out = tmp_path / "unit2.csv"
-    outcome = _export(data_copy, out, unit=2)
+    out = tmp_path / "unit5.csv"
+    outcome = _export(data_copy, out, unit=5)
     assert outcome.count == 0
     assert csv_io.read_csv(out) == []
     text = out.read_text(encoding="utf-8-sig").strip()
@@ -265,7 +289,16 @@ def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
 
 
 def test_export_filters_by_grade_and_volume(tmp_path, data_copy):
-    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == 72
+    repo = load_repository(data_copy)
+    expected = len(
+        [
+            question
+            for question in repo.questions()
+            if question.review_status.value == "draft"
+            and (question.grade, question.volume) == (6, 1)
+        ]
+    )
+    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == expected
     assert _export(data_copy, tmp_path / "g6v2.csv", grade=6, volume=2).count == 0
 
 
@@ -395,9 +428,9 @@ def test_apply_detects_removed_pinyin_suffix_as_stem_edit(tmp_path, data_copy):
 def test_cli_export_empty_unit_prints_notice_and_exits_zero(tmp_path, data_copy, capsys):
     from teacher_tiku.cli.main import main
 
-    out = tmp_path / "unit2.csv"
-    code = main(["--data-dir", str(data_copy), "review", "export", "--unit", "2", "--out", str(out)])
+    out = tmp_path / "unit5.csv"
+    code = main(["--data-dir", str(data_copy), "review", "export", "--unit", "5", "--out", str(out)])
     assert code == 0
     captured = capsys.readouterr()
-    assert "第 2 单元没有待审题" in captured.out
+    assert "第 5 单元没有待审题" in captured.out
     assert csv_io.read_csv(out) == []
