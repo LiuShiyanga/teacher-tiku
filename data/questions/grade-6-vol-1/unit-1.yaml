@@ -1,0 +1,813 @@
+# 六年级上册第一单元题目（第二轮铺量，LSYE-21）。
+#
+# 覆盖 10 种题型 / 35 道题：T2×8、T3×2、T4×7、T5×5、T6×4、T7×3、T8×3、T9×1、T10×1、T11×1。
+# 课文覆盖：草原 8、丁香结 8、古诗词三首 9、花之歌 7、语文园地一 3。
+# 难度配比：easy 9 / medium 17 / hard 9。
+# 卷型：第一到第四单元既在期中也在期末范围，所以一律 [midterm, final]。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+#   - 拼音（T2/T3）逐音节用 pypinyin 反查后写入，不手写声调；多音字走白名单。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 1
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u1-001
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《草原》）
+    pinyin_hints: [lǜ tǎn, xuàn rǎn, mǎ tí, lǐ mào, shuāi jiāo, gōu lè]
+    answer_blanks: [绿毯, 渲染, 马蹄, 礼貌, 摔跤, 勾勒]
+    answer: 绿毯；渲染；马蹄；礼貌；摔跤；勾勒
+    explanation: 「渲染」的「渲」是三点水，读 xuàn，不读 xuān；「勾勒」的「勒」在这里读 lè，是描画的意思；「绿毯」的「毯」是毛字旁，草原像铺开的绿毯；「摔跤」的「跤」是足字旁，不要写成「交」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-002
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意加点字的偏旁）
+    pinyin_hints: [dī yín, yū huí, jū shù, xiū sè, jí chí, huí wèi]
+    answer_blanks: [低吟, 迂回, 拘束, 羞涩, 疾驰, 回味]
+    answer: 低吟；迂回；拘束；羞涩；疾驰；回味
+    explanation: 「迂回」的「迂」是走之底，读 yū，意思是曲折回旋；「拘束」的「束」读 shù，中间是「口」，不要写成「朿」；「羞涩」的「涩」是三点水，写不自然、难为情的样子；「疾驰」的「驰」是马字旁，指飞快地跑。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-003
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《丁香结》）
+    pinyin_hints: [zhái yuàn, yōu yǎ, huā lěi, zhào yào, mèng xiǎng, shùn xīn]
+    answer_blanks: [宅院, 幽雅, 花蕾, 照耀, 梦想, 顺心]
+    answer: 宅院；幽雅；花蕾；照耀；梦想；顺心
+    explanation: 「宅院」的「宅」是宝盖头，下面是「乇」；「幽雅」的「幽」是半包围结构，里面是「山」，写环境清静雅致；「花蕾」的「蕾」是草字头，读 lěi，指含苞未放的花；「照耀」的「耀」是光字旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-004
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的偏旁）
+    pinyin_hints: [bèn zhuō, dān bó, hún zhuó, wǔ mèi, yī jīn, huǎng rán]
+    answer_blanks: [笨拙, 单薄, 浑浊, 妩媚, 衣襟, 恍然]
+    answer: 笨拙；单薄；浑浊；妩媚；衣襟；恍然
+    explanation: 「笨拙」的「拙」是提手旁，读 zhuō，不读 chū；「单薄」的「薄」读 bó，指衣被不厚实；「妩媚」两个字都是女字旁，「妩」读 wǔ；「衣襟」的「襟」是衣字旁；「恍然」的「恍」是竖心旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-005
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《古诗词三首》）
+    pinyin_hints: [jiàn dé jiāng, kè chóu, yě kuàng, hēi yún, tiào zhū, dào huā]
+    answer_blanks: [建德江, 客愁, 野旷, 黑云, 跳珠, 稻花]
+    answer: 建德江；客愁；野旷；黑云；跳珠；稻花
+    explanation: 六个词都出自《古诗词三首》：「建德江」是《宿建德江》里诗人夜泊的地方；「野旷」写原野空旷；「跳珠」把雨点比作跳动的珍珠；「稻花」写丰收在望。默写时「旷」的右边是「广」，不要写成「矿」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-006
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，景物名）
+    pinyin_hints: [míng yuè, qīng fēng, míng chán, wā shēng, xī qiáo, máo diàn]
+    answer_blanks: [明月, 清风, 鸣蝉, 蛙声, 溪桥, 茅店]
+    answer: 明月；清风；鸣蝉；蛙声；溪桥；茅店
+    explanation: 六个词都出自《西江月·夜行黄沙道中》：「明月别枝惊鹊，清风半夜鸣蝉」「听取蛙声一片」「旧时茅店社林边，路转溪桥忽见」。默写时「茅店」不要写成「矛店」，「溪桥」不要写成「溪侨」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-007
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《花之歌》）
+    pinyin_hints: [cāng qióng, guān miǎn, míng zhuàn, pó suō, fāng cǎo, zhāo lù]
+    answer_blanks: [苍穹, 冠冕, 鸣啭, 婆娑, 芳草, 朝露]
+    answer: 苍穹；冠冕；鸣啭；婆娑；芳草；朝露
+    explanation: 「苍穹」的「穹」是穴字头，指天空；「冠冕」的「冕」是冖字头，古代帝王、官员戴的帽子；「鸣啭」的「啭」是口字旁，读 zhuàn；「婆娑」读 pó suō，形容舞姿；「朝露」的「朝」读 zhāo，指早晨。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-008
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意「绿茵」与「大自然」的写法）
+    pinyin_hints: [lǜ yīn, qióng jiāng, qǐ wǔ, gē chàng, chén fēng, dà zì rán]
+    answer_blanks: [绿茵, 琼浆, 起舞, 歌唱, 晨风, 大自然]
+    answer: 绿茵；琼浆；起舞；歌唱；晨风；大自然
+    explanation: 「绿茵」的「茵」是草字头，指绿草地；「琼浆」的「琼」是王字旁，指美酒；「晨风」的「晨」下面是「辰」；「大自然」的「然」是四点底，不要写成「燃」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u1-009
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。宗璞的院子里，丁香开得（yōu yǎ）；月光下，那一串串（huā lěi）白得潇洒，紫的朦胧。古人说「丁香空结雨中愁」，看到丁香结，人们总会想起心中解不开的（chóu yuàn）。
+    pinyin_hints: [yōu yǎ, huā lěi, chóu yuàn]
+    answer_blanks: [幽雅, 花蕾, 愁怨]
+    answer: 幽雅；花蕾；愁怨
+    explanation: 「幽雅」的「幽」是半包围结构，写环境清静雅致；「花蕾」的「蕾」是草字头，含苞未放的花才叫花蕾；「愁怨」的「怨」是心字底，指心里解不开的愁苦和怨恨。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-010
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。《花之歌》里，花从（cāng qióng）坠落在绿茵中，它是大自然的话语；它以（yǐ nǐ）的姿态婆娑起舞，散发着（fù yù）的芳香，把芬芳送给大地。
+    pinyin_hints: [cāng qióng, yǐ nǐ, fù yù]
+    answer_blanks: [苍穹, 旖旎, 馥郁]
+    answer: 苍穹；旖旎；馥郁
+    explanation: 「苍穹」的「穹」是穴字头，指天空；「旖旎」两个字都是方字旁，读 yǐ nǐ，形容柔和美好；「馥郁」的「馥」是香字旁，读 fù，形容香气浓厚。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u1-011
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 「翠色欲流」中「欲」的意思是（　　）。
+    options: [将要, 想要, 欲望, 需要]
+    answer: A
+    explanation: 「翠色欲流」写草原的绿色浓得好像要流动起来，「欲」是「将要」的意思，与「摇摇欲坠」「东方欲晓」的「欲」相同；不能按现代汉语理解成「欲望」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-012
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 「蒙汉情深何忍别，天涯碧草话斜阳」这两句表达的是（　　）。
+    options:
+      - 蒙古族和汉族人民情谊深厚，不忍分别
+      - 草原的夕阳特别好看
+      - 作者希望草原永远碧绿
+      - 草原上的牛羊很多
+    answer: A
+    explanation: 这两句是全篇的收束：访问结束，蒙汉两族人民依依不舍，在斜阳下话别。「何忍别」是「怎么忍心分别」，重点在情谊，不能只读出「夕阳好看」或「牛羊很多」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-013
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 「结，是解不完的；人生中的问题也是解不完的，不然，岂不太平淡无味了吗？」这里的「结」指的是（　　）。
+    options:
+      - 人生中解不开的愁怨和问题
+      - 丁香小小的花苞
+      - 绳子上打的结
+      - 文章结构中的小结
+    answer: A
+    explanation: 丁香结在文中既指花苞，也象征解不开的愁怨；这句话把「结」与「人生中的问题」并举，说的是人生总有解不完的难题，所以「结」指愁怨和问题，不是绳子上的结。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-014
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 《宿建德江》中「日暮客愁新」的「客」指的是（　　）。
+    options:
+      - 诗人自己（离家在外的游子）
+      - 建德江边做客的朋友
+      - 江上的渔夫
+      - 旅店的主人
+    answer: A
+    explanation: 「客」指离家在外的游子，这里就是诗人孟浩然自己。傍晚时分，漂泊在外的愁绪又添一层，所以叫「客愁新」，不能理解成来做客的客人。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-015
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 「旧时茅店社林边，路转溪桥忽见」中「见」的意思是（　　）。
+    options: [同「现」，出现, 看见, 见解, 遇见朋友]
+    answer: A
+    explanation: 「见」在这里是「现」的古字，意思是出现。转过溪桥，从前那家茅店忽然出现在眼前。它不是「看见」的见，也不是「遇见」的见。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-016
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《花之歌》中「我是大自然的话语，大自然说出来，又收回去，藏在心间，然后又说一遍……」这里的「话语」指的是（　　）。
+    options:
+      - 花一年一年开放、凋谢
+      - 大自然里风声雨声的声响
+      - 诗人写下的诗句
+      - 花对人们说的话
+    answer: A
+    explanation: 作者以花的口吻说话：花开了又谢，谢了又开，就像大自然说出来的话被收回去、再说一遍。所以「话语」指花一年年的开放与凋谢，是散文诗里的比喻，不是风声雨声，也不是真的说话。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-017
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 语文园地一
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 《过故人庄》中「故人具鸡黍，邀我至田家」的「具」的意思是（　　）。
+    options: [准备，置办, 具有, 具体, 工具]
+    answer: A
+    explanation: 「具鸡黍」是「准备好饭菜」，「具」是准备、置办的意思。「具」在文言里常见这个义项，不能按现代汉语理解成「具有」「工具」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T5 选择正确读音 ----------------
+  - id: g6v1u1-018
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「渲染」中「渲」的读音是（　　）。
+    options: [xuàn, xuān, xuǎn, xùn]
+    answer: A
+    explanation: 「渲」读 xuàn，是用水墨或淡的色彩涂抹画面；「渲染」在课文里用来形容小丘的颜色，不读 xuān，也不读 xùn。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-019
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「花蕾」中「蕾」的读音是（　　）。
+    options: [lěi, léi, lèi, ruǐ]
+    answer: A
+    explanation: 「蕾」读 lěi，是花骨朵；「花蕾」指含苞未放的花。它不读 léi，也不是「蕊（ruǐ）」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-020
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-duoyin]
+    stem: 「移舟泊烟渚」中「泊」的读音是（　　）。
+    options: [bó, pō, bò, pāi]
+    answer: A
+    explanation: 「泊」在这里是停船靠岸的意思，读 bó；「湖泊」「水泊」的「泊」才读 pō。多音字要按词义定音。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-021
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-duoyin]
+    stem: 「路转溪桥忽见」中「见」的读音是（　　）。
+    options: [xiàn, jiàn, jiǎn, xiān]
+    answer: A
+    explanation: 「见」在这里同「现」，读 xiàn，意思是忽然出现；读 jiàn 是「看见」的见。同一个字两种读音，要看句意。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-022
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「旖旎」的读音是（　　）。
+    options: [yǐ nǐ, yī ní, qí nǐ, yǐ ní]
+    answer: A
+    explanation: 「旖旎」读 yǐ nǐ，两个字都是三声，连读时前一个字读得接近二声；形容柔和美好。注意「旎」是「nǐ」，不是「ní」，也不是「泥」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T6 词语辨析 / 选词填空 ----------------
+  - id: g6v1u1-023
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：拘束　约束。蒙古族同胞热情地把我们迎进蒙古包，我们一点也不觉得（　　）。
+    answer: 拘束
+    explanation: 「拘束」指感到不自然、受限制，多写人的感受；「约束」指限制使不越出范围，多指制度、规则。句中是「不觉得……」的感受，所以用「拘束」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-024
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：愁怨　忧愁。古人常借丁香结表达心中解不开的（　　）。
+    answer: 愁怨
+    explanation: 「愁怨」是忧愁怨恨，指积在心里解不开的情绪，与丁香结的形象相合；「忧愁」只指发愁、担心，不能与「解不开」搭配表达这种积在心头的怨。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-025
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：顾影自怜　孤芳自赏。花从不（　　），它只是静静地开放，把芬芳送给大地。
+    answer: 孤芳自赏
+    explanation: 「孤芳自赏」把自己比作独秀的香花而自我欣赏，比喻自命清高；「顾影自怜」是看着自己的影子怜惜自己，形容孤独失意。句中说不炫耀、不自我欣赏，用「孤芳自赏」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-026
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 语文园地一
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：一碧千里　翠色欲流。站在草原上，四望全是绿色，真是（　　）；小丘的绿色浓得好像要流动起来，可谓（　　）。
+    answer_blanks: [一碧千里, 翠色欲流]
+    answer: 一碧千里；翠色欲流
+    explanation: 「一碧千里」写青绿的颜色一望无边，说的是范围广；「翠色欲流」写绿色浓得像要流动起来，说的是颜色浓。两个词都出自《草原》，位置不能互换。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T7 古诗文默写 ----------------
+  - id: g6v1u1-027
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：移舟泊烟渚，　　　　。（《宿建德江》）
+    answer: 日暮客愁新
+    explanation: 这是《宿建德江》的开头两句：船停在烟雾笼罩的小洲边，夕阳西下，游子的愁绪又添一层。默写时「暮」是日字底，不要写成「幕」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-028
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：卷地风来忽吹散，　　　　。（《六月二十七日望湖楼醉书》）
+    answer: 望湖楼下水如天
+    explanation: 一阵卷地而来的大风把乌云和骤雨吹散，望湖楼下的湖面又平静得像天空一样。默写时不要漏掉「望湖楼下」，也不要写成「望湖楼上」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-029
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 古诗词三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：稻花香里说丰年，　　　　。（《西江月·夜行黄沙道中》）
+    answer: 听取蛙声一片
+    explanation: 稻花飘香，人们谈论着丰收的年景，耳边传来一片蛙声。「听取」是「听到」的意思，默写时不要写成「听曲」，也不要漏掉「一片」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u1-030
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为转述句：老舍先生对同行的朋友说：「这次草原之行，我一辈子也忘不了。」
+    answer: 老舍先生对同行的朋友说，这次草原之行，他一辈子也忘不了。
+    explanation: 改转述句有三处要动：去掉冒号和引号，引号里的话变成转述；第一人称「我」改成第三人称「他」；句子用逗号衔接，句末标点换成句号。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-031
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成被字句：那淡淡的幽雅的甜香吸引了我。
+    answer: 我被那淡淡的幽雅的甜香吸引了。
+    explanation: 改被字句要把接受动作的「我」提到前面，用「被」引出动作的发出者「那淡淡的幽雅的甜香」，原句的「了」保留在句末。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  - id: g6v1u1-032
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 花之歌
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 按要求缩句：花朵在微风中婆娑起舞，芳草为它热烈鼓掌。
+    answer: 花朵起舞，芳草鼓掌。
+    explanation: 缩句要保留主干、删去修饰：「在微风中」「婆娑」是修饰「起舞」的状语，「为它」「热烈」是修饰「鼓掌」的状语，删去后剩下「花朵起舞，芳草鼓掌」。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u1-033
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 丁香结
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：丁香花开了，院子里飘满了淡淡的幽雅的甜香的味道。
+    answer: 丁香花开了，院子里飘满了淡淡的幽雅的甜香。
+    explanation: 病因是语义重复：「甜香」本身已经是一种气味，后面再加「的味道」就重复了，删去「的味道」即可。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T10 标点 / 字词纠错 ----------------
+  - id: g6v1u1-034
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 草原
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：草原上，牛羊成群。我们骑着马在草地上奔弛，远处的山丘像用绿色喧染过的中国画。蒙古族同胞端来奶茶，我们一点也不觉的拘束。饭后，我们还举行了摔交比赛。
+    answer_blanks: [驰, 渲, 得, 跤]
+    answer: 驰；渲；得；跤
+    explanation: 「奔弛」应为「奔驰」，驰是马字旁；「喧染」应为「渲染」，渲是三点水；「觉的」应为「觉得」，动词后面用「得」；「摔交」应为「摔跤」，跤是足字旁。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v1u1-035
+    grade: 6
+    volume: 1
+    unit: 1
+    lesson: 语文园地一
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [idiom-usage]
+    stem: 学校要举办「我眼中的大自然」摄影展，同学小林觉得准备时间太短，想放弃。请你用几句话劝他参加，要求用上一个成语，语气真诚。
+    answer: 小林，时间短也没关系。我们可以从今天起每天观察一种植物，把照片和观察日记一起积累，日积月累就会有收获。别放弃，你一定能在摄影展上看到自己的进步！
+    explanation: 评分要点：①有称呼，语气真诚；②说清「时间短也能准备」的道理；③用上一个成语（如「日积月累」「持之以恒」「锲而不舍」）；④语言连贯，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-12T01:55:00
+    created_at: 2026-12-12
