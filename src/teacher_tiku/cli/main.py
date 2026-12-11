@@ -85,6 +85,14 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="连同已审定的题一起导出（复核用：改了答案会被退回 draft 重审）",
     )
+    export.add_argument(
+        "--unit",
+        type=int,
+        default=None,
+        help="只导出这个单元的题（逐单元校对用）；不给则全库",
+    )
+    export.add_argument("--grade", type=int, default=None, help="只导出这个年级的题")
+    export.add_argument("--volume", type=int, default=None, help="1 上册 / 2 下册")
 
     apply_cmd = review_sub.add_parser("apply", help="按 CSV 回写审核结果与修订后的答案")
     apply_cmd.add_argument("csv", help="review export 生成的 CSV 路径")
@@ -192,14 +200,38 @@ def _cmd_check_docs(adr: str | None) -> int:
     return EXIT_ERROR
 
 
+def _export_scope_label(args) -> str:
+    """review export 的范围提示；全库导出时返回空串（不打印范围行）。"""
+    parts: list[str] = []
+    if args.grade is not None:
+        parts.append(f"{args.grade} 年级")
+    if args.volume is not None:
+        parts.append("上册" if args.volume == 1 else "下册")
+    if args.unit is not None:
+        parts.append(f"第 {args.unit} 单元")
+    return " · ".join(parts)
+
+
 def _cmd_review(repo, args) -> int:
     if args.review_command == "export":
         out = Path(args.out)
-        outcome = review_service.export_drafts(repo, out, include_approved=args.include_approved)
+        outcome = review_service.export_drafts(
+            repo,
+            out,
+            include_approved=args.include_approved,
+            grade=args.grade,
+            volume=args.volume,
+            unit=args.unit,
+        )
+        scope = _export_scope_label(args)
+        if scope:
+            print(f"范围：{scope}")
         print(f"已导出 {outcome.count} 道 draft 题 → {outcome.csv_path}")
         print(f"并发快照 → {outcome.snapshot_path}（apply 时用于检测改动，别删）")
         if outcome.count == 0:
-            print("提示：当前没有 draft 题，导出的 CSV 只有表头。")
+            if args.unit is not None:
+                print(f"第 {args.unit} 单元没有待审题")
+            print("提示：导出的 CSV 只有表头（空单元是正常状态）。")
         return EXIT_OK
 
     if args.review_command == "apply":

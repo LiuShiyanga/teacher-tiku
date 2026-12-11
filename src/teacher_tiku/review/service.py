@@ -34,11 +34,31 @@ class ExportOutcome:
     count: int
 
 
-def export_drafts(repo: Repository, out: Path, *, include_approved: bool = False) -> ExportOutcome:
+def export_drafts(
+    repo: Repository,
+    out: Path,
+    *,
+    include_approved: bool = False,
+    grade: int | None = None,
+    volume: int | None = None,
+    unit: int | None = None,
+) -> ExportOutcome:
+    """导出待审题 CSV + 并发快照。
+
+    `grade` / `volume` / `unit` 是范围过滤（第二轮「每单元一份 CSV」要 `unit`）：
+    不给就是全库，行为与之前一致。空范围不是错误——只有表头的 CSV 也照样写。
+    """
     wanted = {ReviewStatus.DRAFT}
     if include_approved:
         wanted.add(ReviewStatus.APPROVED)
-    selected = [item.question for item in repo.loaded if item.question.review_status in wanted]
+    selected = [
+        item.question
+        for item in repo.loaded
+        if item.question.review_status in wanted
+        and (grade is None or item.question.grade == grade)
+        and (volume is None or item.question.volume == volume)
+        and (unit is None or item.question.unit == unit)
+    ]
     selected.sort(key=lambda question: question.id)
     type_names = {spec.code: spec.name for spec in repo.question_types.types}
     knowledge_names = {point.id: point.name for point in repo.knowledge.points}
