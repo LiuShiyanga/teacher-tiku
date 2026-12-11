@@ -1,0 +1,803 @@
+# 六年级上册第三单元题库（LSYE-23：第二轮铺量·第三单元）。
+#
+# 本单元是说明文单元（竹节人 / 宇宙生命之谜 / 故宫博物院），没有古诗文固定文本，
+# 所以 T7（古诗文默写）出 0 道；issue 把 3 道额度转到 T4 +2、T5 +1。
+# 覆盖 9 种题型 / 35 道题：T2×8、T3×2、T4×9、T5×6、T6×4、T8×3、T9×1、T10×1、T11×1。
+# T12–T17（阅读 / 习作 / 看图写话）走人工，本文件不含。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 3
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u3-001
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《竹节人》）
+    pinyin_hints: [huō kāi, yǎn rán, fēng mǐ, lǐn lǐn, gē da, jǔ sàng]
+    answer_blanks: [豁开, 俨然, 风靡, 凛凛, 疙瘩, 沮丧]
+    answer: 豁开；俨然；风靡；凛凛；疙瘩；沮丧
+    explanation: 「豁」读 huō，指裂开，「豁开」是把东西划破、分开；「风靡」的「靡」读 mǐ，不要写成「糜」；「疙瘩」的「瘩」是病字头，读轻声；「沮丧」的「沮」是三点水，不要写成「阻」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-002
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，写做竹节人用到的材料和动作）
+    pinyin_hints: [bīng gùn, xiàng pí, diāo kè, duò jiǎo, chōu ti, pā xià]
+    answer_blanks: [冰棍, 橡皮, 雕刻, 跺脚, 抽屉, 趴下]
+    answer: 冰棍；橡皮；雕刻；跺脚；抽屉；趴下
+    explanation: 「冰棍」的「棍」是木字旁；「雕刻」的「雕」是隹字旁；「跺脚」的「跺」是足字旁，用脚用力踏地才写足字旁；「抽屉」的「屉」里面是「世」，后一个字读轻声 ti。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-003
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，都是本单元出现的成语，注意生僻字）
+    pinyin_hints: [bié chū xīn cái, jì gāo yī chóu, nòng qiǎo chéng zhuō, chì zhà fēng yún, hǔ shì dān dān, bào lù wú yí]
+    answer_blanks: [别出心裁, 技高一筹, 弄巧成拙, 叱咤风云, 虎视眈眈, 暴露无遗]
+    answer: 别出心裁；技高一筹；弄巧成拙；叱咤风云；虎视眈眈；暴露无遗
+    explanation: 「裁」是衣字旁，指设计、筹划，不要写成「栽」；「筹」是竹字头，古代计数的竹签；「拙」读 zhuō，是笨的意思，与「绌」不同；「叱咤」都带口字旁；「眈眈」是目字旁，形容眼睛注视；「遗」是走之旁，指遗漏。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-004
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《宇宙生命之谜》）
+    pinyin_hints: [jiē kāi, bān diǎn, gān zào, xī bó, yǔn shí, fú shè]
+    answer_blanks: [揭开, 斑点, 干燥, 稀薄, 陨石, 辐射]
+    answer: 揭开；斑点；干燥；稀薄；陨石；辐射
+    explanation: 「揭」是提手旁，指把盖着的东西打开；「斑」是王字旁，中间是「文」；「燥」是火字旁，指缺少水分，与足字旁的「躁」不同；「薄」读 bó，不读 báo；「陨」是左耳旁，指从高空坠落；「辐射」的「辐」是车字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-005
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语与科学探索有关）
+    pinyin_hints: [pāi shè, qǐ yuán, cāi cè, tí gōng, néng yuán, wēn dù]
+    answer_blanks: [拍摄, 起源, 猜测, 提供, 能源, 温度]
+    answer: 拍摄；起源；猜测；提供；能源；温度
+    explanation: 「拍摄」的「摄」是提手旁，不要写成竖心旁的「慑」；「起源」的「源」是三点水，指事物的来源；「猜测」的「测」是三点水，指推测；「提供」的「供」是单人旁，读 gōng。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-006
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意科学术语的写法）
+    pinyin_hints: [cāng hǎi yī sù, chòu yǎng céng, yàn yǎng jūn, péng zhàng, shè shì dù, dǐ yù]
+    answer_blanks: [沧海一粟, 臭氧层, 厌氧菌, 膨胀, 摄氏度, 抵御]
+    answer: 沧海一粟；臭氧层；厌氧菌；膨胀；摄氏度；抵御
+    explanation: 「沧海一粟」的「粟」是谷子，下面是「米」，不要写成「栗」；「臭氧层」的「臭」读 chòu，这里指有特殊气味的气体；「厌氧菌」的「菌」是草字头；「膨胀」两个字都是月字旁；「摄氏度」的「氏」不要多写一点。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-007
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《故宫博物院》）
+    pinyin_hints: [zhàn lán, chù lì, líng lóng, yù huā yuán, zhōng zhóu xiàn, hàn bái yù]
+    answer_blanks: [湛蓝, 矗立, 玲珑, 御花园, 中轴线, 汉白玉]
+    answer: 湛蓝；矗立；玲珑；御花园；中轴线；汉白玉
+    explanation: 「湛蓝」的「湛」是三点水，读 zhàn，形容颜色深；「矗立」的「矗」是三个「直」，读 chù，指高耸地直立；「玲珑」两个字都是王字旁；「御花园」的「御」是双人旁；「中轴线」的「轴」是车字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-008
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，写故宫的建筑特点）
+    pinyin_hints: [jǔ shì wén míng, jīn luán diàn, sù mù, liú lí wǎ, guī mó hóng dà, jiàn zhù jīng měi]
+    answer_blanks: [举世闻名, 金銮殿, 肃穆, 琉璃瓦, 规模宏大, 建筑精美]
+    answer: 举世闻名；金銮殿；肃穆；琉璃瓦；规模宏大；建筑精美
+    explanation: 「举世闻名」的「举」是「全」的意思；「金銮殿」的「銮」下面是「金」，不要写成「峦」；「肃穆」的「穆」是禾字旁；「琉璃」两个字都是王字旁，指有色的釉料；「规模宏大」的「模」是木字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u3-009
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。我们把毛笔杆锯成寸把长的一截，用线穿起来，就做成了一个（zhú jié rén）。比赛时，两个竹节人（wēi fēng lǐn lǐn）地对打，同学们看得（jīn jīn yǒu wèi），连上课铃响了都没听见。
+    pinyin_hints: [zhú jié rén, wēi fēng lǐn lǐn, jīn jīn yǒu wèi]
+    answer_blanks: [竹节人, 威风凛凛, 津津有味]
+    answer: 竹节人；威风凛凛；津津有味
+    explanation: 「竹节人」就是课文题目里的玩具名；「威风凛凛」的「凛」是两点水，形容气势威严，不要写成「禀」；「津津有味」的「津」是三点水，形容兴趣浓厚。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-010
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。科学家认为，一个天体上要有生命存在，一般需要（shì yí）的温度、必要的水分、适当的大气成分和足够的光和热。到目前为止，人类（shàng wèi）找到这样的星球，但对地球之外生命的（tàn suǒ）一直没有停止。
+    pinyin_hints: [shì yí, shàng wèi, tàn suǒ]
+    answer_blanks: [适宜, 尚未, 探索]
+    answer: 适宜；尚未；探索
+    explanation: 「适宜」的「宜」是宝盖头，指合适；「尚未」的「尚」是「还」的意思；「探索」的「索」是十字头，指寻找、探求。这三个词都是课文中说明科学探索的常用词。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u3-011
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [idiom-usage]
+    stem: 「别出心裁」的意思是（　　）。
+    options: [独创一格，与众不同, 用心地裁剪衣服, 从心里想出一个主意, 用尽心思模仿别人]
+    answer: A
+    explanation: 「别出心裁」指独创一格，与众不同，多用来夸想法、做法新颖。「裁」在这里是设计、筹划，不是裁剪衣服；「模仿别人」正好与它意思相反。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-012
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 「威风凛凛」的意思是（　　）。
+    options: [形容气派威严，令人敬畏, 形容风刮得又大又猛, 形容冷得直发抖, 形容走路又快又急]
+    answer: A
+    explanation: 「威风凛凛」写的是气派威严、让人敬畏的样子，常用来形容人或形象。不能拆开按字面理解成「风很大」或「很冷」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-013
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 课文写老师没收了竹节人，后来又在办公室里自己玩了起来。这样写的用意是（　　）。
+    options: [说明老师也有一颗童心，使童年的快乐更完整, 说明老师没收玩具是为了自己玩, 说明「我们」不该在课桌上玩竹节人, 说明竹节人比其他玩具都结实]
+    answer: A
+    explanation: 老师玩竹节人这一段让文章更有情趣：老师并不只是严肃的管理者，也有一颗童心，童年的快乐因此显得更真实、更完整。它不是讽刺老师，也不是批评「我们」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-014
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 「沧海一粟」中的「粟」指的是（　　）。
+    options: [谷子，泛指粮食, 一滴海水, 一粒沙子, 一个星球]
+    answer: A
+    explanation: 「粟」是谷子，「沧海一粟」意思是大海里的一粒谷子，比喻非常渺小。注意「粟」下面是「米」，不要写成「栗」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-015
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《宇宙生命之谜》主要说明了（　　）。
+    options: [地球之外是否有生命存在，是人类一直在探索的谜, 火星上已经发现了生命, 地球是太阳系中唯一有水的行星, 人类很快就能搬到火星上生活]
+    answer: A
+    explanation: 课文围绕「地球之外是否有生命存在」这一谜题，介绍了天体存在生命的条件和人类探索的历程，最后也没有下结论。选项 B、D 把探索说成了已经实现的事实，C 的说法课文并没有这样讲。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-016
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer, read-extract]
+    stem: 下列对课文《宇宙生命之谜》的理解，不正确的一项是（　　）。
+    options:
+      - 天体上要有生命存在，一般需要适宜的温度、必要的水分、适当的大气成分和足够的光和热
+      - 火星表面温度变化很大，大气稀薄，生命存在的可能性很小
+      - 火星上发现了运河，可以证明火星上有生命存在
+      - 地球之外是否有生命存在，至今仍没有定论
+    answer: C
+    explanation: 火星上所谓的「运河」只是早期观测时提出的猜测，课文并没有据此断定火星上有生命，反而说明火星上生命存在的可能性很小。A、B、D 都与课文一致。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-017
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 故宫博物院旧称（　　）。
+    options: [紫禁城, 皇城, 颐和园, 天坛]
+    answer: A
+    explanation: 故宫是明清两代的皇宫，旧称「紫禁城」。颐和园、天坛都是北京的其他名胜，不是故宫的旧称。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-018
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 课文介绍故宫博物院时，主要采用的说明顺序是（　　）。
+    options: [由南到北的空间顺序, 由北到南的空间顺序, 按建造时间先后的时间顺序, 由内到外的逻辑顺序]
+    answer: A
+    explanation: 课文沿着北京城的中轴线，从南边的午门写起，依次写三大殿、后三宫、御花园，最后到北边的神武门，是典型的由南到北的空间顺序。抓住表示方位和行踪的词就能判断。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-019
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 语文园地三
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 读了《竹节人》《宇宙生命之谜》《故宫博物院》，我们对「有目的地阅读」的理解是（　　）。
+    options: [根据阅读目的选择恰当的阅读方法，与目的关系不大的内容可以略读或跳过, 每篇课文都要从头到尾一字不落地读, 只读自己最感兴趣的段落, 所有课文都用同样的速度读]
+    answer: A
+    explanation: 本单元的语文要素是「根据阅读目的，选用恰当的阅读方法」：目的不同，关注的内容和读法也不同，与目的关系不大的内容可以略读或跳过。一字不落、只凭兴趣、速度一律，都不是「有目的地阅读」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T5 选择正确读音 / 字形 / 词义 ----------------
+  - id: g6v1u3-020
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「叱咤风云」中「咤」的读音是（　　）。
+    options: [zhà, chà, chá, zhá]
+    answer: A
+    explanation: 「咤」读 zhà，「叱咤风云」形容声势威力极大。不要因为右边是「宅」就读成 zhá，也不要受「诧」影响读成 chà。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-021
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「弄巧成拙」中「拙」的读音是（　　）。
+    options: [zhuō, chū, zhuó, zhóu]
+    answer: A
+    explanation: 「拙」读 zhuō，是笨、不灵巧的意思，与「绌」（chù）、「茁」（zhuó）都不同。读准声调，才不会把「拙」写错成别的字。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-022
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「沧海一粟」中「粟」的读音是（　　）。
+    options: [sù, lì, shù, xù]
+    answer: A
+    explanation: 「粟」读 sù，是谷子。它和「栗」（lì，栗子）字形相近、读音不同，把「沧海一粟」写成「沧海一栗」是最常见的错。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-023
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「陨石」中「陨」的意思是（　　）。
+    options: [从高空坠落, 圆形的, 损坏的, 埋在地下的]
+    answer: A
+    explanation: 「陨」是从高处坠落的意思，「陨石」就是从宇宙空间坠落地球的石块。不能望文生义理解成「圆形的石头」或「埋在地下的石头」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-024
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「矗立」中「矗」的读音是（　　）。
+    options: [chù, zhù, chǔ, cù]
+    answer: A
+    explanation: 「矗」读 chù，是高高地直立的意思。不要受「直」的影响读成 zhù，也不要读成三声 chǔ。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-025
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「湛蓝」中「湛」的读音是（　　）。
+    options: [zhàn, shèn, zàn, chén]
+    answer: A
+    explanation: 「湛」读 zhàn，是深的意思，「湛蓝」形容深蓝色。不要因为右边是「甚」就读成 shèn 或 chén。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T6 词语辨析 / 选词填空 ----------------
+  - id: g6v1u3-026
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [idiom-usage]
+    stem: 选词填空：全神贯注　忘乎所以。「我们」趴在课桌上（　　）地看两个竹节人对打，连上课铃响了都没有听见。
+    answer: 全神贯注
+    explanation: 「全神贯注」指全部精神集中在一点上，是褒义，正好写看竹节人对打时的入迷；「忘乎所以」指因为过度兴奋而忘记一切，带贬义，不能用来夸人专心。注意「贯」不要写成「惯」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-027
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 宇宙生命之谜
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：猜测　观测。对于火星上是否存在生命，人们曾经有过许多（　　），如今科学家借助探测器不断（　　）火星表面的变化。
+    answer_blanks: [猜测, 观测]
+    answer: 猜测；观测
+    explanation: 「猜测」是没有根据的推测、估计；「观测」是观察并测量，要有实际的观察对象。前半句说「曾经有过许多」，是没有验证的想法，用「猜测」；后半句有「借助探测器」和具体对象，用「观测」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-028
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：庄严　庄重。故宫的太和殿（　　）肃穆，是明清两代举行重大典礼的地方。
+    answer: 庄严
+    explanation: 「庄严」多形容气氛、建筑、场面等给人肃穆、不可侵犯的感受，与「肃穆」连用很自然；「庄重」多形容人的神情、举止、言语不轻浮。句子的对象是建筑和典礼气氛，所以用「庄严」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-029
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 语文园地三
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [read-infer]
+    stem: 选词填空：浏览　精读。读《故宫博物院》时，如果只想了解参观路线，可以（　　）材料二中的平面图；如果要为家人讲解太和殿，就要（　　）写太和殿的段落。
+    answer_blanks: [浏览, 精读]
+    answer: 浏览；精读
+    explanation: 「浏览」是大略地看，适合只需要找到路线这类信息的目的；「精读」是逐字逐句仔细读，要讲解太和殿的细节就必须精读。选哪种读法取决于阅读目的，这正是本单元学的「有目的地阅读」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u3-030
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成「被」字句：老师把两个竹节人没收了。
+    answer: 两个竹节人被老师没收了。
+    explanation: 改「被」字句要求把接受动作的对象提到前面，原句的「两个竹节人」作主语，「老师」放到「被」后面。改写后不能改变原意，也不能漏掉「了」。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-031
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成转述句：同桌对我说：「我把你的竹节人借去玩一会儿。」
+    answer: 同桌对我说，他把我的竹节人借去玩一会儿。
+    explanation: 转述句要去掉冒号和引号，把引号里的第一人称「我」改成「他」，第二人称「你」改成「我」，句末的句号放在引号外。改完句意不变，人称不能乱。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  - id: g6v1u3-032
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的反问句改成陈述句：竹节人难道不是我们童年最有趣的玩具吗？
+    answer: 竹节人是我们童年最有趣的玩具。
+    explanation: 反问句改陈述句要去掉「难道」「吗」，把否定说法「不是」改成肯定说法，语气由反问变成陈述，意思不变。改写后不要再保留问号。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u3-033
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：下课铃一响，同学们便迫不及待地、急不可待地拿出竹节人，在课桌上玩了起来。
+    answer: 下课铃一响，同学们便迫不及待地拿出竹节人，在课桌上玩了起来。
+    explanation: 病因是语义重复：「迫不及待」和「急不可待」意思完全相同，不能并列修饰同一个动作，删去其中一个即可。改后句子通顺，也保留了原意。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T10 字词纠错 ----------------
+  - id: g6v1u3-034
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：我们趴在课桌上，全神惯注地看两个竹节人博斗。那个穿盔甲的竹节人技高一愁，很快占了上风，我们兴至勃勃地拍手叫好。
+    answer_blanks: [贯, 搏, 筹, 致]
+    answer: 贯；搏；筹；致
+    explanation: 「全神惯注」应为「全神贯注」，贯是连贯、集中的意思；「博斗」应为「搏斗」，搏是提手旁，表示动手对打；「技高一愁」应为「技高一筹」，筹是计数的竹签；「兴至勃勃」应为「兴致勃勃」，致指兴致。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v1u3-035
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 竹节人
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [idiom-usage]
+    stem: 学校要举办「童年游戏分享会」，请你写一段话向低年级同学介绍竹节人这个游戏，要求说清怎么玩、有趣在哪里，并用上一个成语（如：津津有味、全神贯注、别出心裁），语气要亲切。
+    answer: 同学们好！竹节人是用毛笔杆锯成小截、用线穿起来做成的，两个竹节人在课桌上对打，谁的竹节人先倒下谁就输。我们玩得津津有味，连下课铃响了都舍不得停。你们也动手做一个吧！
+    explanation: 评分要点：①有称呼，语气亲切；②说清做法或玩法，让低年级同学听得懂；③说清有趣在哪里；④用上一个成语；⑤语句通顺，不少于两句话。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:05:00
+    created_at: 2026-12-11
