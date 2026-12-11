@@ -1,19 +1,39 @@
 # AGENTS.md
 
-在本仓库工作的 agent 与人，先读这一页。只写**会改变行为**的约定，不写愿景。
+在本仓库工作的 agent 与人，先读这一页。只写**会改变行为**的运行时约定，不写愿景、不重复原则。
 
-技术栈以 `docs/adr/` 里最新的 ADR 为准（当前：[ADR 0001](docs/adr/0001-技术选型.md)）。**换栈必须先改 ADR，再动代码。**
+不可谈判的原则（Test-First、打印精度、无证据不下结论、单人维护、规格先行）在
+[`.specify/memory/constitution.md`](.specify/memory/constitution.md)，开工前先读；本文件与它冲突时以它为准。
+技术栈见 [`docs/adr/0001-技术选型.md`](docs/adr/0001-技术选型.md)（换栈流程由 constitution 管）。
+
+## 工作流：SDD + TDD
+
+一个 feature 一次推进，设计产物落在 `specs/NNN-<name>/`：
+
+1. `/speckit-specify` → `specs/NNN-<name>/spec.md`（≤ 1 页）
+2. `/speckit-plan` → `specs/NNN-<name>/plan.md`（≤ 1 页，含 Test Strategy）
+3. `/speckit-tasks` → `specs/NNN-<name>/tasks.md`（第一个任务必须是失败的测试）
+4. `/speckit-implement` → 先跑红测试，再写实现
+
+- 任务清单按 `.specify/templates/tasks-template.md` 生成；该模板要求每个用户故事的第一组任务是「写失败的测试」，不得跳过、不得后补。
+- 该模板与 `.dsh/skills/speckit-*` 里的默认规则冲突时，以模板与 constitution 为准。
+- **不要手改 `.dsh/skills/`**：那是 spec-kit 生成的上游文件，`specify integration install/update` 会覆盖。要改规则改 `.specify/templates/`。
+- 已知状态：改过 `.specify/templates/plan-template.md` / `tasks-template.md` 后，`specify integration status` 会显示 `Modified managed files: 2` 并给 WARNING——这是**有意覆写**，不要用 `specify integration upgrade --force` 把它们盖回去。
+- 当前进行中的 feature = `specs/` 下编号最大的目录。
 
 ## 目录约定
 
 ```
 teacher-tiku/
+├─ .specify/                  # spec-kit：constitution + 模板 + 脚本（SDD 的规则来源）
+├─ specs/                     # 每个 feature 的 spec.md / plan.md / tasks.md
 ├─ docs/adr/                  # 架构决策记录，ADR 编号只增不改顺序
 ├─ data/                      # 题库事实来源（YAML），进 git，不散落进代码
 │  ├─ curriculum/             # 教材目录：学段/年级/册/单元/课文
 │  ├─ knowledge/              # 知识点定义与课文映射
 │  └─ questions/              # 题目：题干/答案/解析/题型/难度
 ├─ templates/                 # .docx 样式底座（Word 手工维护的资产）
+├─ spikes/                    # 可丢弃实验，不进主依赖、不进 CI
 ├─ src/teacher_tiku/
 │  ├─ models/                 # 纯数据结构（pydantic），无 IO、无 Word
 │  ├─ data/                   # YAML 读取/校验 → SQLite 索引
@@ -21,7 +41,7 @@ teacher-tiku/
 │  ├─ assembly/               # 组卷：题量/配比/分值/难度 → Paper
 │  ├─ render/                 # Paper → .docx（唯一允许出现 OOXML）
 │  └─ cli/                    # 命令行入口
-├─ tests/                     # 单元测试 + 渲染快照测试
+├─ tests/                     # 与 src/ 对应，先于实现存在（单元 + 渲染结构测试）
 └─ pyproject.toml
 ```
 
@@ -38,7 +58,7 @@ teacher-tiku/
 2. **题库数据只放 `data/`**，不进代码常量、不进 prompt 文本。
 3. 所有文本 **UTF-8 无 BOM**；Windows 下跑 Python 设 `PYTHONUTF8=1`。
 4. 生成的 `.docx` 属于产物，写 `out/`，不进 git；只有 `templates/` 下的底座进 git。
-5. 一个 PR 只做一件事；PR 描述里写清"怎么验收"（能跑的命令 / 能打开的文件）。
+5. 一个 PR 只做一件事；能独立合并、独立验收的改动才放在同一个 PR；PR 描述里写清"怎么验收"（能跑的命令 / 能打开的文件）。
 6. **未决的产品决策不写成结论。** 题源（LSYE-7）、数据模型、打包/部署形态未定前，新方案一律标「暂定」并注明等哪个 issue；卷式以 `docs/卷式规格.md` 为准。
 7. **V1 只支持六年级上/下册的期中、期末卷与 T1–T16 题型**；入口选了范围外的年级/卷型必须**直接报错并说明原因**，不得悄悄套用六年级参数（`docs/需求基线.md` §2 / §3）。
 
@@ -72,7 +92,8 @@ teacher-tiku/
 
 ## 如何运行
 
-> 当前是**骨架阶段**：仓库只有文档，`src/` 与 `pyproject.toml` 由下一个 issue 建立。以下命令在骨架落地后生效。
+> 当前是**骨架阶段**：仓库有 SDD 配置与 `pyproject.toml`（跑测试用），`src/` 由 feature 001 的实现任务建立。
+> 以下 `teacher-tiku` 命令在实现落地后生效。
 
 ```bash
 uv sync                          # 安装依赖（Python 3.12）
@@ -86,9 +107,11 @@ uv run teacher-tiku build-paper \
 
 ## 如何测试
 
+测试先行（constitution 原则 I），命令固定为：
+
 ```bash
-uv run pytest                    # 单元测试
-uv run pytest -k render          # 只跑渲染相关
+uv run pytest -q                 # 全量
+uv run pytest -q -k render       # 只跑渲染相关
 uv run ruff check . && uv run ruff format --check .
 ```
 
@@ -106,11 +129,13 @@ uv run ruff check . && uv run ruff format --check .
 3. 仅项目主人可以合并到 `main`；agent 一律提 PR，不直接推 `main`。
 4. 改了 `templates/` 或 `render/`，PR 描述里附**打印样张截图**与实测尺寸。
 5. 改了 ADR 决策，PR 里同步更新 `README.md` 的技术栈表。
+6. 测试与实现分两个 commit：先 `test: ...（红）` 再 `feat: ...（绿）`；PR 描述贴 `uv run pytest -q` 的红 / 绿输出。
 
 ## 不要做的事
 
 - 不要为了"架构漂亮"引入需要长期照料的组件（队列、消息总线、微服务、容器编排）。
-- 不要做多租户、权限、协作——产品只有一个用户。
+- 不要做账号、多租户、在线协作——v1 是「每个老师各自单机」的单用户形态；后期服务器部署也不引入账号与权限体系，多人使用形态（多台单机 / 一个服务多人访问同一套题库）等部署时再定（`docs/需求基线.md` §7）。
 - 不要把题库数据塞进代码或 prompt。
 - 不要在物理打印验收（ADR 0001 §8.3 第 3 条）完成前声称打印精度已通过。
 - 不要在 LSYE-7 未决或打包/部署形态未定时，把题源、数据模型或打包形态写成结论；标「暂定」并注明等哪个 issue。
+- 不要把 `.specify/templates/` 里强制的测试任务改回「可选」，也不要为了让实现通过而放宽断言。

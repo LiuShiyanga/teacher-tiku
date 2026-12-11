@@ -1,0 +1,28 @@
+[project]
+name = "teacher-tiku"
+version = "0.0.0"
+description = "小学语文自动出题工具：按范围出题、组卷、导出可打印的 Word 试卷"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+# spec-kit 生成的文件不归本仓库的格式规则管
+exclude = [".dsh", ".specify", ".venv", "out", "spikes"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra"
