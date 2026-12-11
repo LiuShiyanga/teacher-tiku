@@ -9,9 +9,33 @@
 
 from __future__ import annotations
 
+import re
+
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from teacher_tiku.models.question_types import QuestionTypeTable
+
+# 学年写法：两个连续学年，半角连字符，如 2025-2026（卷式规格 §2 卷头主标题的第一个字段）。
+_ACADEMIC_YEAR_RE = re.compile(r"^(\d{4})-(\d{4})$")
+
+# 命令行里常见的全角/长破折号，统一成半角，省得老师打错就报错。
+_DASHES = ("—", "–", "－", "~", "～", "至")
+
+
+def normalize_academic_year(value: str) -> str:
+    """把学年规范成 `2025-2026`；不合法就抛 ValueError（消息可直接给老师看）。"""
+    text = str(value).strip()
+    for dash in _DASHES:
+        text = text.replace(dash, "-")
+    match = _ACADEMIC_YEAR_RE.match(text)
+    if match is None:
+        raise ValueError(
+            f"学年要写成「2025-2026」（两个连续学年，半角连字符），收到 {value!r}"
+        )
+    start, end = int(match.group(1)), int(match.group(2))
+    if end != start + 1:
+        raise ValueError(f"学年要连续（如 2025-2026），收到 {value!r}")
+    return f"{start}-{end}"
 
 
 class _StrictModel(BaseModel):
@@ -73,7 +97,15 @@ class PaperProfileTable(_StrictModel):
     """`data/config/paper-profiles.yaml` 的结构。"""
 
     schema_version: int = 1
+    # 卷头主标题的学年（`{学年}学年第一/二学期…`）。改这里换默认学年，不用改代码；
+    # 单次运行可用 `build-paper --academic-year 2026-2027` 覆盖。
+    academic_year: str = "2025-2026"
     profiles: list[PaperProfile] = Field(default_factory=list)
+
+    @field_validator("academic_year")
+    @classmethod
+    def _check_academic_year(cls, value: str) -> str:
+        return normalize_academic_year(value)
 
     def find(self, grade: int, volume: int, exam: str) -> PaperProfile | None:
         for profile in self.profiles:

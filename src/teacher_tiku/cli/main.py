@@ -156,6 +156,14 @@ def build_parser() -> argparse.ArgumentParser:
     build_paper_cmd.add_argument(
         "--types", dest="type_codes", default=None, help="只要这些题型，逗号分隔，如 T4,T7"
     )
+    build_paper_cmd.add_argument(
+        "--academic-year",
+        default=None,
+        help=(
+            "卷头主标题的学年，如 2025-2026（上册=第一学期、下册=第二学期）；"
+            "不给则用 data/config/paper-profiles.yaml 里的 academic_year"
+        ),
+    )
 
     render_paper_cmd = subparsers.add_parser(
         "render-paper",
@@ -405,6 +413,7 @@ def _cmd_build_paper(repo, args) -> int:
             units=units,
             seed=args.seed,
             type_codes=type_codes,
+            academic_year=args.academic_year,
         )
         target = write_paper_json(paper, Path(args.out))
     except ScopeNotSupported as exc:
@@ -422,6 +431,7 @@ def _cmd_build_paper(repo, args) -> int:
         f"（{len(paper.sections)} 个部分 / {paper.question_count} 个小题 / 共 {paper.total_score:g} 分）"
     )
     print(f"标题：{paper.title}　范围：{paper.unit}　卷型：{paper.exam}　seed：{paper.seed}")
+    print(f"学年：{paper.academic_year}（改默认值：data/config/paper-profiles.yaml 的 academic_year）")
     for section in paper.sections:
         subtotal = sum(question.score for question in section.questions)
         print(

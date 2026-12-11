@@ -113,7 +113,8 @@ uv run teacher-tiku review stats
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --type T7
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --include-drafts  # 预览
 
-# 4) 组卷 → Paper JSON → .docx（题量不足时列缺题清单并非零退出）
+# 4) 组卷 → Paper JSON → .docx（题量不足时列缺题清单并非零退出；
+#    学年默认值在 data/config/paper-profiles.yaml，单次可 --academic-year 2026-2027 覆盖）
 uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --out out/paper.json
 uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --units 7 --seed 42 --out out/paper.json
 uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx

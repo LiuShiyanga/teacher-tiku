@@ -107,6 +107,9 @@ class Paper(_StrictModel):
         default=None, description="组卷用的随机种子；给了种子就能逐字节复现同一份卷"
     )
     exam: str = Field(default="", description="卷型（midterm / final）；样例卷为空")
+    academic_year: str = Field(
+        default="", description="卷头主标题的学年，如 2025-2026；样例卷为空"
+    )
     sections: list[PaperSection] = Field(min_length=1)
 
     @property

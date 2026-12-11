@@ -39,6 +39,10 @@ Phase 2 = US1 实现，Phase 3 = US2 实现，Phase 4 = 验收。
 
 - [x] T010 跑 `uv run pytest -q`（全绿）与 `uv run ruff check .` 并修正
 - [x] T011 实测：现库缺题报告、夹具组卷 + 渲染 `.docx`、同 seed 两次哈希一致（贴 PR / issue）
+- [x] T013 [US1] 学年参数化（2026-12-11 产品主人追加）：
+  `data/config/paper-profiles.yaml` 增 `academic_year` 默认值；`build-paper --academic-year 2026-2027` 覆盖；
+  `paper_title()` 按「`{学年}学年第一/二学期{年级}语文{卷型}试卷`」生成；实际学年写进 `Paper.academic_year`。
+  测试：`test_paper_title_uses_academic_year_and_semester` 等 5 条（先红后绿）。
 - [ ] T012 人工：产品主人用 Word 打开附件的 `.docx` 看卷面（打印精度仍按 ADR 0001 §8.3 另行验收）
 
 ## Dependencies & Execution Order

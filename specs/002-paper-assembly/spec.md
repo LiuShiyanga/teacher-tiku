@@ -49,11 +49,15 @@
 - **FR-005**: CLI `build-paper`（`--out` 默认 `out/paper.json`）与 `render-paper --in --out`；范围外参数退出码 2 并说明原因；数据错误退出码 1。
 - **FR-006**: `render-paper` 遇到尚未支持的作答区必须**在写文件之前**失败并列出全部未排版题号；当前不支持的作文格按「答题横线」降级排版，并在输出里逐题列出降级项（作文格版式等 feature 003）。
 - **FR-007**: 题型 → 作答区的映射写进 `data/config/question-types.yaml`（`answer_area`），组卷不硬编码。
+- **FR-008**: 卷头主标题的**学年是参数**（2026-12-11 产品主人：「参数化学年，方便以后调整」）：
+  默认值在 `data/config/paper-profiles.yaml` 的 `academic_year`，单次运行用
+  `build-paper --academic-year 2026-2027` 覆盖；学期由册次派生（上册=第一学期，下册=第二学期）；
+  实际学年写进输出 JSON。
 
 ### Key Entities
 
 - **PaperProfile / ProfileSection / ProfileItem**：卷式配比（数据）；`data/config/paper-profiles.yaml`。
-- **Paper**（复用）：可渲染试卷；`Paper` 增 `seed`、`exam` 两个字段，`Paper.question` 增 `source_id`（溯源题库题目 id）。
+- **Paper**（复用）：可渲染试卷；`Paper` 增 `seed`、`exam`、`academic_year` 三个字段，`Paper.question` 增 `source_id`（溯源题库题目 id）。
 - **QuestionGap / InsufficientQuestionsError**：缺题清单与错误类型（纯逻辑，不打印）。
 
 ## Success Criteria *(mandatory)*
@@ -65,6 +69,7 @@
 
 ## Assumptions
 
-- 卷式数值依据 `docs/卷式规格.md` §3.1 / §5.3 / §11；六下配比暂按六上同构（缺样本，等题库铺量与下册样本校准）。
-- 卷头主标题（学年、学期、密封线、得分框）与「第 X 部分」三层编号不在本 feature：等 feature 003 的版式落定（`docs/卷式规格.md` §2 / §3.1）。
+- 卷式数值依据 `docs/卷式规格.md` §3.1 / §5.3 / §11；期中 30/40/30 已由产品主人确认（2026-12-11：「配比目前只是暂时的，后面可以根据需要再调整」）。
+- 六下配比暂按六上同构（缺样本，等题库铺量与下册样本校准）。
+- 卷头主标题的**学年/学期已参数化**（FR-008）；得分框、密封线、卷首语与「第 X 部分」三层编号仍不在本 feature，等 feature 003 的版式落定（`docs/卷式规格.md` §2 / §3.1）。
 - 作文格（T16 作答区）不在本 feature，按答题横线降级并逐题提示（FR-006）。

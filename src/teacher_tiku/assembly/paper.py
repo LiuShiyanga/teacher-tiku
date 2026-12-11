@@ -27,7 +27,11 @@ from teacher_tiku.data.repository import Repository
 from teacher_tiku.models.enums import PaperType
 from teacher_tiku.models.paper import Paper, PaperSection
 from teacher_tiku.models.paper import Question as PaperQuestion
-from teacher_tiku.models.paper_profile import PaperProfile, ProfileItem
+from teacher_tiku.models.paper_profile import (
+    PaperProfile,
+    ProfileItem,
+    normalize_academic_year,
+)
 from teacher_tiku.models.question import Question
 from teacher_tiku.selection.export_guard import assert_exportable
 from teacher_tiku.selection.selector import ScopeNotSupported, select
@@ -110,13 +114,19 @@ def build_paper(
     units: list[int] | int | None = None,
     seed: int | None = None,
     type_codes: set[str] | None = None,
+    academic_year: str | None = None,
 ) -> Paper:
-    """按配比从 approved 题库组一份 `Paper`；任何约束不满足都抛异常，不返回半成品。"""
+    """按配比从 approved 题库组一份 `Paper`；任何约束不满足都抛异常，不返回半成品。
+
+    `academic_year` 不给时用 `data/config/paper-profiles.yaml` 里的默认值——
+    换学年优先改数据，单次换用 `build-paper --academic-year`。
+    """
     paper_type = _resolve_exam(exam)
     actual_seed = DEFAULT_SEED if seed is None else int(seed)
     unit_list = _normalize_units(units)
     if type_codes is not None:
         _check_type_filter(repo, type_codes)
+    year = _resolve_academic_year(repo, academic_year)
 
     pools = _collect_pools(
         repo, grade=grade, volume=volume, paper_type=paper_type, units=unit_list
@@ -196,13 +206,14 @@ def build_paper(
         )
 
     paper = Paper(
-        title=_paper_title(grade, volume, paper_type),
+        title=paper_title(year, grade, volume, paper_type),
         grade=_grade_label(grade, volume),
         unit=_unit_label(unit_list),
         notice=profile.notice,
         total_score=profile.total_score,
         seed=actual_seed,
         exam=paper_type.value,
+        academic_year=year,
         sections=sections,
     )
     _check_result(paper, profile)
@@ -334,15 +345,32 @@ def _type_name(repo: Repository, type_code: str) -> str:
 # ---- 内部：卷头文案与结果校验 ---------------------------------------------
 
 
-def _paper_title(grade: int, volume: int, paper_type: PaperType) -> str:
-    """卷头主标题。
+def paper_title(
+    academic_year: str, grade: int, volume: int, exam: PaperType | str
+) -> str:
+    """卷头主标题：`{学年}学年第一/二学期{年级}语文{卷型}试卷`（卷式规格 §2）。
 
-    暂定：卷式规格 §2 的完整写法（`{学年}学年第一/二学期{年级}语文{卷型}`）需要学年与学期，
-    等 feature 003 把卷头参数化后再补；这里只保证「年级 + 卷型」可辨识。
+    学年是参数：默认值来自 `data/config/paper-profiles.yaml` 的 `academic_year`，
+    单次运行可用 `build-paper --academic-year 2026-2027` 覆盖。
+    学期由册次派生：上册 = 第一学期，下册 = 第二学期。
+
+    暂定：§2 里的学年/学期之外的元素（得分框、密封线、卷首语）仍留 feature 003。
     """
-    season = "上册" if volume == 1 else "下册"
-    exam = _EXAM_LABELS.get(paper_type.value, paper_type.value)
-    return f"{chinese_number(grade)}年级{season}语文{exam}试卷"
+    year = normalize_academic_year(academic_year)
+    paper_type = _resolve_exam(exam)
+    semester = "第一学期" if volume == 1 else "第二学期"
+    exam_label = _EXAM_LABELS.get(paper_type.value, paper_type.value)
+    return f"{year}学年{semester}{chinese_number(grade)}年级语文{exam_label}试卷"
+
+
+def _resolve_academic_year(repo: Repository, explicit: str | None) -> str:
+    """命令行 > 配比数据里的默认值；不合法就报错，不猜一个学年出来。"""
+    if explicit is not None and str(explicit).strip():
+        try:
+            return normalize_academic_year(str(explicit))
+        except ValueError as exc:
+            raise PaperAssemblyError(f"--academic-year 不合法：{exc}") from exc
+    return normalize_academic_year(repo.paper_profiles.academic_year)
 
 
 def _grade_label(grade: int, volume: int) -> str:
