@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from teacher_tiku.data.repository import load_repository
-from teacher_tiku.data.validator import validate_repository
+from teacher_tiku.data.validator import normalize_stem, validate_repository
 from tests.test_helpers import mutate, unit7_file
 
 
@@ -243,7 +243,31 @@ def test_duplicate_stem_in_a_different_lesson_is_not_flagged(data_copy):
     assert "stem.duplicate" not in _rules(report)
 
 
-def test_legacy_duplicate_stems_are_not_retroactively_flagged(repo):
-    """014/015 是同句提示的两次填空（人工审过）：不改既有题，所以不追溯。"""
+def test_wenyan_translation_uses_the_textbook_gloss(repo):
+    """051 的「巍巍乎」译法（LSYE-19）：教材通行译法是「像巍巍的泰山一样高峻」，
+    不是「高亢激越」；解析也要说清「巍巍乎」是形容高大、「善哉」是赞叹。"""
+    question = repo.by_id("g6v1u7-051").question
+    assert "高亢" not in question.answer, "「巍巍乎」不是「高亢激越」"
+    assert "巍巍的泰山" in question.answer
+    assert "高峻" in question.answer
+    assert "形容高大" in question.explanation
+    assert "赞叹" in question.explanation
+
+
+def test_existing_question_stems_are_unique_after_the_duplicate_fix(repo):
+    """014/015 的同句提示已改成各自唯一（LSYE-19）：既有题不再有历史重复可追溯。
+
+    规则仍只约束 generated 题（既有题的人工审定字段不改），但既有题本身现在也必须唯一；
+    把 015 的题干改回「善哉乎鼓琴」那句，这条断言就会变红。
+    """
     report = validate_repository(repo)
     assert [issue for issue in report.issues if issue.rule == "stem.duplicate"] == []
+
+    existing = [
+        question
+        for question in repo.questions()
+        if question.lesson == "文言文二则" and question.type_code == "T7"
+    ]
+    stems = [normalize_stem(question.stem) for question in existing]
+    assert stems, "该分组没有题，说明测试取数口径错了"
+    assert len(stems) == len(set(stems)), "既有题的题干必须唯一（LSYE-19 修完后不应再出现同题干）"
