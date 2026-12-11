@@ -1,10 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "teacher-tiku"
 version = "0.0.0"
 description = "小学语文自动出题工具：按范围出题、组卷、导出可打印的 Word 试卷"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "lxml>=5.0",
+    "pydantic>=2.7",
+    "python-docx>=1.1",
+    "PyYAML>=6.0",
+]
+
+[project.scripts]
+teacher-tiku = "teacher_tiku.cli.main:main"
 
 [dependency-groups]
 dev = [
@@ -12,8 +24,11 @@ dev = [
     "ruff>=0.6",
 ]
 
+[tool.hatch.build.targets.wheel]
+packages = ["src/teacher_tiku"]
+
 [tool.uv]
-package = false
+package = true
 
 [tool.ruff]
 # spec-kit 生成的文件不归本仓库的格式规则管

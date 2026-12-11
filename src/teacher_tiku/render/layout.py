@@ -1,0 +1,66 @@
+"""排版参数（单位：厘米 / 磅）。
+
+全部为**暂定**值：按 `specs/001-sample-paper/spec.md` FR-006，1.5cm 田字格、2cm 页边距、
+字号只是 spike（LSYE-9）实测参数，等 `docs/卷式规格.md` 落到具体题型与真实卷式、
+并按 ADR 0001 §8.3 完成物理打印验收后再替换。改这里不影响数据结构。
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Layout:
+    """一份试卷的排版参数；渲染器只读它，不读业务规则。"""
+
+    # 纸张与页边距（暂定：A4 + 2cm 四边，等 LSYE-8 卷式确认）
+    page_width_cm: float = 21.0
+    page_height_cm: float = 29.7
+    margin_top_cm: float = 2.0
+    margin_bottom_cm: float = 2.0
+    margin_left_cm: float = 2.0
+    margin_right_cm: float = 2.0
+    footer_distance_cm: float = 1.0
+
+    # 字号（暂定，按小学试卷可读性取整）
+    title_size_pt: float = 22.0
+    subtitle_size_pt: float = 14.0
+    section_size_pt: float = 14.0
+    instruction_size_pt: float = 10.5
+    question_size_pt: float = 12.0
+    notice_size_pt: float = 9.0
+    footer_size_pt: float = 9.0
+
+    # 大段间距（暂定）
+    section_space_before_pt: float = 12.0
+    section_space_after_pt: float = 6.0
+    question_space_before_pt: float = 3.0
+    answer_space_after_pt: float = 6.0
+
+    # 田字格：整格 1.5cm、2×2 分格（ADR 0001 §8.2 实测 14.94×15.08mm）
+    tianzi_cell_cm: float = 0.75
+
+    # 四线三格：4 行等高、3 段等距（ADR 0001 §8.2 的 0.40cm 规格）
+    pinyin_row_cm: float = 0.40
+    pinyin_width_cm: float = 8.0
+
+    # 答题横线：单行表格下边框，行高即答题间距（ADR 0001 §8.1 R6）
+    answer_line_cm: float = 0.9
+
+    # 中文字体：标题黑体、正文楷体、拼音宋体（ADR 0001 §8.3 第 4 条）。
+    # `*_latin` 只影响西文/数字字形；中文必须靠 w:rFonts/@w:eastAsia，否则回退。
+    font_title: str = "黑体"
+    font_title_latin: str = "SimHei"
+    font_body: str = "楷体"
+    font_body_latin: str = "KaiTi"
+    font_pinyin: str = "宋体"
+    font_pinyin_latin: str = "SimSun"
+
+    @property
+    def content_width_cm(self) -> float:
+        return self.page_width_cm - self.margin_left_cm - self.margin_right_cm
+
+
+# 默认排版参数：暂定，等物理打印验收（ADR 0001 §8.3）后定稿。
+DEFAULT_LAYOUT = Layout()

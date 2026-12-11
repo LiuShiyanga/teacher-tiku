@@ -1,0 +1,354 @@
+"""Paper → `.docx` 渲染。
+
+这是仓库里唯一允许接触 OOXML 的地方（AGENTS.md 硬规则 1）：本包直接用
+python-docx 与 lxml 组装 `w:*` 元素；其他业务代码只看到 `Paper` 数据。
+
+生成过程是纯函数：同一份 `Paper` + 同一份 `Layout` → 文本内容相同的 `.docx`
+（不写时间戳、不联网、不调 LLM，spec FR-005）。
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from docx import Document
+from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt
+
+from teacher_tiku.models.paper import AnswerArea, Paper, PaperSection, Question
+from teacher_tiku.render import ooxml
+from teacher_tiku.render.layout import DEFAULT_LAYOUT, Layout
+
+# 卷头「班级：____ 姓名：____ 学号：____」的列宽（暂定）：标签 + 横线交替。
+_IDENTITY_WIDTHS_CM = (2.0, 3.2, 2.0, 3.2, 2.0, 3.2)
+_IDENTITY_ROW_CM = 0.8
+
+# 田字格、四线三格、答题横线的线宽（eighth pt）：0.75pt，打印后可见且不糊。
+_GRID_LINE_EIGHTH_PT = 6
+
+
+class UnsupportedAnswerAreaError(NotImplementedError):
+    """渲染器还不支持的作答区类型（例如米字格），消息为中文。"""
+
+
+def render_paper(
+    paper: Paper,
+    out_path: Path | str,
+    layout: Layout = DEFAULT_LAYOUT,
+) -> Path:
+    """把 `Paper` 渲染成可打印的 `.docx`，返回产物路径。
+
+    - 输出目录不存在会自动创建；同名文件直接覆盖（spec Edge Cases）。
+    - 答案解析版不在本 feature 范围内；同一份 `Paper` 后续可复用本入口。
+    """
+    document = Document()
+    _configure_document(document, layout)
+    _write_header(document, paper, layout)
+    for paper_section in paper.sections:
+        _write_section(document, paper_section, layout)
+    _write_footer(document, layout)
+    # Word 要求正文以段落收尾；这道空段落也让「最后一题」的表格不顶到分节符。
+    document.add_paragraph()
+
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    document.save(target)
+    return target
+
+
+def _configure_document(document: object, layout: Layout) -> None:
+    """纸张 A4、页边距、默认行距、页面起始页码。"""
+    page_section = document.sections[0]  # type: ignore[attr-defined]
+    page_section.page_width = Cm(layout.page_width_cm)
+    page_section.page_height = Cm(layout.page_height_cm)
+    page_section.top_margin = Cm(layout.margin_top_cm)
+    page_section.bottom_margin = Cm(layout.margin_bottom_cm)
+    page_section.left_margin = Cm(layout.margin_left_cm)
+    page_section.right_margin = Cm(layout.margin_right_cm)
+    page_section.header_distance = Cm(1.5)
+    page_section.footer_distance = Cm(layout.footer_distance_cm)
+
+    normal = document.styles["Normal"]  # type: ignore[attr-defined]
+    ooxml.set_style_font(
+        normal,
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+    normal.paragraph_format.space_before = Pt(0)
+    normal.paragraph_format.space_after = Pt(0)
+    normal.paragraph_format.line_spacing = 1.5
+
+    # 页码从 1 开始（Word 默认也是 1，显式写出来防止被样式/模板带偏）。
+    page_numbering = OxmlElement("w:pgNumType")
+    page_numbering.set(qn("w:start"), "1")
+    page_section._sectPr.insert_element_before(
+        page_numbering,
+        "w:cols",
+        "w:formProt",
+        "w:vAlign",
+        "w:noEndnote",
+        "w:titlePg",
+        "w:textDirection",
+        "w:bidi",
+        "w:rtlGutter",
+        "w:docGrid",
+        "w:printerSettings",
+        "w:sectPrChange",
+    )
+
+
+def _write_header(document: object, paper: Paper, layout: Layout) -> None:
+    """卷头：标题居中、年级册次与单元、班级姓名学号、样例提示。"""
+    title = document.add_paragraph()  # type: ignore[attr-defined]
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_after = Pt(2)
+    ooxml.add_run(
+        title,
+        paper.title,
+        east_asia=layout.font_title,
+        latin=layout.font_title_latin,
+        size_pt=layout.title_size_pt,
+        bold=True,
+    )
+
+    subtitle = document.add_paragraph()  # type: ignore[attr-defined]
+    subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    subtitle.paragraph_format.space_after = Pt(6)
+    ooxml.add_run(
+        subtitle,
+        f"{paper.grade}　{paper.unit}",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.subtitle_size_pt,
+    )
+
+    _write_identity_row(document, layout)
+
+    if paper.notice:
+        notice = document.add_paragraph()  # type: ignore[attr-defined]
+        notice.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        notice.paragraph_format.space_before = Pt(2)
+        notice.paragraph_format.space_after = Pt(4)
+        ooxml.add_run(
+            notice,
+            paper.notice,
+            east_asia=layout.font_pinyin,
+            latin=layout.font_pinyin_latin,
+            size_pt=layout.notice_size_pt,
+            color="808080",
+        )
+
+
+def _write_identity_row(document: object, layout: Layout) -> None:
+    """班级 / 姓名 / 学号：单行表格 + 单元格下边框，保证横线连续（ADR 0001 §8.1 R6）。"""
+    identity = document.add_table(rows=1, cols=len(_IDENTITY_WIDTHS_CM))  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(identity, _IDENTITY_WIDTHS_CM)
+    ooxml.set_table_borders(identity, drawn=())
+    row = identity.rows[0]
+    ooxml.set_row_exact_height(row, _IDENTITY_ROW_CM, cant_split=True)
+
+    for index, label in enumerate(("班级：", "姓名：", "学号：")):
+        label_cell = row.cells[index * 2]
+        label_cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.BOTTOM
+        ooxml.add_run(
+            label_cell.paragraphs[0],
+            label,
+            east_asia=layout.font_body,
+            latin=layout.font_body_latin,
+            size_pt=layout.instruction_size_pt,
+        )
+        blank_cell = row.cells[index * 2 + 1]
+        blank_cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.BOTTOM
+        ooxml.set_cell_borders(
+            blank_cell, drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
+        )
+
+
+def _write_section(
+    document: object, paper_section: PaperSection, layout: Layout
+) -> None:
+    """一个大题：序号 + 名称（加粗、固定段前段后）+ 指导语。"""
+    heading = document.add_paragraph()  # type: ignore[attr-defined]
+    heading.paragraph_format.space_before = Pt(layout.section_space_before_pt)
+    heading.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+    heading.paragraph_format.keep_with_next = True
+    ooxml.add_run(
+        heading,
+        f"{paper_section.number}、{paper_section.title}",
+        east_asia=layout.font_title,
+        latin=layout.font_title_latin,
+        size_pt=layout.section_size_pt,
+        bold=True,
+    )
+
+    if paper_section.instruction:
+        instruction = document.add_paragraph()  # type: ignore[attr-defined]
+        instruction.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+        instruction.paragraph_format.keep_with_next = True
+        ooxml.add_run(
+            instruction,
+            paper_section.instruction,
+            east_asia=layout.font_body,
+            latin=layout.font_body_latin,
+            size_pt=layout.instruction_size_pt,
+        )
+
+    previous_has_area = False
+    for question in paper_section.questions:
+        _write_question(
+            document,
+            question,
+            layout,
+            space_before_pt=(
+                layout.answer_space_after_pt
+                if previous_has_area
+                else layout.question_space_before_pt
+            ),
+        )
+        previous_has_area = question.answer_area is not AnswerArea.NONE
+
+
+def _write_question(
+    document: object, question: Question, layout: Layout, *, space_before_pt: float
+) -> None:
+    """一道小题：题号 + 题干，紧跟作答区；题干与作答区不分页（keepNext）。"""
+    paragraph = document.add_paragraph()  # type: ignore[attr-defined]
+    paragraph.paragraph_format.space_before = Pt(space_before_pt)
+    paragraph.paragraph_format.keep_with_next = True
+    ooxml.add_run(
+        paragraph,
+        f"{question.number}. {question.stem}",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+    _write_answer_area(document, question, layout)
+
+
+def _write_answer_area(document: object, question: Question, layout: Layout) -> None:
+    """按 `answer_area` 画作答区。"""
+    area = question.answer_area
+    if area is AnswerArea.NONE:
+        return
+    if area is AnswerArea.LINE:
+        _add_answer_line(document, layout)
+        return
+    if area is AnswerArea.TIANZIGE:
+        # 田字格数量 = 答案字数：卷面按答案长度留格（“看拼音写词语”的常规版式）。
+        _add_tianzige(document, _text_length(question.answer), layout)
+        return
+    if area is AnswerArea.PINYIN_GRID:
+        _add_pinyin_grid(document, layout)
+        return
+    raise UnsupportedAnswerAreaError(
+        f"第 {question.number} 题的作答区「{area}」还没实现：本 feature 只渲染"
+        "答题横线、田字格、四线三格，米字格留待后续。"
+    )
+
+
+def _text_length(text: str) -> int:
+    """统计答案里的字（忽略空白），用来决定留几个田字格。"""
+    return max(1, len("".join(text.split())))
+
+
+def _add_answer_line(document: object, layout: Layout) -> None:
+    """答题横线：单行表格只画下边框，横线连续、间距即行高（ADR 0001 §8.2）。"""
+    line_table = document.add_table(rows=1, cols=1)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(line_table, [layout.content_width_cm])
+    ooxml.set_table_borders(line_table, drawn=())
+    row = line_table.rows[0]
+    ooxml.set_row_exact_height(row, layout.answer_line_cm, cant_split=True)
+    ooxml.set_cell_borders(
+        row.cells[0], drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
+    )
+
+
+def _add_tianzige(document: object, boxes: int, layout: Layout) -> None:
+    """田字格：外框 + 居中十字（2×2 表格 + insideH/insideV），不得有对角线。
+
+    多个字时用一层无边框表格横排多个 2×2 田字格；每个田字格整格 1.5cm（暂定）。
+    """
+    grid_cm = layout.tianzi_cell_cm * 2
+    outer = document.add_table(rows=1, cols=boxes)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(outer, [grid_cm] * boxes)
+    ooxml.set_table_zero_margins(outer)
+    ooxml.set_table_borders(outer, drawn=())
+    outer_row = outer.rows[0]
+    ooxml.set_row_exact_height(outer_row, grid_cm, cant_split=True)
+
+    for outer_cell in outer_row.cells:
+        _clear_cell_paragraphs(outer_cell)
+        grid = outer_cell.add_table(rows=2, cols=2)
+        ooxml.set_fixed_table_layout(
+            grid, [layout.tianzi_cell_cm, layout.tianzi_cell_cm]
+        )
+        ooxml.set_table_zero_margins(grid)
+        ooxml.set_table_borders(grid, size_eighth_pt=_GRID_LINE_EIGHTH_PT)
+        for grid_row in grid.rows:
+            ooxml.set_row_exact_height(grid_row, layout.tianzi_cell_cm, cant_split=True)
+        # Word 要求单元格最后是一个段落；缩到最小，避免把 1.5cm 的格撑高。
+        _shrink_paragraph(outer_cell.paragraphs[-1])
+
+
+def _add_pinyin_grid(document: object, layout: Layout) -> None:
+    """四线三格：4 行等高、3 段等距的拼音格（ADR 0001 §8.2 的 0.40cm 规格）。"""
+    grid = document.add_table(rows=4, cols=1)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(grid, [layout.pinyin_width_cm])
+    ooxml.set_table_zero_margins(grid)
+    # 只画上边框与 3 条内线：4 条横线、3 段等距；不画左右与下边框。
+    ooxml.set_table_borders(
+        grid, drawn=("top", "insideH"), size_eighth_pt=_GRID_LINE_EIGHTH_PT
+    )
+    for grid_row in grid.rows:
+        ooxml.set_row_exact_height(grid_row, layout.pinyin_row_cm, cant_split=True)
+
+
+def _clear_cell_paragraphs(cell: object) -> None:
+    """删掉单元格里已有的空段落（嵌套表格前不需要它）。"""
+    for paragraph in list(cell.paragraphs):  # type: ignore[attr-defined]
+        if paragraph.text:
+            continue
+        element = paragraph._p
+        element.getparent().remove(element)
+
+
+def _shrink_paragraph(paragraph: object) -> None:
+    """把占位段落压到约 1 磅高（固定行高下基本不占空间）。"""
+    paragraph.paragraph_format.space_before = Pt(0)  # type: ignore[attr-defined]
+    paragraph.paragraph_format.space_after = Pt(0)  # type: ignore[attr-defined]
+    paragraph.paragraph_format.line_spacing = Pt(1)  # type: ignore[attr-defined]
+    p_pr = paragraph._p.get_or_add_pPr()  # type: ignore[attr-defined]
+    r_pr = p_pr.find(qn("w:rPr"))
+    if r_pr is None:
+        r_pr = OxmlElement("w:rPr")
+        p_pr.insert_element_before(r_pr, "w:sectPr", "w:pPrChange")
+    for tag in ("w:sz", "w:szCs"):
+        element = OxmlElement(tag)
+        element.set(qn("w:val"), "2")
+        r_pr.append(element)
+
+
+def _write_footer(document: object, layout: Layout) -> None:
+    """页脚居中「第 X 页 共 Y 页」，X/Y 用 PAGE / NUMPAGES 域，重排后自动更新。"""
+    page_section = document.sections[0]  # type: ignore[attr-defined]
+    footer = page_section.footer
+    footer.is_linked_to_previous = False
+    paragraph = footer.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+
+    font = {
+        "east_asia": layout.font_pinyin,
+        "latin": layout.font_pinyin_latin,
+        "size_pt": layout.footer_size_pt,
+    }
+    ooxml.add_run(paragraph, "第 ", **font)
+    ooxml.add_field(paragraph, "PAGE", **font)
+    ooxml.add_run(paragraph, " 页 共 ", **font)
+    ooxml.add_field(paragraph, "NUMPAGES", **font)
+    ooxml.add_run(paragraph, " 页", **font)
