@@ -26,11 +26,12 @@ def test_default_selection_only_returns_approved(repo):
 
 def test_drafts_in_scope_are_reported_even_when_excluded(repo):
     result = select(repo, grade=6, volume=1, paper_type="final", unit=7)
-    # 选的是第七单元，所以「范围内」就只算第七单元的 draft（第三单元的 draft 不属于本次范围）。
     in_scope_drafts = {
         question.id
         for question in repo.questions()
-        if question.unit == 7 and question.review_status.value == "draft"
+        if question.review_status.value == "draft"
+        and (question.grade, question.volume, question.unit) == (6, 1, 7)
+        and PaperType.FINAL in question.paper_types
     }
     assert {question.id for question in result.drafts_in_scope} == in_scope_drafts
     assert result.preview_notice() is None
