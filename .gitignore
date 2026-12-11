@@ -11,6 +11,7 @@ build/
 
 # ---- 测试与检查缓存 ----
 .pytest_cache/
+pytest-of-*/
 .ruff_cache/
 .mypy_cache/
 .coverage
