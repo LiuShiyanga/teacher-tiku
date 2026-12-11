@@ -31,8 +31,10 @@ class Layout:
     question_size_pt: float = 12.0
     notice_size_pt: float = 9.0
     footer_size_pt: float = 9.0
-    # 拼音行字号（要落在田字格正上方，比题干略小）
-    pinyin_size_pt: float = 10.5
+    # 拼音字号（要落在田字格正上方；owner 要求 12pt）
+    pinyin_size_pt: float = 12.0
+    # 拼音行固定行高：等于字号，字底几乎贴到田字格上框；再小会切掉声调/字身
+    pinyin_line_pt: float = 12.0
 
     # 大段间距（暂定）
     section_space_before_pt: float = 12.0

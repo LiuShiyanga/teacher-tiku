@@ -30,6 +30,11 @@ _IDENTITY_ROW_CM = 0.8
 _GRID_LINE_EIGHTH_PT = 6
 
 
+def _pt_to_cm(points: float) -> float:
+    """磅 → 厘米（1pt = 2.54/72 cm）。"""
+    return points * 2.54 / 72
+
+
 class UnsupportedAnswerAreaError(NotImplementedError):
     """渲染器还不支持的作答区类型（例如米字格），消息为中文。"""
 
@@ -301,6 +306,7 @@ def _write_pinyin_over_tianzige(
     number_paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
     number_paragraph.paragraph_format.space_before = Pt(0)
     number_paragraph.paragraph_format.space_after = Pt(0)
+    number_paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
     ooxml.add_run(
         number_paragraph,
         f"{question.number}.",
@@ -314,6 +320,8 @@ def _write_pinyin_over_tianzige(
         paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
         paragraph.paragraph_format.space_before = Pt(0)
         paragraph.paragraph_format.space_after = Pt(0)
+        # 固定行高：把拼音字底压到田字格上框，同时给声调符号留出空间。
+        paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
         ooxml.add_run(
             paragraph,
             syllable,
@@ -322,7 +330,9 @@ def _write_pinyin_over_tianzige(
             size_pt=layout.pinyin_size_pt,
         )
 
-    ooxml.set_row_cant_split(block.rows[0])
+    ooxml.set_row_exact_height(
+        block.rows[0], _pt_to_cm(layout.pinyin_line_pt), cant_split=True
+    )
     ooxml.set_row_exact_height(block.rows[1], box_cm, cant_split=True)
     for column in range(1, len(syllables) + 1):
         _add_grid_in_cell(block.cell(1, column), layout)
