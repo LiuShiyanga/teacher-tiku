@@ -18,6 +18,7 @@
 - 任务清单按 `.specify/templates/tasks-template.md` 生成；该模板要求每个用户故事的第一组任务是「写失败的测试」，不得跳过、不得后补。
 - 该模板与 `.dsh/skills/speckit-*` 里的默认规则冲突时，以模板与 constitution 为准。
 - **不要手改 `.dsh/skills/`**：那是 spec-kit 生成的上游文件，`specify integration install/update` 会覆盖。要改规则改 `.specify/templates/`。
+- 已知状态：改过 `.specify/templates/plan-template.md` / `tasks-template.md` 后，`specify integration status` 会显示 `Modified managed files: 2` 并给 WARNING——这是**有意覆写**，不要用 `specify integration upgrade --force` 把它们盖回去。
 - 当前进行中的 feature = `specs/` 下编号最大的目录。
 
 ## 目录约定
