@@ -187,3 +187,63 @@ def test_duplicate_ids_across_files_are_caught(data_copy):
     )
     report = validate_repository(load_repository(data_copy))
     assert "id.duplicate" in _rules(report)
+
+
+# ---- 生成题去重（LSYE-17）--------------------------------------------------
+# 规则：同（册 / 单元 / 课文 / 题型）下，生成题不得与任何题同题干；只差标点/空格也算。
+# 只约束 generated：既有题不改字段，历史重复不追溯。
+
+_EXISTING_T6_STEM = (
+    "把词语补充完整：伯牙与锺子期的故事后来演变成一个成语「　　　　」，"
+    "用来比喻知音难觅或乐曲高妙。"
+)
+_DRAFT_T6_STEM = (
+    "选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，"
+    "那乐声仿佛还在耳边回响，真可谓「　　　　」。"
+)
+
+
+def test_generated_question_with_duplicate_stem_is_an_error(data_copy):
+    mutate(
+        unit7_file(data_copy),
+        f"    stem: {_DRAFT_T6_STEM}",
+        f"    stem: {_EXISTING_T6_STEM}",
+    )
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.duplicate" in _rules(report)
+    assert any("g6v1u7-013" in location for location in _locations(report, "stem.duplicate"))
+
+
+def test_near_duplicate_stem_differing_only_in_spaces_and_punctuation_is_an_error(data_copy):
+    near_duplicate = "把词语 补充完整：伯牙与锺子期的故事后来演变成一个成语「　　　　」 ，用来比喻知音难觅或乐曲高妙"
+    mutate(
+        unit7_file(data_copy),
+        f"    stem: {_DRAFT_T6_STEM}",
+        f"    stem: {near_duplicate}",
+    )
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.duplicate" in _rules(report)
+
+
+def test_duplicate_stem_in_a_different_lesson_is_not_flagged(data_copy):
+    """去重按课文分组：别的课文用同一句题干不算重复（本题只测去重规则）。"""
+    draft_block = (
+        "  - id: g6v1u7-013\n    grade: 6\n    volume: 1\n    unit: 7\n"
+        "    lesson: 语文园地七\n    paper_types: [unit, midterm, final, topic]\n"
+        f"    type_code: T6\n    knowledge_points: [idiom-usage]\n    stem: {_DRAFT_T6_STEM}"
+    )
+    other_lesson_block = (
+        "  - id: g6v1u7-013\n    grade: 6\n    volume: 1\n    unit: 7\n"
+        "    lesson: 京剧趣谈\n    paper_types: [unit, midterm, final, topic]\n"
+        f"    type_code: T6\n    knowledge_points: [idiom-usage]\n    stem: {_EXISTING_T6_STEM}"
+    )
+    mutate(unit7_file(data_copy), draft_block, other_lesson_block)
+
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.duplicate" not in _rules(report)
+
+
+def test_legacy_duplicate_stems_are_not_retroactively_flagged(repo):
+    """014/015 是同句提示的两次填空（人工审过）：不改既有题，所以不追溯。"""
+    report = validate_repository(repo)
+    assert [issue for issue in report.issues if issue.rule == "stem.duplicate"] == []

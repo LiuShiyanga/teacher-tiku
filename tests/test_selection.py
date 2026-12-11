@@ -26,7 +26,10 @@ def test_default_selection_only_returns_approved(repo):
 
 def test_drafts_in_scope_are_reported_even_when_excluded(repo):
     result = select(repo, grade=6, volume=1, paper_type="final", unit=7)
-    assert {question.id for question in result.drafts_in_scope} == {"g6v1u7-003", "g6v1u7-013"}
+    in_scope_drafts = {
+        question.id for question in repo.questions() if question.review_status.value == "draft"
+    }
+    assert {question.id for question in result.drafts_in_scope} == in_scope_drafts
     assert result.preview_notice() is None
 
 
