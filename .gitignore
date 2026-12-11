@@ -1,0 +1,40 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+ENV/
+*.egg-info/
+dist/
+build/
+
+# ---- 测试与检查缓存 ----
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- 生成的试卷（不进版本库） ----
+out/
+samples/out/
+*.generated.docx
+
+# ---- Word / Office 临时文件 ----
+~$*.docx
+~$*.xlsx
+*.tmp
+Thumbs.db
+
+# ---- 编辑器 / 系统 ----
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# ---- 本地配置与密钥 ----
+.env
+.env.*
+!.env.example
