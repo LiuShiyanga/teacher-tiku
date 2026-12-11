@@ -1,0 +1,80 @@
+# feature 001 的固定样例试卷（walking skeleton）。
+#
+# 这是一份「样例，非真题」：只用来证明 数据 → 组卷 → 渲染 → .docx 这条链路没断，
+# 不是真实题库、不参与选题与配比。题库数据是唯一事实来源，不写进代码常量。
+#
+# 字段说明：
+#   answer_area  none / line（答题横线）/ tianzige（田字格）/ mizige（米字格）/ pinyin-grid（四线三格）
+#   田字格个数 = 答案字数（卷面按答案长度留格），四线三格是整行拼音格
+schema_version: 1
+title: 固定样例试卷
+grade: 三年级上册
+unit: 第二单元
+notice: （样例，非真题）
+
+sections:
+  - title: 看拼音，写词语。
+    instruction: 每词 2 分，共 6 分。
+    questions:
+      - number: 1
+        stem: chūn tiān
+        answer: 春天
+        question_type: 看拼音写词语
+        answer_area: tianzige
+        score: 2
+      - number: 2
+        stem: lǜ yè
+        answer: 绿叶
+        question_type: 看拼音写词语
+        answer_area: tianzige
+        score: 2
+      - number: 3
+        stem: jiā xiāng
+        answer: 家乡
+        question_type: 看拼音写词语
+        answer_area: tianzige
+        score: 2
+
+  - title: 给下面的字注音。
+    instruction: 每题 2 分，共 6 分。
+    questions:
+      - number: 4
+        stem: 春
+        answer: chūn
+        question_type: 注音
+        answer_area: pinyin-grid
+        score: 2
+      - number: 5
+        stem: 绿
+        answer: lǜ
+        question_type: 注音
+        answer_area: pinyin-grid
+        score: 2
+      - number: 6
+        stem: 家
+        answer: jiā
+        question_type: 注音
+        answer_area: pinyin-grid
+        score: 2
+
+  - title: 按课文内容填空。
+    instruction: 每题 3 分，共 9 分。
+    questions:
+      - number: 7
+        stem: 写出《山行》中「停车坐爱枫林晚」的下一句：
+        answer: 霜叶红于二月花
+        question_type: 课文填空
+        answer_area: line
+        score: 3
+      - number: 8
+        stem: 《秋天的雨》中，秋天的雨，是一把：
+        answer: 钥匙
+        question_type: 课文填空
+        answer_area: line
+        score: 3
+      - number: 9
+        stem: 《铺满金色巴掌的水泥道》中，水泥道上铺满的是：
+        answer: 法国梧桐树的落叶
+        question_type: 课文填空
+        answer_area: line
+        score: 3

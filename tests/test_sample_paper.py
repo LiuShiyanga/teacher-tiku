@@ -124,7 +124,8 @@ def test_four_line_three_grid(tmp_path: Path) -> None:
     assert grids, "没有找到 4 行 × 1 列的四线三格表格"
     heights = []
     for row in grids[0].findall(f"{W}tr"):
-        height = row.find(f"{W}trHeight")
+        # w:trHeight 是 w:trPr 的子元素（CT_TrPr），不是 w:tr 的直接子元素。
+        height = row.find(f"{W}trPr/{W}trHeight")
         assert height is not None, "四线三格每行都要固定行高"
         heights.append(height.get(f"{W}val"))
     assert len(set(heights)) == 1, f"四线三格三段要等距，实测行高：{heights}"

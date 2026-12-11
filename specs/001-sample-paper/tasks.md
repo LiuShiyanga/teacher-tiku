@@ -1,4 +1,4 @@
-# Tasks: 固定样例试卷（001）
+﻿# Tasks: 固定样例试卷（001）
 
 **Input**: 设计文档 `specs/001-sample-paper/`（spec.md、plan.md）
 
@@ -18,16 +18,16 @@
 
 ## Phase 2：实现（GREEN）
 
-- [ ] T002 [P] [US1] 建固定样例数据 `data/samples/sample-paper.yaml`：卷头 + 3 大题 + 9 小题（题干 / 答案 / 题型 / 格线类型 / 分值），标注「样例，非真题」
-- [ ] T003 [P] [US1] 定义数据结构 `src/teacher_tiku/models/paper.py`：`SamplePaper` / `Paper`（pydantic），无 IO、无 Word
-- [ ] T004 [US1] 读 YAML → `SamplePaper`，含字段校验与中文报错，in `src/teacher_tiku/data/sample.py`
-- [ ] T005 [US1] `SamplePaper` → `Paper`，固定顺序组卷，in `src/teacher_tiku/assembly/sample.py`
-- [ ] T006 [US1] `Paper` → `.docx`：卷头、3 大题、9 小题、田字格、四线三格、页脚 `PAGE` / `NUMPAGES` 域、`w:rFonts/@w:eastAsia`，in `src/teacher_tiku/render/docx.py`（唯一允许碰 OOXML）
-- [ ] T007 [US1] CLI 子命令 `build-sample-paper --out`，in `src/teacher_tiku/cli/main.py`；补 `[project.scripts]` 入口与打包配置，使 `uv run teacher-tiku` 可用；`uv run pytest -q` 转绿（green 证据贴 PR）
+- [x] T002 [P] [US1] 建固定样例数据 `data/samples/sample-paper.yaml`：卷头 + 3 大题 + 9 小题（题干 / 答案 / 题型 / 格线类型 / 分值），标注「样例，非真题」
+- [x] T003 [P] [US1] 定义数据结构 `src/teacher_tiku/models/paper.py`：`SamplePaper` / `Paper`（pydantic），无 IO、无 Word
+- [x] T004 [US1] 读 YAML → `SamplePaper`，含字段校验与中文报错，in `src/teacher_tiku/data/sample.py`
+- [x] T005 [US1] `SamplePaper` → `Paper`，固定顺序组卷，in `src/teacher_tiku/assembly/sample.py`
+- [x] T006 [US1] `Paper` → `.docx`：卷头、3 大题、9 小题、田字格、四线三格、页脚 `PAGE` / `NUMPAGES` 域、`w:rFonts/@w:eastAsia`，in `src/teacher_tiku/render/docx.py`（唯一允许碰 OOXML）
+- [x] T007 [US1] CLI 子命令 `build-sample-paper --out`，in `src/teacher_tiku/cli/main.py`；补 `[project.scripts]` 入口与打包配置，使 `uv run teacher-tiku` 可用；`uv run pytest -q` 转绿（green 证据贴 PR）
 
 ## Phase 3：验收
 
-- [ ] T008 跑 `uv run ruff check . && uv run ruff format --check .` 并修正
+- [x] T008 跑 `uv run ruff check . && uv run ruff format --check .` 并修正
 - [ ] T009 人工：Word 打开 `out/sample-paper.docx` 无修复提示；按 ADR 0001 §8.3 打印 1 份，记录田字格边长 / 答题线间距 / 页码（SC-004，阻塞「已支持」的结论，不阻塞合并）
 
 ## Dependencies & Execution Order
