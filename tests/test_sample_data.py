@@ -19,11 +19,16 @@ def test_sample_bank_validates_with_zero_errors(repo):
 
 
 def test_sample_scope_is_grade6_vol1_unit7(repo):
-    questions = repo.questions()
-    assert questions, "样例题库是空的"
-    assert {question.grade for question in questions} == {6}
-    assert {question.volume for question in questions} == {1}
-    assert {question.unit for question in questions} == {7}
+    """样例题库（unit-7.yaml）的题只能是 6 年级上册第七单元。
+
+    第三单元铺量后仓库里不止一个单元文件，所以这里按文件断言，而不是按整库——
+    「样例题库的范围」说的就是那份样例文件。
+    """
+    unit7 = next(bank for path, bank in repo.bank_files if path.name == "unit-7.yaml")
+    assert unit7.questions, "样例题库是空的"
+    assert {(question.grade, question.volume, question.unit) for question in unit7.questions} == {
+        (6, 1, 7)
+    }
 
 
 def test_sample_bank_has_enough_questions_and_types(repo):

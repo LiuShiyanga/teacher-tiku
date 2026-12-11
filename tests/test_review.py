@@ -26,7 +26,9 @@ def _set(rows: list[dict[str, str]], question_id: str, **changes: str) -> None:
 
 def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
     out = tmp_path / "out" / "review-2026-12-11.csv"
-    outcome = _export(data_copy, out)
+    # 第三单元铺量后整库不止一个单元，本用例只验「导出格式 + draft 过滤」，
+    # 范围锁在第七单元；第三单元的 37 行有自己的用例（LSYE-23）。
+    outcome = _export(data_copy, out, unit=7)
     # LSYE-17 铺量后：第七单元 draft = 既有 2 道 + 本轮 35 道
     assert outcome.count == 37
     assert outcome.snapshot_path.is_file()
@@ -49,7 +51,7 @@ def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
 
 def test_export_include_approved_for_recheck(tmp_path, data_copy):
     out = tmp_path / "review-all.csv"
-    outcome = _export(data_copy, out, include_approved=True)
+    outcome = _export(data_copy, out, include_approved=True, unit=7)
     # 55 = draft 37 + approved 18；rejected 永不进校对清单
     assert outcome.count == 55
     rows = csv_io.read_csv(out)
@@ -59,7 +61,7 @@ def test_export_include_approved_for_recheck(tmp_path, data_copy):
 
 def test_apply_approve_moves_draft_to_approved(tmp_path, data_copy):
     out = tmp_path / "review.csv"
-    _export(data_copy, out)
+    _export(data_copy, out, unit=7)
     rows = csv_io.read_csv(out)
     _set(rows, "g6v1u7-013", 审核结果="approve")
     csv_io.write_csv(out, rows)
@@ -217,9 +219,8 @@ def test_dry_run_does_not_write(tmp_path, data_copy):
 
 def test_review_stats_counts_three_states(tmp_path, data_copy):
     stats = review_stats(load_repository(data_copy))
-    assert len(stats) == 1
-    stat = stats[0]
-    assert (stat.grade, stat.volume, stat.unit) == (6, 1, 7)
+    # 第三单元铺量后统计里有两个单元；本用例盯的是第七单元的三种状态。
+    stat = next(item for item in stats if (item.grade, item.volume, item.unit) == (6, 1, 7))
     # LSYE-17 的验收数字：第七单元 draft 37 / approved 18 / rejected 1
     assert (stat.draft, stat.approved, stat.rejected, stat.total) == (37, 18, 1, 56)
 
@@ -261,7 +262,8 @@ def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
 
 
 def test_export_filters_by_grade_and_volume(tmp_path, data_copy):
-    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == 37
+    # 第六册上册现在有两个单元的 draft：第三单元 35 + 第七单元 37 = 72
+    assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == 72
     assert _export(data_copy, tmp_path / "g6v2.csv", grade=6, volume=2).count == 0
 
 
