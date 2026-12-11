@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from teacher_tiku.data.repository import load_repository
-from teacher_tiku.data.validator import validate_repository
+from teacher_tiku.data.validator import normalize_stem, validate_repository
 from tests.test_helpers import mutate, unit7_file
 
 
@@ -187,3 +187,87 @@ def test_duplicate_ids_across_files_are_caught(data_copy):
     )
     report = validate_repository(load_repository(data_copy))
     assert "id.duplicate" in _rules(report)
+
+
+# ---- 生成题去重（LSYE-17）--------------------------------------------------
+# 规则：同（册 / 单元 / 课文 / 题型）下，生成题不得与任何题同题干；只差标点/空格也算。
+# 只约束 generated：既有题不改字段，历史重复不追溯。
+
+_EXISTING_T6_STEM = (
+    "把词语补充完整：伯牙与锺子期的故事后来演变成一个成语「　　　　」，"
+    "用来比喻知音难觅或乐曲高妙。"
+)
+_DRAFT_T6_STEM = (
+    "选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，"
+    "那乐声仿佛还在耳边回响，真可谓「　　　　」。"
+)
+
+
+def test_generated_question_with_duplicate_stem_is_an_error(data_copy):
+    mutate(
+        unit7_file(data_copy),
+        f"    stem: {_DRAFT_T6_STEM}",
+        f"    stem: {_EXISTING_T6_STEM}",
+    )
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.duplicate" in _rules(report)
+    assert any("g6v1u7-013" in location for location in _locations(report, "stem.duplicate"))
+
+
+def test_near_duplicate_stem_differing_only_in_spaces_and_punctuation_is_an_error(data_copy):
+    near_duplicate = "把词语 补充完整：伯牙与锺子期的故事后来演变成一个成语「　　　　」 ，用来比喻知音难觅或乐曲高妙"
+    mutate(
+        unit7_file(data_copy),
+        f"    stem: {_DRAFT_T6_STEM}",
+        f"    stem: {near_duplicate}",
+    )
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.duplicate" in _rules(report)
+
+
+def test_duplicate_stem_in_a_different_lesson_is_not_flagged(data_copy):
+    """去重按课文分组：别的课文用同一句题干不算重复（本题只测去重规则）。"""
+    draft_block = (
+        "  - id: g6v1u7-013\n    grade: 6\n    volume: 1\n    unit: 7\n"
+        "    lesson: 语文园地七\n    paper_types: [unit, midterm, final, topic]\n"
+        f"    type_code: T6\n    knowledge_points: [idiom-usage]\n    stem: {_DRAFT_T6_STEM}"
+    )
+    other_lesson_block = (
+        "  - id: g6v1u7-013\n    grade: 6\n    volume: 1\n    unit: 7\n"
+        "    lesson: 京剧趣谈\n    paper_types: [unit, midterm, final, topic]\n"
+        f"    type_code: T6\n    knowledge_points: [idiom-usage]\n    stem: {_EXISTING_T6_STEM}"
+    )
+    mutate(unit7_file(data_copy), draft_block, other_lesson_block)
+
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.duplicate" not in _rules(report)
+
+
+def test_wenyan_translation_uses_the_textbook_gloss(repo):
+    """051 的「巍巍乎」译法（LSYE-19）：教材通行译法是「像巍巍的泰山一样高峻」，
+    不是「高亢激越」；解析也要说清「巍巍乎」是形容高大、「善哉」是赞叹。"""
+    question = repo.by_id("g6v1u7-051").question
+    assert "高亢" not in question.answer, "「巍巍乎」不是「高亢激越」"
+    assert "巍巍的泰山" in question.answer
+    assert "高峻" in question.answer
+    assert "形容高大" in question.explanation
+    assert "赞叹" in question.explanation
+
+
+def test_existing_question_stems_are_unique_after_the_duplicate_fix(repo):
+    """014/015 的同句提示已改成各自唯一（LSYE-19）：既有题不再有历史重复可追溯。
+
+    规则仍只约束 generated 题（既有题的人工审定字段不改），但既有题本身现在也必须唯一；
+    把 015 的题干改回「善哉乎鼓琴」那句，这条断言就会变红。
+    """
+    report = validate_repository(repo)
+    assert [issue for issue in report.issues if issue.rule == "stem.duplicate"] == []
+
+    existing = [
+        question
+        for question in repo.questions()
+        if question.lesson == "文言文二则" and question.type_code == "T7"
+    ]
+    stems = [normalize_stem(question.stem) for question in existing]
+    assert stems, "该分组没有题，说明测试取数口径错了"
+    assert len(stems) == len(set(stems)), "既有题的题干必须唯一（LSYE-19 修完后不应再出现同题干）"

@@ -27,11 +27,16 @@ def _set(rows: list[dict[str, str]], question_id: str, **changes: str) -> None:
 def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
     out = tmp_path / "out" / "review-2026-12-11.csv"
     outcome = _export(data_copy, out)
-    assert outcome.count == 2
+    # LSYE-17 铺量后：第七单元 draft = 既有 2 道 + 本轮 35 道
+    assert outcome.count == 37
     assert outcome.snapshot_path.is_file()
 
     rows = csv_io.read_csv(out)
-    assert [row["id"] for row in rows] == ["g6v1u7-003", "g6v1u7-013"]
+    ids = [row["id"] for row in rows]
+    assert ids == sorted(ids), "导出按 id 排序"
+    assert ids[:2] == ["g6v1u7-003", "g6v1u7-013"]
+    assert ids[-1] == "g6v1u7-056"
+    assert len(set(ids)) == 37
 
     with out.open("r", encoding="utf-8-sig", newline="") as handle:
         header = next(csv.reader(handle))
@@ -45,8 +50,8 @@ def test_export_only_drafts_and_freezes_columns(tmp_path, data_copy):
 def test_export_include_approved_for_recheck(tmp_path, data_copy):
     out = tmp_path / "review-all.csv"
     outcome = _export(data_copy, out, include_approved=True)
-    # 21 = draft 2 + approved 18 + rejected 1；rejected 永不进校对清单，所以是 20
-    assert outcome.count == 20
+    # 55 = draft 37 + approved 18；rejected 永不进校对清单
+    assert outcome.count == 55
     rows = csv_io.read_csv(out)
     assert any(row["id"] == "g6v1u7-014" for row in rows)
     assert all(row["id"] != "g6v1u7-019" for row in rows)
@@ -62,7 +67,12 @@ def test_apply_approve_moves_draft_to_approved(tmp_path, data_copy):
     repo = load_repository(data_copy)
     outcome = apply_review(repo, out, reviewer="刘老师")
     assert outcome.ok, outcome.render()
-    assert [result.outcome for result in outcome.rows] == ["unchanged", "approved"]
+    outcomes = {result.question_id: result.outcome for result in outcome.rows}
+    assert outcomes["g6v1u7-013"] == "approved"
+    assert [result.question_id for result in outcome.rows if result.outcome != "unchanged"] == [
+        "g6v1u7-013"
+    ]
+    assert len(outcome.rows) == 37
 
     reloaded = load_repository(data_copy)
     question = reloaded.by_id("g6v1u7-013").question
@@ -210,7 +220,8 @@ def test_review_stats_counts_three_states(tmp_path, data_copy):
     assert len(stats) == 1
     stat = stats[0]
     assert (stat.grade, stat.volume, stat.unit) == (6, 1, 7)
-    assert (stat.draft, stat.approved, stat.rejected, stat.total) == (2, 18, 1, 21)
+    # LSYE-17 的验收数字：第七单元 draft 37 / approved 18 / rejected 1
+    assert (stat.draft, stat.approved, stat.rejected, stat.total) == (37, 18, 1, 56)
 
 
 def test_duplicate_row_ids_are_rejected(tmp_path, data_copy):
