@@ -507,3 +507,91 @@ def test_validate_flags_broken_profile(data_copy):
     report = validate_repository(load_repository(data_copy))
     assert not report.ok
     assert "paper-profile.invalid" in {issue.rule for issue in report.errors}
+
+
+# --------------------------------------------------------------------------
+# 卷头：学年参数化（产品主人 2026-12-11：「参数化学年，方便以后调整」）
+# --------------------------------------------------------------------------
+
+
+def _academic_year_default(data_root: Path) -> str:
+    raw = yaml.safe_load(
+        (data_root / "config" / "paper-profiles.yaml").read_text(encoding="utf-8")
+    )
+    return str(raw["academic_year"])
+
+
+def test_paper_title_uses_academic_year_and_semester():
+    from teacher_tiku.assembly.paper import paper_title
+
+    assert (
+        paper_title("2025-2026", 6, 1, "midterm")
+        == "2025-2026学年第一学期六年级语文期中试卷"
+    )
+    assert (
+        paper_title("2025-2026", 6, 2, "final")
+        == "2025-2026学年第二学期六年级语文期末试卷"
+    )
+    # 全角破折号 / 长破折号也认：老师在命令行里打错连字符不该报错
+    assert (
+        paper_title("2025—2026", 6, 1, "midterm")
+        == "2025-2026学年第一学期六年级语文期中试卷"
+    )
+
+
+def test_academic_year_defaults_from_data_config(data_copy, tmp_path):
+    write_fixture_bank(data_copy)
+    payload = build_json(data_copy, tmp_path / "paper.json")
+
+    expected = _academic_year_default(data_copy)
+    assert payload["academic_year"] == expected
+    assert payload["title"] == f"{expected}学年第一学期六年级语文期中试卷"
+
+
+def test_academic_year_can_be_changed_in_data_without_code_change(data_copy, tmp_path):
+    write_fixture_bank(data_copy)
+    profile_path = data_copy / "config" / "paper-profiles.yaml"
+    raw = yaml.safe_load(profile_path.read_text(encoding="utf-8"))
+    raw["academic_year"] = "2031-2032"
+    profile_path.write_text(
+        yaml.safe_dump(raw, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    payload = build_json(data_copy, tmp_path / "paper.json")
+    assert payload["title"] == "2031-2032学年第一学期六年级语文期中试卷"
+
+
+def test_academic_year_cli_override(data_copy, tmp_path):
+    write_fixture_bank(data_copy)
+    payload = build_json(
+        data_copy, tmp_path / "paper.json", "--academic-year", "2030-2031"
+    )
+
+    assert payload["academic_year"] == "2030-2031"
+    assert payload["title"] == "2030-2031学年第一学期六年级语文期中试卷"
+
+
+def test_invalid_academic_year_is_rejected_with_readable_message(data_copy, tmp_path):
+    write_fixture_bank(data_copy)
+    out = tmp_path / "paper.json"
+    result = run_cli(
+        "--data-dir",
+        str(data_copy),
+        "build-paper",
+        "--grade",
+        "6",
+        "--volume",
+        "1",
+        "--exam",
+        "midterm",
+        "--academic-year",
+        "2025",
+        "--out",
+        str(out),
+    )
+
+    assert result.returncode == 1, result.stderr
+    assert "学年" in result.stderr
+    assert not out.exists()
