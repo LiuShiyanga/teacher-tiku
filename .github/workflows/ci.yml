@@ -1,0 +1,66 @@
+name: CI
+
+# 触发：main 的每次 push + 所有 PR 的更新。
+# 单人维护的仓库只需要一道闸门：本地跑绿不算数，机器跑绿才算数。
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# 最小权限：CI 只读仓库内容，不回写、不发版。
+permissions:
+  contents: read
+
+# 同一个 ref 只留最新一次运行：连续 push 时取消旧 run，省 runner 分钟，也避免旧结论盖过新结论。
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: ruff + pytest + 题库校验 + 样例卷冒烟
+    runs-on: ubuntu-latest
+    # 卡住的 run 不占队列：正常约 2 分钟，10 分钟足够。
+    timeout-minutes: 10
+    steps:
+      # 取代码：没有它后面全是空跑。
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # 装 uv（官方 action，开缓存）：依赖解析和安装都走仓库已有的 uv.lock，不引入第二种依赖管理方式。
+      # 缓存按 uv.lock / pyproject.toml 的内容哈希命中，锁文件没变就不重复下载。
+      # 固定到具体版本：setup-uv 只发精确 tag（没有 v10 这种浮动 tag），固定了也不会被上游悄悄换掉行为。
+      - name: 安装 uv（带缓存）
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+          # 固定 Python 3.12：和 pyproject.toml 的 requires-python 对齐，不让 runner 镜像的默认版本决定结果。
+          python-version: "3.12"
+
+      # 按 uv.lock 精确装依赖（--frozen：锁文件与 pyproject 不一致就直接失败），dev 组带 pytest / ruff。
+      - name: 安装依赖（uv sync --frozen --group dev）
+        run: uv sync --frozen --group dev
+
+      # 1) 静态检查：未使用变量、未定义名这类低级错误不该进人工 review。
+      - name: ruff check（代码规范）
+        run: uv run ruff check .
+
+      # 2) 全量单测：行为回归的唯一机器闸门，测试红了 PR 就必须红。
+      - name: pytest（全量单测）
+        run: uv run pytest -q
+
+      # 3) 题库数据校验：YAML 结构、题型白名单、知识点归属、答案非空。要求 0 错误（警告不算失败）。
+      - name: 题库校验（validate，0 错误）
+        run: uv run teacher-tiku validate --quiet
+
+      # 4) feature 001 冒烟：「数据 → 组卷 → .docx」主链路必须能跑通，导出坏掉要在这里就发现。
+      - name: 样例卷冒烟（build-sample-paper）
+        run: uv run teacher-tiku build-sample-paper --out out/sample-paper.docx
+
+      # 产物留 7 天：PR 里能直接下载一份 .docx，不装环境也能看到卷子长什么样。
+      - name: 上传样例卷（保留 7 天）
+        uses: actions/upload-artifact@v7
+        with:
+          name: sample-paper
+          path: out/sample-paper.docx
+          retention-days: 7
