@@ -1,0 +1,157 @@
+# 卷式配比（组卷的「规则」层）—— docs/卷式规格.md §3.1 / §5 / §11 的机器可读副本。
+#
+# 组卷引擎（src/teacher_tiku/assembly/paper.py）只读本文件：代码里没有第二份分值表，
+# 换一份配比只改这里，不改代码（LSYE-4 验收项）。
+#
+# 结构：一份卷 = 若干「部分」（sections）；一个部分 = 若干「题型条目」（items）。
+#   部分 score = 该部分所有 items 的 count × score 之和
+#   满分 total_score = 所有部分 score 之和（V1 固定 100 分）
+#
+# 约束（`teacher-tiku validate` 与组卷入口都会校验，违反即报错，不静默改分）：
+#   1. 每个部分 score == Σ(count × score)，否则配比自相矛盾。
+#   2. 所有部分 score 之和 == total_score。
+#   3. 同一份配比里 (type_code, score) 不得重复，否则两条目会抢同一批题。
+#   4. 题型必须在 data/config/question-types.yaml 里且 v1_enabled: true，
+#      单题分值必须落在该题型的分值区间内。
+#
+# 分值依据：
+#   - 三部分结构与页数：卷式规格 §3.1 / §11（期中、期末都是三部分、6–8 页）。
+#   - 期末 30 / 40 / 30：建邺区期末实测（卷式规格 §5.3）。
+#   - 期中 30 / 40 / 30：三部分同构；习作按 §5.2 的 25–30 分上限取 30
+#     （树人期中样本的 40 分习作暂不外扩，T16 白名单上限定为 30，两处必须一致）。
+#   - 期中不排 T1 抄写、改为多一道 T6：期中卷题量略少于期末（卷式规格 §11）。
+#
+# 暂定项（AGENTS.md 硬规则 6）：
+#   - 六下的两份配比按六上同构，**暂定**：下册没有样本、题库未铺量，等下册样本校准。
+#     状态：等 feature 003（卷头/版式）与题库铺量一起复核。
+schema_version: 1
+
+# 学年不进配比：这里**没有**默认学年。学年由命令行显式给出
+# （`build-paper --academic-year 2025-2026`），不给就非零退出；
+# 标题按卷式规格 §2 生成 `{学年}学年第一/二学期{年级}语文{卷型}试卷`，
+# 上册 = 第一学期、下册 = 第二学期，由 volume 派生。
+
+profiles:
+  # ---------------- 六年级上册 × 期中 ----------------
+  - id: g6v1-midterm
+    grade: 6
+    volume: 1
+    exam: midterm
+    total_score: 100
+    time_minutes: 90
+    notice: 本卷由题库自动组卷，印发前请老师校对。
+    sections:
+      - key: accumulate
+        title: 积累与运用
+        score: 30
+        items:
+          - {type_code: T2, count: 1, score: 6}   # 看拼音写词语
+          - {type_code: T4, count: 6, score: 2}   # 单项选择题
+          - {type_code: T7, count: 4, score: 2}   # 古诗文默写
+          - {type_code: T5, count: 2, score: 2}   # 选择正确读音
+      - key: reading
+        title: 阅读
+        score: 40
+        items:
+          - {type_code: T13, count: 2, score: 12}  # 课内阅读
+          - {type_code: T14, count: 1, score: 16}  # 课外阅读
+      - key: expression
+        title: 表达
+        score: 30
+        items:
+          - {type_code: T16, count: 1, score: 30}   # 习作
+
+  # ---------------- 六年级上册 × 期末 ----------------
+  - id: g6v1-final
+    grade: 6
+    volume: 1
+    exam: final
+    total_score: 100
+    time_minutes: 90
+    notice: 本卷由题库自动组卷，印发前请老师校对。
+    sections:
+      - key: accumulate
+        title: 积累与运用
+        score: 30
+        items:
+          - {type_code: T1, count: 1, score: 3}   # 抄写句子
+          - {type_code: T2, count: 1, score: 6}   # 看拼音写词语
+          - {type_code: T4, count: 5, score: 2}   # 单项选择题
+          - {type_code: T7, count: 3, score: 2}   # 古诗文默写
+          - {type_code: T6, count: 1, score: 2}   # 词语辨析
+          - {type_code: T8, count: 1, score: 3}   # 句子练习
+      - key: reading
+        title: 阅读
+        score: 40
+        items:
+          - {type_code: T12, count: 1, score: 6}   # 非连续性文本
+          - {type_code: T13, count: 1, score: 12}  # 课内阅读
+          - {type_code: T14, count: 1, score: 16}  # 课外阅读
+          - {type_code: T15, count: 1, score: 6}   # 整本书阅读
+      - key: expression
+        title: 表达
+        score: 30
+        items:
+          - {type_code: T16, count: 1, score: 30}  # 习作
+
+  # ---------------- 六年级下册 × 期中（暂定：按六上同构，等下册样本） ----------------
+  - id: g6v2-midterm
+    grade: 6
+    volume: 2
+    exam: midterm
+    total_score: 100
+    time_minutes: 90
+    notice: 本卷由题库自动组卷，印发前请老师校对。
+    sections:
+      - key: accumulate
+        title: 积累与运用
+        score: 30
+        items:
+          - {type_code: T2, count: 1, score: 6}
+          - {type_code: T4, count: 6, score: 2}
+          - {type_code: T7, count: 4, score: 2}
+          - {type_code: T5, count: 2, score: 2}
+      - key: reading
+        title: 阅读
+        score: 40
+        items:
+          - {type_code: T13, count: 2, score: 12}
+          - {type_code: T14, count: 1, score: 16}
+      - key: expression
+        title: 表达
+        score: 30
+        items:
+          - {type_code: T16, count: 1, score: 30}
+
+  # ---------------- 六年级下册 × 期末（暂定：按六上同构，等下册样本） ----------------
+  - id: g6v2-final
+    grade: 6
+    volume: 2
+    exam: final
+    total_score: 100
+    time_minutes: 90
+    notice: 本卷由题库自动组卷，印发前请老师校对。
+    sections:
+      - key: accumulate
+        title: 积累与运用
+        score: 30
+        items:
+          - {type_code: T1, count: 1, score: 3}
+          - {type_code: T2, count: 1, score: 6}
+          - {type_code: T4, count: 5, score: 2}
+          - {type_code: T7, count: 3, score: 2}
+          - {type_code: T6, count: 1, score: 2}
+          - {type_code: T8, count: 1, score: 3}
+      - key: reading
+        title: 阅读
+        score: 40
+        items:
+          - {type_code: T12, count: 1, score: 6}
+          - {type_code: T13, count: 1, score: 12}
+          - {type_code: T14, count: 1, score: 16}
+          - {type_code: T15, count: 1, score: 6}
+      - key: expression
+        title: 表达
+        score: 30
+        items:
+          - {type_code: T16, count: 1, score: 30}

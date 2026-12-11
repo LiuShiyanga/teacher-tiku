@@ -29,7 +29,7 @@ teacher-tiku/
 ├─ specs/                     # 每个 feature 的 spec.md / plan.md / tasks.md
 ├─ docs/adr/                  # 架构决策记录，ADR 编号只增不改顺序
 ├─ data/                      # 题库事实来源（YAML），进 git，不散落进代码
-│  ├─ config/                 # 题型白名单（卷式规格 §4 的机器可读副本）
+│  ├─ config/                 # 题型白名单 + 卷型配比（卷式规格 §4 / §5 的机器可读副本）
 │  ├─ curriculum/             # 教材目录：年级/册/单元/课文（学段由年级派生）
 │  ├─ knowledge/              # 知识点定义、课文映射、古诗文固定文本、拼音白名单
 │  └─ questions/              # 题目：一个单元一个文件，含 materials + questions
@@ -40,8 +40,8 @@ teacher-tiku/
 │  ├─ data/                   # YAML 读取/校验/行级回写 + 内存复合索引
 │  ├─ review/                 # 校对口：review export / apply / stats
 │  ├─ selection/              # 出题：按范围取题（只读 approved）+ 导出断言
-│  ├─ assembly/               # 组卷（LSYE-4，未落地）
-│  ├─ render/                 # Paper → .docx（LSYE-5，未落地；唯一允许出现 OOXML）
+│  ├─ assembly/               # 组卷：规则（配比）→ Paper，含 Paper JSON 读写
+│  ├─ render/                 # Paper → .docx（唯一允许出现 OOXML）
 │  └─ cli/                    # 命令行入口
 ├─ tests/                     # 与 src/ 对应，先于实现存在（单元 + 渲染结构测试）
 └─ pyproject.toml
@@ -63,6 +63,7 @@ teacher-tiku/
 5. 一个 PR 只做一件事；能独立合并、独立验收的改动才放在同一个 PR；PR 描述里写清"怎么验收"（能跑的命令 / 能打开的文件）。
 6. **未决的产品决策不写成结论。** 题源（LSYE-7）、数据模型、打包/部署形态未定前，新方案一律标「暂定」并注明等哪个 issue；卷式以 `docs/卷式规格.md` 为准。
 7. **V1 只支持六年级上/下册的期中、期末卷与 T1–T16 题型**；入口选了范围外的年级/卷型必须**直接报错并说明原因**，不得悄悄套用六年级参数（`docs/需求基线.md` §2 / §3）。
+8. **组卷的分值/题型/题量只写 `data/config/paper-profiles.yaml`**：代码里不得有第二份分值表，换配比不改代码；题型→作答区写 `data/config/question-types.yaml` 的 `answer_area`。
 
 ## 格线术语（写测试前先对准）
 
@@ -94,7 +95,7 @@ teacher-tiku/
 
 ## 如何运行
 
-> 当前有：题库数据层 + 校对口 + 按范围取题。**还没有**组卷（LSYE-4）与 Word 导出（LSYE-5），所以没有 `build-paper` 命令。
+> 当前有：题库数据层 + 校对口 + 按范围取题 + **组卷**（`build-paper`，配比在 `data/config/paper-profiles.yaml`）+ **Word 导出入口**（`render-paper`）。作文格、米字格、得分框、密封线等版式仍留 feature 003。
 
 ```bash
 uv sync                                   # 安装依赖（Python 3.12），首次会生成 uv.lock
@@ -112,11 +113,17 @@ uv run teacher-tiku review stats
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --type T7
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --include-drafts  # 预览
 
-# 4) 文档与 schema 是否同步
+# 4) 组卷 → Paper JSON → .docx（题量不足时列缺题清单并非零退出；
+#    学年默认值在 data/config/paper-profiles.yaml，单次可 --academic-year 2026-2027 覆盖）
+uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --out out/paper.json
+uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --units 7 --seed 42 --out out/paper.json
+uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx
+
+# 5) 文档与 schema 是否同步
 uv run teacher-tiku check-docs
 ```
 
-退出码：`0` 成功、`1` 校验/数据错误、`2` 超出 V1 范围（非六年级，或单元卷/专项卷）。
+退出码：`0` 成功、`1` 校验/数据错误（含题量不足、试卷 JSON 不合法、作答区未实现）、`2` 超出 V1 范围（非六年级，或单元卷/专项卷）。
 
 > 没有 `uv` 的环境（或离线安装）：`python -m venv .venv` + `pip install -e .`，然后直接调 `.venv/Scripts/teacher-tiku.exe`。Windows 下把 `PYTHONUTF8=1` 设上，避免控制台编码炸。
 

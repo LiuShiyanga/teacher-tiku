@@ -2,7 +2,7 @@
 
 退出码约定（写进 README，脚本要能判断）：
   0  成功（警告不算失败）
-  1  校验/数据错误
+  1  校验/数据错误（含题量不足、试卷 JSON 不合法、作答区未实现）
   2  超出 V1 范围（selection 的 grade / 卷型闸门）
 """
 
@@ -14,13 +14,25 @@ import sys
 from pathlib import Path
 
 from teacher_tiku import __version__
+from teacher_tiku.assembly.paper import (
+    PaperAssemblyError,
+    build_paper,
+    read_paper_json,
+    write_paper_json,
+)
 from teacher_tiku.assembly.sample import assemble_sample_paper
 from teacher_tiku.data.repository import load_repository
 from teacher_tiku.data.sample import SampleDataError, load_sample_paper
 from teacher_tiku.data.validator import validate_repository
 from teacher_tiku.docs_consistency import check_adr, default_adr_path
 from teacher_tiku.models.enums import PaperType
-from teacher_tiku.render.docx import UnsupportedAnswerAreaError, render_paper
+from teacher_tiku.render.docx import (
+    UnsupportedAnswerAreaError,
+    degraded_questions,
+    format_unsupported,
+    render_paper,
+    unsupported_questions,
+)
 from teacher_tiku.review import service as review_service
 from teacher_tiku.selection.export_guard import assert_exportable
 from teacher_tiku.selection.selector import (
@@ -34,6 +46,8 @@ EXIT_ERROR = 1
 EXIT_OUT_OF_SCOPE = 2
 
 DEFAULT_SAMPLE_OUT = "out/sample-paper.docx"
+DEFAULT_PAPER_JSON_OUT = "out/paper.json"
+DEFAULT_PAPER_DOCX_OUT = "out/paper.docx"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -120,6 +134,59 @@ def build_parser() -> argparse.ArgumentParser:
     select_cmd.add_argument("--include-drafts", action="store_true", help="预览用：带上 draft 题")
     select_cmd.add_argument("--json", action="store_true", help="输出 JSON")
 
+    build_paper_cmd = subparsers.add_parser(
+        "build-paper",
+        help="按卷式配比组卷，输出 Paper JSON（V1：六年级上/下 × 期中/期末）",
+        description=(
+            "读 data/config/paper-profiles.yaml 的配比，只从 approved 题里选题，"
+            "输出一份 100 分的 Paper JSON；题量不足时列出缺题清单并非零退出。"
+            "学年没有默认值，必须用 --academic-year 指定，不给则报错退出。"
+        ),
+    )
+    build_paper_cmd.add_argument("--grade", type=int, required=True)
+    build_paper_cmd.add_argument("--volume", type=int, required=True, help="1 上册 / 2 下册")
+    build_paper_cmd.add_argument(
+        "--exam", required=True, choices=["midterm", "final"], help="期中 / 期末"
+    )
+    build_paper_cmd.add_argument(
+        "--out",
+        default=DEFAULT_PAPER_JSON_OUT,
+        help=f"输出 JSON 路径（默认 {DEFAULT_PAPER_JSON_OUT}；目录不存在会自动创建，同名覆盖）",
+    )
+    build_paper_cmd.add_argument(
+        "--units", default=None, help="单元号，逗号分隔（如 1,2,3,4）；不给 = 全册"
+    )
+    build_paper_cmd.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="随机种子；不给则用固定默认值（实际 seed 会写进输出 JSON）",
+    )
+    build_paper_cmd.add_argument(
+        "--types", dest="type_codes", default=None, help="只要这些题型，逗号分隔，如 T4,T7"
+    )
+    build_paper_cmd.add_argument(
+        "--academic-year",
+        default=None,
+        help=(
+            "必填（无默认值）：卷头主标题的学年，如 2025-2026"
+            "（上册=第一学期、下册=第二学期）；不给则报错并非零退出"
+        ),
+    )
+
+    render_paper_cmd = subparsers.add_parser(
+        "render-paper",
+        help="把 build-paper 产出的 Paper JSON 渲染成 .docx",
+        description=(
+            "读 out/paper.json 渲染 .docx；遇到尚未支持的作答区会先列全题号再失败，"
+            "不输出半张卷。"
+        ),
+    )
+    render_paper_cmd.add_argument("--in", dest="source", required=True, help="Paper JSON 路径")
+    render_paper_cmd.add_argument(
+        "--out", default=DEFAULT_PAPER_DOCX_OUT, help=f"输出 .docx 路径（默认 {DEFAULT_PAPER_DOCX_OUT}）"
+    )
+
     return parser
 
 
@@ -132,6 +199,10 @@ def main(argv: list[str] | None = None) -> int:
         return _build_sample_paper(
             out=Path(args.out), data=Path(args.data) if args.data else None
         )
+
+    # 渲染只需要一份 Paper JSON，不需要题库数据根目录。
+    if args.command == "render-paper":
+        return _render_paper_file(source=Path(args.source), out=Path(args.out))
 
     try:
         repo = load_repository(args.data_dir)
@@ -147,6 +218,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_review(repo, args)
     if args.command == "select":
         return _cmd_select(repo, args)
+    if args.command == "build-paper":
+        return _cmd_build_paper(repo, args)
     parser.error(f"未知命令 {args.command}")
     return EXIT_ERROR
 
@@ -330,6 +403,105 @@ def _cmd_select(repo, args) -> int:
 def _export_preview_guard(result) -> None:
     """给组卷/导出入口留的示例：导出前必须过这道断言。"""
     assert_exportable(result.questions)
+
+
+def _parse_units(text: str | None) -> list[int] | None:
+    if not text or not text.strip():
+        return None
+    units: list[int] = []
+    for part in text.replace("，", ",").split(","):
+        chunk = part.strip()
+        if not chunk:
+            continue
+        try:
+            units.append(int(chunk))
+        except ValueError as exc:
+            raise ValueError(
+                f"--units 只接受逗号分隔的单元号（如 1,2,3），收到 {chunk!r}"
+            ) from exc
+    return units or None
+
+
+def _parse_type_codes(text: str | None) -> set[str] | None:
+    if not text or not text.strip():
+        return None
+    codes = {item.strip().upper() for item in text.replace("，", ",").split(",") if item.strip()}
+    return codes or None
+
+
+def _cmd_build_paper(repo, args) -> int:
+    try:
+        units = _parse_units(args.units)
+        type_codes = _parse_type_codes(args.type_codes)
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    try:
+        paper = build_paper(
+            repo,
+            grade=args.grade,
+            volume=args.volume,
+            exam=args.exam,
+            units=units,
+            seed=args.seed,
+            type_codes=type_codes,
+            academic_year=args.academic_year,
+        )
+        target = write_paper_json(paper, Path(args.out))
+    except ScopeNotSupported as exc:
+        print(str(exc), file=sys.stderr)
+        return EXIT_OUT_OF_SCOPE
+    except SelectionDataGap as exc:
+        print(str(exc), file=sys.stderr)
+        return EXIT_ERROR
+    except PaperAssemblyError as exc:
+        print(str(exc), file=sys.stderr)
+        return EXIT_ERROR
+
+    print(
+        f"已生成试卷：{target}"
+        f"（{len(paper.sections)} 个部分 / {paper.question_count} 个小题 / 共 {paper.total_score:g} 分）"
+    )
+    print(f"标题：{paper.title}　范围：{paper.unit}　卷型：{paper.exam}　seed：{paper.seed}")
+    print(f"学年：{paper.academic_year}")
+    for section in paper.sections:
+        subtotal = sum(question.score for question in section.questions)
+        print(
+            f"  {section.number}、{section.title}：{len(section.questions)} 题 / {subtotal:g} 分"
+        )
+    print(f"下一步渲染：teacher-tiku render-paper --in {target} --out out/paper.docx")
+    return EXIT_OK
+
+
+def _render_paper_file(*, source: Path, out: Path) -> int:
+    try:
+        paper = read_paper_json(source)
+    except Exception as exc:  # noqa: BLE001 —— PaperFileError 是 ValueError 子类，统一给人话
+        print(f"错误：{exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    unsupported = unsupported_questions(paper)
+    if unsupported:
+        print(format_unsupported(unsupported), file=sys.stderr)
+        return EXIT_ERROR
+
+    try:
+        target = render_paper(paper, out)
+    except UnsupportedAnswerAreaError as exc:
+        print(str(exc), file=sys.stderr)
+        return EXIT_ERROR
+    except OSError as exc:
+        print(f"错误：写不了输出文件 {out}（{exc}）", file=sys.stderr)
+        return EXIT_ERROR
+
+    print(
+        f"已生成试卷：{target}"
+        f"（{len(paper.sections)} 个部分 / {paper.question_count} 个小题 / 共 {paper.total_score:g} 分）"
+    )
+    for question, note in degraded_questions(paper):
+        print(f"提示：第 {question.number} 题（{question.question_type}）{note}")
+    return EXIT_OK
 
 
 if __name__ == "__main__":

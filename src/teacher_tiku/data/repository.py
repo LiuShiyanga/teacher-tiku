@@ -23,6 +23,7 @@ from teacher_tiku.models.knowledge import (
     LessonMapping,
     PinyinWhitelist,
 )
+from teacher_tiku.models.paper_profile import PaperProfileTable
 from teacher_tiku.models.question import Material, Question
 from teacher_tiku.models.question_types import QuestionTypeTable
 from teacher_tiku.report import Issue
@@ -45,6 +46,7 @@ class Repository:
     knowledge: KnowledgePoints = field(default_factory=KnowledgePoints)
     lesson_mapping: LessonMapping = field(default_factory=LessonMapping)
     question_types: QuestionTypeTable = field(default_factory=QuestionTypeTable)
+    paper_profiles: PaperProfileTable = field(default_factory=PaperProfileTable)
     dictation: DictationTexts = field(default_factory=DictationTexts)
     pinyin_whitelist: PinyinWhitelist = field(default_factory=PinyinWhitelist)
     bank_files: list[tuple[Path, QuestionBankFile]] = field(default_factory=list)
@@ -108,6 +110,7 @@ def load_repository(data_root: str | Path | None = None) -> Repository:
     repo = Repository(data_root=root)
 
     _load_question_types(root, repo)
+    _load_paper_profiles(root, repo)
     _load_curriculum(root, repo)
     _load_knowledge(root, repo)
     _load_questions(root, repo)
@@ -169,6 +172,37 @@ def _load_question_types(root: Path, repo: Repository) -> None:
                 f"题型表解析失败：{format_validation_error(exc)}",
                 "schema",
             )
+        )
+
+
+def _load_paper_profiles(root: Path, repo: Repository) -> None:
+    """卷式配比：组卷必读，缺文件/配比不自洽都算加载期错误（不静默用空配比）。"""
+    path = root / "config" / "paper-profiles.yaml"
+    if not path.is_file():
+        repo.load_errors.append(
+            Issue(
+                Severity.ERROR,
+                _rel(root, path),
+                "缺少卷式配比文件 data/config/paper-profiles.yaml（组卷必读）",
+                "schema",
+            )
+        )
+        return
+    try:
+        repo.paper_profiles = PaperProfileTable.model_validate(load_yaml(path))
+    except (ValidationError, ValueError) as exc:
+        repo.load_errors.append(
+            Issue(
+                Severity.ERROR,
+                _rel(root, path),
+                f"卷式配比解析失败：{format_validation_error(exc)}",
+                "schema",
+            )
+        )
+        return
+    for problem in repo.paper_profiles.problems(repo.question_types):
+        repo.load_errors.append(
+            Issue(Severity.ERROR, _rel(root, path), problem, "paper-profile.invalid")
         )
 
 

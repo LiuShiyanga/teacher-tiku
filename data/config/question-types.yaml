@@ -6,6 +6,10 @@
 #      校验时出现即报错，不静默接受（ADR 0002 §4）。
 #   3. score_min / score_max 是「一道小题」的分值区间；T2 的题目单位是
 #      一道大题（一道题 6 个词语），所以区间是 6–10。
+#   4. answer_area 是 §4「作答区形态」列的机器可读副本：组卷时写进 Paper，
+#      渲染器照它排版。改版式先改规格，再改这里。
+#      作文格（T16）本轮不排版（卷式规格 §7.5 的版式留 feature 003）：
+#      渲染时按答题横线降级，并在输出里逐题提示——不在这里偷偷改成 line。
 #
 # spec_ref 指向规格里的题型编号，便于评审时对照。
 
@@ -15,6 +19,7 @@ types:
     score_min: 2
     score_max: 3
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T1
 
   - code: T2
@@ -23,6 +28,7 @@ types:
     score_max: 10
     v1_enabled: true
     requires_pinyin_hints: true
+    answer_area: tianzige
     spec_ref: 卷式规格 §4 T2
 
   - code: T3
@@ -31,6 +37,7 @@ types:
     score_max: 8
     v1_enabled: true
     requires_pinyin_hints: true
+    answer_area: tianzige
     spec_ref: 卷式规格 §4 T3
 
   - code: T4
@@ -39,6 +46,7 @@ types:
     score_max: 2
     v1_enabled: true
     requires_options: true
+    answer_area: none
     spec_ref: 卷式规格 §4 T4
 
   - code: T5
@@ -47,6 +55,7 @@ types:
     score_max: 2
     v1_enabled: true
     requires_options: true
+    answer_area: none
     spec_ref: 卷式规格 §4 T5
 
   - code: T6
@@ -54,6 +63,7 @@ types:
     score_min: 2
     score_max: 6
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T6
 
   - code: T7
@@ -61,6 +71,7 @@ types:
     score_min: 1
     score_max: 2
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T7
 
   - code: T8
@@ -68,6 +79,7 @@ types:
     score_min: 2
     score_max: 3
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T8
 
   - code: T9
@@ -75,6 +87,7 @@ types:
     score_min: 2
     score_max: 2
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T9
 
   - code: T10
@@ -82,6 +95,7 @@ types:
     score_min: 2
     score_max: 3
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T10
 
   - code: T11
@@ -89,6 +103,7 @@ types:
     score_min: 3
     score_max: 4
     v1_enabled: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T11
 
   - code: T12
@@ -97,6 +112,7 @@ types:
     score_max: 6
     v1_enabled: true
     requires_material: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T12
 
   - code: T13
@@ -105,6 +121,7 @@ types:
     score_max: 12
     v1_enabled: true
     requires_material: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T13
 
   - code: T14
@@ -113,6 +130,7 @@ types:
     score_max: 18
     v1_enabled: true
     requires_material: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T14
 
   - code: T15
@@ -121,6 +139,7 @@ types:
     score_max: 8
     v1_enabled: true
     requires_material: true
+    answer_area: line
     spec_ref: 卷式规格 §4 T15
 
   - code: T16
@@ -128,6 +147,7 @@ types:
     score_min: 25
     score_max: 30
     v1_enabled: true
+    answer_area: essay-grid
     spec_ref: 卷式规格 §4 T16
 
   - code: T17
@@ -135,4 +155,5 @@ types:
     score_min: 15
     score_max: 20
     v1_enabled: false
+    answer_area: line
     spec_ref: 卷式规格 §4 T17（缺样本，V1 不支持）
