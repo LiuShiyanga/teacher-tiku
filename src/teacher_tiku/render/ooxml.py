@@ -79,6 +79,7 @@ def set_table_borders(
     *,
     dashed: Iterable[str] = (),
     size_eighth_pt: int = 6,
+    dashed_size_eighth_pt: int | None = None,
     color: str = "000000",
 ) -> None:
     """设置表格外框与内线；`drawn` 里没有的边显式关掉，`dashed` 里的边画虚线。
@@ -93,11 +94,16 @@ def set_table_borders(
         tbl_pr.remove(old)
     borders = OxmlElement("w:tblBorders")
     for side in BORDER_SIDES:
+        dashed_side = side in dashed_sides
         borders.append(
             _border(
                 side,
                 val=_side_style(side, drawn_sides, dashed_sides),
-                size_eighth_pt=size_eighth_pt,
+                size_eighth_pt=(
+                    dashed_size_eighth_pt
+                    if dashed_side and dashed_size_eighth_pt is not None
+                    else size_eighth_pt
+                ),
                 color=color,
             )
         )
@@ -110,9 +116,15 @@ def set_cell_borders(
     *,
     dashed: Iterable[str] = (),
     size_eighth_pt: int = 6,
+    dashed_size_eighth_pt: int | None = None,
     color: str = "000000",
 ) -> None:
-    """设置单个单元格的边框（只画 `drawn` 里的边，其余显式 none）。"""
+    """设置单个单元格的边框（只画 `drawn` 里的边，其余显式 none）。
+
+    田字格改用单层表格后，每个 2×2 小格都靠 `tcBorders` 明确写出四边
+    （top/left/bottom/right），Word 不再需要「继承默认边」；`dashed` 里的边
+    可单独指定线宽（外框 0.75pt、内十字 0.5pt）。
+    """
     drawn_sides = set(drawn)
     dashed_sides = set(dashed)
     tc_pr = cell._tc.get_or_add_tcPr()  # type: ignore[attr-defined]
@@ -121,11 +133,16 @@ def set_cell_borders(
         tc_pr.remove(old)
     borders = OxmlElement("w:tcBorders")
     for side in BORDER_SIDES:
+        dashed_side = side in dashed_sides
         borders.append(
             _border(
                 side,
                 val=_side_style(side, drawn_sides, dashed_sides),
-                size_eighth_pt=size_eighth_pt,
+                size_eighth_pt=(
+                    dashed_size_eighth_pt
+                    if dashed_side and dashed_size_eighth_pt is not None
+                    else size_eighth_pt
+                ),
                 color=color,
             )
         )
@@ -230,6 +247,20 @@ def set_row_exact_height(
         set_row_cant_split(row)
     row.height = Cm(height_cm)  # type: ignore[attr-defined]
     row.height_rule = WD_ROW_HEIGHT_RULE.EXACTLY  # type: ignore[attr-defined]
+
+
+def set_row_at_least_height(
+    row: object, height_cm: float, *, cant_split: bool = True
+) -> None:
+    """最小行高（`w:trHeight` AT_LEAST）：内容/边框不会被 Word 按精确值裁掉（LSYE-39）。
+
+    田字格与拼音行用它：0.75cm 半格、14pt 拼音行的内容本来就低于或等于该值，
+    行高仍是目标尺寸；但 Word 不再像 `exact` 那样把行内边框/字形裁掉。
+    """
+    if cant_split:
+        set_row_cant_split(row)
+    row.height = Cm(height_cm)  # type: ignore[attr-defined]
+    row.height_rule = WD_ROW_HEIGHT_RULE.AT_LEAST  # type: ignore[attr-defined]
 
 
 def set_run_font(
