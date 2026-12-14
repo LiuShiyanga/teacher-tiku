@@ -43,7 +43,7 @@ def find_soffice() -> str | None:
         found = shutil.which(name)
         if found:
             return found
-    for candidate in _windows_candidates() + _LINUX_CANDIDATES:
+    for candidate in _windows_candidates() + list(_LINUX_CANDIDATES):
         path = Path(candidate)
         if path.is_file():
             return str(path)
