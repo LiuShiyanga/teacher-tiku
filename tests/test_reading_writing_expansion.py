@@ -1,21 +1,17 @@
 """LSYE-29 的验收标准：期中卷的阅读（T13×2 篇 + T14×1 篇）与习作（T16×1 道）。
 
-口径说明（对应 issue §一「先想清楚再写」）：
+LSYE-36 调整口径（产品主人 2026-12-14 反馈第 3 条）：**一道小题一个 Question**。
+一篇材料下原先把四问写进一个 Question 的 `stem`/`answer`，卷面上四条小题连着排，
+学生没有地方写。现在每问独立成题（同一 `material_id`），各自带题干/答案/解析与
+自己的作答区；T13 每问 3 分（每篇 12 分）、T14 每问 4 分（每篇 16 分），阅读仍 40 分。
+渲染层**不**按「（1）（2）」切题干——拆分发生在题库数据里（单一事实来源）。
 
-- **一篇阅读 = 1 个 `Material` + 1 个 `Question`**，四道小题的题干与答案写在同一个
-  Question 的 `stem` / `answer` 里（`（1）`…`（4）`）。没有拆成 4 个独立 Question：
-  `data/config/question-types.yaml` 与 ADR 0002 §4 把 T13/T14 的**单题**分值区间
-  定为 8–12 / 12–18，3/4 分的小题会被 `validate` 判成 `score.range`；而本 issue
-  明确要求不改文档正文，不能先把卷式规格 §4 改掉。组卷引擎又只按「题型 + 分值」取题、
-  不认识 `material_id` 分组，拆开后会从两篇材料里随机抽 4 道小题。因此保留
-  「1 题 = 1 篇」的粒度，配比仍是 T13 2×12 + T14 1×16 = 40 分。
-- **T16 只入库题干 + 评分要点**，`answer` 里没有范文；作文格排版留 feature 003。
+T16 只入库题干 + 评分要点，`answer` 里没有范文。
 
-测试先于实现（constitution 原则 I）：本文件先红，`data/questions/grade-6-vol-1/`
-的 unit-1/2/3 落盘后转绿。
+测试先于实现（constitution 原则 I）：本文件先红，数据与组卷落盘后转绿。
 
 LSYE-34（2026-12-14）产品主人批复这四道题后，断言按新状态钉成 approved +
-`reviewed_by` / `reviewed_at`；「组卷仍缺题」那条随之改成「组卷 100 分齐了」。
+`reviewed_by` / `reviewed_at`；LSYE-36 再把阅读题拆成 4+4+4 道独立小题。
 """
 
 from __future__ import annotations
@@ -33,14 +29,22 @@ from teacher_tiku.review.service import export_drafts
 from teacher_tiku.selection.selector import select
 from tests.test_helpers import REPO_ROOT
 
-# 新增的四道题：编号接在既有 35 题之后，不改动任何既有题。
-T13_CAOYUAN = "g6v1u1-036"
-T13_LANGYASHAN = "g6v1u2-036"
+# 拆分后的 12 道阅读小题：两篇课内 × 4 问 + 一篇课外 × 4 问。
+T13_IDS = (
+    "g6v1u1-036",
+    "g6v1u1-037",
+    "g6v1u1-038",
+    "g6v1u1-039",
+    "g6v1u2-036",
+    "g6v1u2-038",
+    "g6v1u2-039",
+    "g6v1u2-040",
+)
+T14_IDS = ("g6v1u3-036", "g6v1u3-037", "g6v1u3-038", "g6v1u3-039")
 T16_ESSAY = "g6v1u2-037"
-T14_MAO = "g6v1u3-036"
 
-T13_SCORE = 12
-T14_SCORE = 16
+T13_SCORE = 3
+T14_SCORE = 4
 T16_SCORE = 30
 
 READING_KNOWLEDGE_POINTS = {"read-extract", "read-infer", "word-meaning"}
@@ -89,47 +93,47 @@ def test_materials_are_registered_with_source_notes(
     assert unicodedata.is_normalized("NFC", material.body), f"{material_id} 正文不是 NFC"
 
 
-@pytest.mark.parametrize(
-    ("question_id", "lesson"),
-    [(T13_CAOYUAN, "草原"), (T13_LANGYASHAN, "狼牙山五壮士")],
-)
-def test_t13_is_one_passage_question_with_four_sub_questions(repo, question_id, lesson):
-    question = _question(repo, question_id)
-    assert question.type_code == "T13"
-    assert question.lesson == lesson
-    assert question.score == T13_SCORE
-    assert question.material_id in repo.materials
-    _assert_generated_approved(question)
-    for marker in ("（1）", "（2）", "（3）", "（4）"):
-        assert marker in question.stem, f"{question_id} 的题干缺小题 {marker}"
-        assert marker in question.answer, f"{question_id} 的答案缺小题 {marker}"
-    assert "各3分" in question.explanation, (
-        f"{question_id} 的解析要写明四道小题各 3 分（共 12 分）"
-    )
-    assert {"read-extract", "read-infer"} <= set(question.knowledge_points)
-    assert set(question.knowledge_points) <= READING_KNOWLEDGE_POINTS
+def test_t13_is_split_into_four_questions_per_passage(repo):
+    for question_id in T13_IDS:
+        question = _question(repo, question_id)
+        assert question.type_code == "T13"
+        assert question.score == T13_SCORE, f"{question_id} 每道小题 {T13_SCORE} 分"
+        assert question.material_id in repo.materials
+        _assert_generated_approved(question)
+        # 拆开后每一道都是独立小题：题干里不再有（1）（2）…，否则渲染层又要猜着切。
+        for marker in ("（1）", "（2）", "（3）", "（4）"):
+            assert marker not in question.stem, f"{question_id} 的题干还带着 {marker}"
+            assert marker not in question.answer, f"{question_id} 的答案还带着 {marker}"
+        assert question.answer.strip(), f"{question_id} 缺答案"
+        assert question.explanation.strip(), f"{question_id} 缺解析"
+        assert {"read-extract", "read-infer"} <= set(question.knowledge_points)
+        assert set(question.knowledge_points) <= READING_KNOWLEDGE_POINTS
+
+    by_material = {material: 0 for material in ("m-g6v1u1-001", "m-g6v1u2-001")}
+    for question_id in T13_IDS:
+        by_material[_question(repo, question_id).material_id] += 1
+    assert set(by_material.values()) == {4}, f"每篇课内阅读应 4 道小题：{by_material}"
 
 
-def test_t14_uses_a_public_domain_external_essay(repo):
-    question = _question(repo, T14_MAO)
-    assert question.type_code == "T14"
-    assert question.score == T14_SCORE
-    assert question.material_id == "m-g6v1u3-001"
-    _assert_generated_approved(question)
+def test_t14_is_split_into_four_questions_with_public_domain_material(repo):
+    for question_id in T14_IDS:
+        question = _question(repo, question_id)
+        assert question.type_code == "T14"
+        assert question.score == T14_SCORE, f"{question_id} 每道小题 {T14_SCORE} 分"
+        assert question.material_id == "m-g6v1u3-001"
+        _assert_generated_approved(question)
+        for marker in ("（1）", "（2）", "（3）", "（4）"):
+            assert marker not in question.stem
+        assert question.answer.strip() and question.explanation.strip()
+        assert {"read-extract", "read-infer"} <= set(question.knowledge_points)
+        assert set(question.knowledge_points) <= READING_KNOWLEDGE_POINTS
 
-    material = repo.materials[question.material_id]
+    material = repo.materials["m-g6v1u3-001"]
     note = material.source_note or ""
     assert "老舍" in note, "source_note 要写作者"
     assert "1966" in note and "公有领域" in note, "source_note 要写版权状态判断依据"
     assert "https://zh.wikisource.org" in note, "source_note 要写来源 URL"
     assert 400 <= len(material.body) <= 600
-
-    for marker in ("（1）", "（2）", "（3）", "（4）"):
-        assert marker in question.stem
-        assert marker in question.answer
-    assert "各4分" in question.explanation, "解析要写明四道小题各 4 分（共 16 分）"
-    assert {"read-extract", "read-infer"} <= set(question.knowledge_points)
-    assert set(question.knowledge_points) <= READING_KNOWLEDGE_POINTS
 
 
 def test_t16_is_an_essay_prompt_with_scoring_points_not_a_sample_essay(repo):
@@ -148,13 +152,13 @@ def test_t16_is_an_essay_prompt_with_scoring_points_not_a_sample_essay(repo):
     assert question.knowledge_points == ["writing-narrative"]
 
 
-def test_reading_profile_keeps_passage_level_scores(repo):
-    """配比不改成 3/4 分的小题：T13 2 篇×12 分 + T14 1 篇×16 分 = 40 分。"""
+def test_reading_profile_is_additively_equivalent(repo):
+    """阅读拆成 3/4 分小题后，配比按「题量 × 单题分」仍等于 40 分。"""
     profile = repo.paper_profiles.find(6, 1, "midterm")
     assert profile is not None
     reading = next(section for section in profile.sections if section.key == "reading")
     slots = {(item.type_code, item.score): item.count for item in reading.items}
-    assert slots == {("T13", 12.0): 2, ("T14", 16.0): 1}
+    assert slots == {("T13", 3.0): 8, ("T14", 4.0): 4}
     assert reading.subtotal == 40
     assert profile.section_total == 100
 
@@ -177,7 +181,7 @@ def test_selection_sees_the_new_questions_in_midterm_scope(repo, unit, type_code
 
 
 def test_build_paper_is_complete_after_approval(repo):
-    """四道题 approve 后期中卷 100 分齐了：阅读 T13×2 + T14、表达 T16 都不再缺题。"""
+    """期中卷 100 分齐了：阅读 8 道课内小题 + 4 道课外小题、表达 T16 都不缺题。"""
     paper = build_paper(
         repo,
         grade=6,
@@ -185,17 +189,18 @@ def test_build_paper_is_complete_after_approval(repo):
         exam="midterm",
         units=[1, 2, 3, 4],
         academic_year="2025-2026",
+        seed=42,
     )
     assert paper.total_score == 100
     by_title = {section.title: section for section in paper.sections}
     assert set(by_title) == {"积累与运用", "阅读", "表达"}
 
     reading = by_title["阅读"]
-    assert [question.source_id for question in reading.questions] == [
-        T13_CAOYUAN,
-        T13_LANGYASHAN,
-        T14_MAO,
-    ]
+    assert len(reading.questions) == 12, "阅读应为 8 道课内 + 4 道课外小题"
+    assert {question.source_id for question in reading.questions} == {
+        *T13_IDS,
+        *T14_IDS,
+    }
     assert sum(question.score for question in reading.questions) == 40
 
     expression = by_title["表达"]
@@ -210,7 +215,6 @@ def test_new_data_adds_no_validation_errors_or_warnings():
 
 
 def test_review_export_carries_the_new_reading_and_essay_rows(repo, tmp_path):
-    # LSYE-34 之后这四道题已是 approved，默认导出不再有待审行，用 include_approved 取全量。
     rows: list[dict[str, str]] = []
     for unit in (1, 2, 3):
         out = tmp_path / f"review-unit{unit}.csv"
@@ -219,8 +223,8 @@ def test_review_export_carries_the_new_reading_and_essay_rows(repo, tmp_path):
         rows.extend(csv_io.read_csv(out))
 
     by_id = {row["id"]: row for row in rows}
-    for question_id in (T13_CAOYUAN, T13_LANGYASHAN, T14_MAO, T16_ESSAY):
+    for question_id in (*T13_IDS, *T14_IDS, T16_ESSAY):
         assert question_id in by_id, f"待审 CSV 里缺新增题 {question_id}"
-    assert "课内阅读" in by_id[T13_CAOYUAN]["题型"]
-    assert "课外阅读" in by_id[T14_MAO]["题型"]
+    assert "课内阅读" in by_id["g6v1u1-036"]["题型"]
+    assert "课外阅读" in by_id["g6v1u3-036"]["题型"]
     assert "习作" in by_id[T16_ESSAY]["题型"]

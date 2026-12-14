@@ -313,12 +313,12 @@ def test_paper_json_roundtrip_keeps_materials(data_copy: Path, tmp_path: Path) -
 # ---------------------------------------------------------------- US2 作文格
 
 
-def test_essay_grid_is_20_by_19_with_cant_split(tmp_path: Path) -> None:
+def test_essay_grid_is_20_by_23_with_cant_split(tmp_path: Path) -> None:
     docx = render_paper(_essay_paper(), tmp_path / "essay.docx")
     root = _docx_root(docx)
 
-    grids = _tables_with_shape(root, rows=19, cols=20)
-    assert len(grids) == 1, f"应有一张 19 行 × 20 列的作文格，实测 {len(grids)} 张"
+    grids = _tables_with_shape(root, rows=23, cols=20)
+    assert len(grids) == 1, f"应有一张 23 行 × 20 列的作文格，实测 {len(grids)} 张"
     grid = grids[0]
 
     for row_index, row in enumerate(grid.findall(f"{W}tr")):
@@ -348,7 +348,7 @@ def test_essay_grid_is_20_by_19_with_cant_split(tmp_path: Path) -> None:
 def test_essay_grid_never_splits_across_pages(tmp_path: Path) -> None:
     """整块不被分页切断：除最后一行外，每行单元格段落都 keepNext，形成一条锁链。"""
     root = _docx_root(render_paper(_essay_paper(), tmp_path / "essay.docx"))
-    grid = _tables_with_shape(root, rows=19, cols=20)[0]
+    grid = _tables_with_shape(root, rows=23, cols=20)[0]
     rows = grid.findall(f"{W}tr")
 
     for row in rows[:-1]:
@@ -369,7 +369,7 @@ def test_essay_prompt_is_kept_with_grid(tmp_path: Path) -> None:
 
     blocks = _body_blocks(root)
     prompt_index = blocks.index(prompt)
-    grid_index = blocks.index(_tables_with_shape(root, rows=19, cols=20)[0])
+    grid_index = blocks.index(_tables_with_shape(root, rows=23, cols=20)[0])
     blanks = [
         block
         for block in blocks[prompt_index + 1 : grid_index]

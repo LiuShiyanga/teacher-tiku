@@ -42,8 +42,8 @@ SUPPLY: dict[str, tuple[int, int]] = {
     "T7": (2, 6),
     "T8": (3, 3),
     "T12": (6, 3),
-    "T13": (12, 4),
-    "T14": (16, 3),
+    "T13": (3, 8),
+    "T14": (4, 4),
     "T15": (6, 3),
     "T16": (30, 2),
 }
@@ -348,7 +348,7 @@ def test_real_repository_midterm_is_complete(repo):
     assert [
         (len(section.questions), sum(question.score for question in section.questions))
         for section in paper.sections
-    ] == [(13, 30), (3, 40), (1, 30)]
+    ] == [(13, 30), (12, 40), (1, 30)]
 
 
 def test_same_seed_writes_byte_identical_json(data_copy, tmp_path):
@@ -550,10 +550,10 @@ def test_render_paper_supports_essay_grid_without_degrading(data_copy, tmp_path)
     grids = [
         table
         for table in root.iter(f"{W}tbl")
-        if len(table.findall(f"{W}tr")) == 19
+        if len(table.findall(f"{W}tr")) == 23
         and all(len(row.findall(f"{W}tc")) == 20 for row in table.findall(f"{W}tr"))
     ]
-    assert len(grids) == 1, "作文格应为 19 行 × 20 列"
+    assert len(grids) == 1, "作文格应为 23 行 × 20 列"
     assert all(
         row.find(f"{W}trPr/{W}cantSplit") is not None
         for row in grids[0].findall(f"{W}tr")

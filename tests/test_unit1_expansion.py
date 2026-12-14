@@ -153,22 +153,29 @@ class TestUnit1Expansion:
         report = validate_repository(repo)
         assert [issue.message for issue in report.issues if issue.rule == "stem.duplicate"] == []
 
-    def test_unit1_csv_export_is_36_rows_of_frozen_columns(self, repo, tmp_path):
-        # LSYE-30 把 35 道铺量题钉成 approved，LSYE-34 又把 LSYE-29 的 T13（g6v1u1-036）
-        # 也 approve 了：默认导出已没有待审行，显式 include_approved 才是 36 行。
+    def test_unit1_csv_export_is_39_rows_of_frozen_columns(self, repo, tmp_path):
+        # LSYE-30 把 35 道铺量题钉成 approved，LSYE-34 又 approve 了 LSYE-29 的 T13；
+        # LSYE-36 把这篇阅读拆成 4 道独立小题（036–039），默认导出仍没有待审行，
+        # 显式 include_approved 才是 39 行。
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "out" / "review-2026-12-11-unit1.csv"
         outcome = export_drafts(repo, out, unit=1, include_approved=True)
-        assert outcome.count == 36
+        assert outcome.count == 39
 
         assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 0
 
         with out.open("r", encoding="utf-8-sig", newline="") as handle:
             rows = list(csv.reader(handle))
-        assert len(rows) == 37, "36 行数据 + 1 行表头"
+        assert len(rows) == 40, "39 行数据 + 1 行表头"
         assert tuple(rows[0]) == csv_io.CSV_COLUMNS
         assert len(rows[0]) == 15
-        assert {row[0] for row in rows[1:]} == {*UNIT1_IDS, "g6v1u1-036"}
+        assert {row[0] for row in rows[1:]} == {
+            *UNIT1_IDS,
+            "g6v1u1-036",
+            "g6v1u1-037",
+            "g6v1u1-038",
+            "g6v1u1-039",
+        }
 
         # UTF-8 BOM + CRLF：Excel 双击打开中文不乱码，行尾是 Windows 习惯
         raw = out.read_bytes()
