@@ -1,0 +1,26 @@
+<div class="paper-sheet">
+  <h2>{{ paper.title }}</h2>
+  <p class="sheet-meta">{{ paper.grade }}　{{ paper.unit }}</p>
+  {% if paper.notice %}<p class="sheet-notice">{{ paper.notice }}</p>{% endif %}
+  {% for section in preview_sections %}
+  <h3>{{ section.number }}、{{ section.title }}</h3>
+  {% if section.instruction %}<p class="sheet-instruction">{{ section.instruction }}</p>{% endif %}
+  {% for block in section.blocks %}
+  {% if block.kind == "material" %}
+  <div class="sheet-material">
+    {% if block.title %}<p class="material-title">{{ block.title }}</p>{% endif %}
+    <p class="material-body">{{ block.body }}</p>
+  </div>
+  {% else %}
+  <div class="sheet-question">
+    <p class="stem">{{ block.number }}. {{ block.stem }}<span class="score">（{{ block.score_text }} 分）</span></p>
+    {% for option in block.options %}<p class="option">{{ option }}</p>{% endfor %}
+    {% if block.pinyin_hints %}
+    <p class="sheet-pinyin">拼音提示：{% for hint in block.pinyin_hints %}<span class="pinyin-hint">{{ hint }}</span>{% endfor %}</p>
+    {% endif %}
+    {% if block.answer_area_hint %}<p class="sheet-area">作答区：{{ block.answer_area_hint }}</p>{% endif %}
+  </div>
+  {% endif %}
+  {% endfor %}
+  {% endfor %}
+</div>
