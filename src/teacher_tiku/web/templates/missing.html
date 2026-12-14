@@ -1,35 +1,26 @@
 {% extends "base.html" %}
-{% block title %}这份试卷暂时出不了 · 小学语文出卷工具{% endblock %}
+{% block title %}这份试卷暂时出不了｜小学语文出卷工具{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>这份试卷暂时出不了，还差一些题</h1>
-  <p>按「{{ scope_label }}」组卷时，下面这些题还不够，所以没有生成缺题的卷子。补齐后就能正常生成。</p>
-</section>
+<h1 class="display">这份试卷暂时出不了</h1>
+<p class="lede">按「{{ scope_label }}」组卷时，下面这些题还不够，所以没有生成缺题的卷子。补齐后就能正常生成。</p>
 
-<section class="card">
-  <div class="missing-summary" role="status" aria-live="polite">
-    <span class="missing-count">{{ gaps|length }}</span>
-    <span class="missing-label">类题还差一些，补齐后再生成</span>
-  </div>
-
-  <ul class="gap-list">
+<section class="marks-wrap" aria-label="缺题清单" role="status" aria-live="polite">
+  <ul class="marks">
     {% for gap in gaps %}
-    <li class="gap-item">
-      <div class="gap-name">{{ gap.type_name }}<span class="code-chip">{{ gap.type_code }}</span></div>
-      <div class="gap-count">已命中 <strong>{{ gap.available }}</strong> / 需要 {{ gap.needed }}</div>
-      <div class="gap-bar">
-        <div class="progress" role="img" aria-label="已命中 {{ gap.available }} 道，需要 {{ gap.needed }} 道">
-          <span style="width: {{ (gap.available / gap.needed * 100)|round(0)|int }}%"></span>
-        </div>
-        <span class="gap-short">还差 {{ gap.missing }} 道</span>
+    <li class="mark-row">
+      <div class="mark-main">
+        <span class="mark-type">{{ gap.type_name }}</span>
+        <span class="mark-code">{{ gap.type_code }}</span>
+        <span class="mark-count">已命中 {{ gap.available }} / 需要 {{ gap.needed }}</span>
       </div>
+      <span class="mark-short">还差 {{ gap.missing }} 道</span>
     </li>
     {% endfor %}
   </ul>
-
-  <div class="missing-foot">
-    <p class="hint">请联系维护者补题：把上面缺的题型补进对应单元，补齐后再生成；也可以先把范围改成题目已经齐的单元。</p>
-    <a class="button primary" href="{{ back_url }}">返回修改</a>
-  </div>
 </section>
+
+<div class="mark-foot">
+  <p>请联系维护者补题：把缺的题型补进对应单元，补齐后再生成；也可以先把范围改成题目已经齐的单元。</p>
+  <a class="button primary" href="{{ back_url }}">返回修改</a>
+</div>
 {% endblock %}

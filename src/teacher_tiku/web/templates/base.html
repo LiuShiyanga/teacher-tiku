@@ -8,14 +8,11 @@
 <script src="/static/htmx.min.js" defer></script>
 </head>
 <body>
-<header class="topbar">
-  <div class="shell topbar-inner">
+<header class="masthead">
+  <div class="shell masthead-inner">
     <a class="brand" href="/">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v18H6.5A2.5 2.5 0 0 1 4 18.5z"/>
-        <path d="M8 7.5h7M8 11h7M8 14.5h4"/>
-      </svg>
-      小学语文出卷工具
+      <span class="mark" aria-hidden="true"><span>语</span></span>
+      <span class="brand-name">小学语文出卷工具</span>
     </a>
     <nav class="nav" aria-label="主导航">
       <a href="/papers">历史试卷</a>
@@ -26,7 +23,7 @@
 {% block content %}{% endblock %}
 </main>
 <footer class="foot">
-  <div class="shell">试卷只保存在这台电脑上 · 打印前请老师校对一遍</div>
+  <div class="shell">试卷只保存在这台电脑上，打印前请老师校对一遍</div>
 </footer>
 </body>
 </html>

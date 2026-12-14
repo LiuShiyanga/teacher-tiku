@@ -1,80 +1,89 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="hero">
-  <h1>选好范围，生成一份能打印的语文试卷</h1>
-  <p>选年级、卷型、学年和范围，点「生成试卷」；生成后可以先在页面上看一遍，再下载 Word 文件。</p>
-  <ol class="steps" aria-label="出卷步骤">
-    <li><span class="step-dot">1</span>选范围</li>
-    <li><span class="step-dot">2</span>生成</li>
-    <li><span class="step-dot">3</span>下载</li>
-  </ol>
-</section>
+<div class="layout">
+  <aside class="rail" aria-label="出卷步骤">
+    <ol class="steps">
+      <li><span class="step-no">1</span>选范围</li>
+      <li><span class="step-no">2</span>生成</li>
+      <li><span class="step-no">3</span>下载</li>
+    </ol>
+  </aside>
 
-<section class="card">
-  {% if error %}
-  <div class="alert alert-error" role="status" aria-live="polite">
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-      <circle cx="10" cy="10" r="7.5"/>
-      <path d="M10 6.4v4.2M10 13.6v.1"/>
-    </svg>
-    <span>{{ error }}</span>
-  </div>
-  {% endif %}
+  <div class="main">
+    <h1 class="display">选好范围，<br>生成一份能打印的语文试卷</h1>
+    <p class="lede">选年级、卷型、学年和范围，点「生成试卷」；<br>生成后可以先在页面看一遍，再下载 Word 文件。</p>
 
-  <form id="paper-form" class="paper-form" method="post" action="/paper">
-    <div class="form-grid">
-      <div class="field">
-        <label for="grade_volume">年级</label>
-        <div class="select-wrap">
-          <select id="grade_volume" name="grade_volume"
-                  hx-get="/scope" hx-target="#units-field" hx-include="#paper-form" hx-trigger="change">
-            {% for value, label in volumes %}
-            <option value="{{ value }}"{% if form.grade_volume == value %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 6l4 4 4-4"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="exam">卷型</label>
-        <div class="select-wrap">
-          <select id="exam" name="exam"
-                  hx-get="/scope" hx-target="#units-field" hx-include="#paper-form" hx-trigger="change">
-            {% for value, label in exams %}
-            <option value="{{ value }}"{% if form.exam == value %} selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-          </select>
-          <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M4 6l4 4 4-4"/>
-          </svg>
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="academic_year">学年</label>
-        <input id="academic_year" name="academic_year" value="{{ form.academic_year }}"
-               placeholder="2025-2026" autocomplete="off">
-      </div>
-
-      <div class="field field-wide" id="units-field">
-        {% include "_units_field.html" %}
-      </div>
-
-      <div class="form-actions field-wide">
-        <button type="submit" class="button primary">生成试卷</button>
-        <p class="hint">范围默认值来自配比；不填表示全册。</p>
-      </div>
+    {% if error %}
+    <div class="notice notice-error" role="status" aria-live="polite">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="6"/>
+        <path d="M8 5.2v3.4M8 11v.1"/>
+      </svg>
+      <span>{{ error }}</span>
     </div>
-  </form>
+    {% endif %}
 
-  <div class="sample">
-    <p>题目还在陆续补：可以先看一份固定样例卷，数据不全时也能走通「生成 → 预览 → 下载」。</p>
-    <form method="post" action="/sample-paper">
-      <button type="submit" class="button ghost">生成示例卷</button>
+    <form id="paper-form" class="form" method="post" action="/paper">
+      <div class="field-row">
+        <label for="grade_volume">年级</label>
+        <div class="field-body">
+          <div class="select-wrap">
+            <select id="grade_volume" name="grade_volume"
+                    hx-get="/scope" hx-target="#units-field" hx-include="#paper-form" hx-trigger="change">
+              {% for value, label in volumes %}
+              <option value="{{ value }}"{% if form.grade_volume == value %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label for="exam">卷型</label>
+        <div class="field-body">
+          <div class="select-wrap">
+            <select id="exam" name="exam"
+                    hx-get="/scope" hx-target="#units-field" hx-include="#paper-form" hx-trigger="change">
+              {% for value, label in exams %}
+              <option value="{{ value }}"{% if form.exam == value %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <svg class="select-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 6l4 4 4-4"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label for="academic_year">学年</label>
+        <div class="field-body">
+          <input id="academic_year" name="academic_year" value="{{ form.academic_year }}"
+                 placeholder="2025-2026" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <label for="units">范围</label>
+        <div class="field-body" id="units-field">
+          {% include "_units_field.html" %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="button primary">生成试卷</button>
+      </div>
     </form>
+
+    <div class="sample">
+      <p>题目还在陆续补：可以先看一份固定样例卷，数据不全时也能走通「生成、预览、下载」。</p>
+      <form method="post" action="/sample-paper">
+        <button type="submit" class="button ghost">生成示例卷</button>
+      </form>
+    </div>
   </div>
-</section>
+</div>
 {% endblock %}

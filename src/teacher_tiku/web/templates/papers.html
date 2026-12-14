@@ -1,34 +1,30 @@
 {% extends "base.html" %}
-{% block title %}历史试卷 · 小学语文出卷工具{% endblock %}
+{% block title %}历史试卷｜小学语文出卷工具{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>历史试卷</h1>
-  <p>按生成时间倒序排列；点试卷名可以再看一遍卷面，也可以直接重新下载 Word。</p>
-</section>
+<h1 class="display">历史试卷</h1>
+<p class="lede">按生成时间倒序排列。点试卷名可以再看一遍卷面，也可以直接下载 Word。</p>
 
-<section class="card">
-  {% if entries %}
-  <ul class="paper-list">
-    {% for entry in entries %}
-    <li class="paper-row">
-      <div class="paper-row-main">
-        <a class="paper-title" href="/paper/{{ entry.id }}">{{ entry.title }}</a>
-        <div class="paper-row-meta">{{ entry.created_at }} · {{ entry.count }} 题 · 满分 {{ "%g"|format(entry.score) }} 分</div>
-      </div>
-      <a class="button ghost small" href="/paper/{{ entry.id }}/docx">下载 Word 试卷</a>
-    </li>
-    {% endfor %}
-  </ul>
-  {% else %}
-  <div class="empty">
-    <svg class="empty-art" viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <rect x="26" y="14" width="68" height="88" rx="8"/>
-      <path d="M40 38h40M40 52h40M40 66h26"/>
-      <path d="M44 84h12"/>
-    </svg>
-    <p>还没有生成过试卷。选好范围，出一份看看吧。</p>
-    <a class="button primary" href="/">去出第一份卷子</a>
-  </div>
-  {% endif %}
-</section>
+{% if entries %}
+<ul class="paper-list">
+  {% for entry in entries %}
+  <li class="paper-row">
+    <div class="paper-row-main">
+      <a class="paper-title" href="/paper/{{ entry.id }}">{{ entry.title }}</a>
+      <div class="paper-row-meta">{{ entry.created_at }}，{{ entry.count }} 题，满分 {{ "%g"|format(entry.score) }} 分</div>
+    </div>
+    <a class="button ghost small" href="/paper/{{ entry.id }}/docx">下载 Word 试卷</a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+  <svg class="empty-art" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M26 12h32l12 12v60H26z"/>
+    <path d="M58 12v12h12"/>
+    <path d="M38 38h20M38 50h20M38 62h12"/>
+  </svg>
+  <p>还没有生成过试卷。选好范围，出一份看看吧。</p>
+  <a class="button primary" href="/">去出第一份卷子</a>
+</div>
+{% endif %}
 {% endblock %}

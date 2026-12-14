@@ -386,12 +386,12 @@ def _default_units(repo: Repository, grade, volume, exam: str) -> str:
 
 def _scope_label(grade: int, volume: int, exam: str, units: list[int] | None) -> str:
     label = (
-        f"{chinese_number(grade)}年级{'上' if volume == 1 else '下'}册"
-        f" · {_EXAM_LABELS.get(exam, exam)}卷"
+        f"{chinese_number(grade)}年级{'上' if volume == 1 else '下'}册，"
+        f"{_EXAM_LABELS.get(exam, exam)}卷"
     )
     if units:
-        return f"{label} · 第{'、'.join(str(unit) for unit in units)}单元"
-    return f"{label} · 全册"
+        return f"{label}，第 {'、'.join(str(unit) for unit in units)} 单元"
+    return f"{label}，全册"
 
 
 def _back_to_form_url(form: _Form) -> str:
