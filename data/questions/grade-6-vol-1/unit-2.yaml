@@ -1,0 +1,842 @@
+# 六年级上册第二单元 题库（LSYE-22，第二轮铺量·第二单元）。
+#
+# 覆盖 10 种题型 / 35 道题：T2×8、T3×2、T4×7、T5×5、T6×4、T7×3、T8×3、T9×1、T10×1、T11×1。
+# 本单元在期中、期末范围内，故 paper_types 一律 [midterm, final]。
+# 只铺 T1–T11；T12–T17（阅读 / 习作 / 看图写话）走人工，不在本轮生成范围内。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 2
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u2-001
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《七律·长征》）
+    pinyin_hints: [yuǎn zhēng, wàn shuǐ qiān shān, wǔ lǐng, wū méng, tiě suǒ, mín shān]
+    answer_blanks: [远征, 万水千山, 五岭, 乌蒙, 铁索, 岷山]
+    answer: 远征；万水千山；五岭；乌蒙；铁索；岷山
+    explanation: 六个词都出自《七律·长征》。「远征」指长征，「万水千山」写长征路上的无数艰难险阻，「铁索」指大渡河上的铁索桥。注意「岭」是山字旁，「索」不要写成「锁」，「岷」是山字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-002
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意笔画较多的字）
+    pinyin_hints: [wēi yí, páng bó, yún yá, ní wán, sān jūn, kāi yán]
+    answer_blanks: [逶迤, 磅礴, 云崖, 泥丸, 三军, 开颜]
+    answer: 逶迤；磅礴；云崖；泥丸；三军；开颜
+    explanation: 六个词都出自《七律·长征》。「逶迤」写五岭绵延曲折，「磅礴」写乌蒙山气势雄伟，两个字都是石字旁。注意「逶迤」都是走之旁，「崖」是山字旁，不要写成「涯」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-003
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《狼牙山五壮士》）
+    pinyin_hints: [rì kòu, jìn chá jì, yǎn hù, pān dēng, xuán yá, shēn gǔ]
+    answer_blanks: [日寇, 晋察冀, 掩护, 攀登, 悬崖, 深谷]
+    answer: 日寇；晋察冀；掩护；攀登；悬崖；深谷
+    explanation: 六个词都出自《狼牙山五壮士》。「日寇」指日本侵略者，「晋察冀」是抗日根据地的名称，「掩护」是用火力或身体保护别人。注意「寇」上面是宝盖头，「冀」不要写成「翼」，「攀」上面是两个「木」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-004
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [char-write, idiom-usage]
+    stem: 看拼音，写词语。（共 6 个，都是本课的成语）
+    pinyin_hints: [jū gāo lín xià, zhǎn dīng jié tiě, áng shǒu tǐng xiōng, jīng tiān dòng dì, qì zhuàng shān hé, fěn shēn suì gǔ]
+    answer_blanks: [居高临下, 斩钉截铁, 昂首挺胸, 惊天动地, 气壮山河, 粉身碎骨]
+    answer: 居高临下；斩钉截铁；昂首挺胸；惊天动地；气壮山河；粉身碎骨
+    explanation: 六个成语都出自《狼牙山五壮士》。「居高临下」是占据高处、面对低处，「斩钉截铁」形容说话果断，「昂首挺胸」写抬头挺胸的样子。注意「截」不要写成「接」，「昂」下面是「卬」，不是「卯」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-005
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《开国大典》）
+    pinyin_hints: [kāi guó dà diǎn, zhèng fǔ, wài bīn, huì jí, diàn niǔ, zhān yǎng]
+    answer_blanks: [开国大典, 政府, 外宾, 汇集, 电钮, 瞻仰]
+    answer: 开国大典；政府；外宾；汇集；电钮；瞻仰
+    explanation: 六个词都出自《开国大典》。「开国大典」指建立国家时举行的隆重典礼，「汇集」是从各处聚集到一起，「瞻仰」是恭敬地看。注意「钮」是金字旁，「瞻」是目字旁，不要写成「赡」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-006
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意词语的书写）
+    pinyin_hints: [zhuāng yán, lóng zhòng, yuè bīng, sù lì, xióng wěi, qí zhì]
+    answer_blanks: [庄严, 隆重, 阅兵, 肃立, 雄伟, 旗帜]
+    answer: 庄严；隆重；阅兵；肃立；雄伟；旗帜
+    explanation: 六个词都出自《开国大典》。「庄严」写宣告的肃穆，「隆重」写典礼盛大，「肃立」是恭敬地站着。注意「严」不要写成「颜」，「帜」是巾字旁，不要写成「织」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-007
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《灯光》）
+    pinyin_hints: [yù wǎn sū, wéi jiān, tū jī, chōng jǐng, qī hēi, cuǐ càn]
+    answer_blanks: [豫皖苏, 围歼, 突击, 憧憬, 漆黑, 璀璨]
+    answer: 豫皖苏；围歼；突击；憧憬；漆黑；璀璨
+    explanation: 六个词都出自《灯光》。「豫皖苏」是解放战争时期的根据地，「围歼」是包围起来歼灭，「憧憬」是向往美好的事物。注意「憧憬」都是竖心旁，「璀璨」都是王字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-008
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，描写人物的词语）
+    pinyin_hints: [hǎo fù yíng zhǎng, jù jīng huì shén, chén sī, jiāo jí, lán gān, mào mì]
+    answer_blanks: [郝副营长, 聚精会神, 沉思, 焦急, 栏杆, 茂密]
+    answer: 郝副营长；聚精会神；沉思；焦急；栏杆；茂密
+    explanation: 六个词都出自《灯光》。「郝副营长」是课文中为革命牺牲的英雄，「聚精会神」形容注意力高度集中，「沉思」是深深地思考。注意「郝」读 hǎo，是姓；「聚」下面是「乑」，不要多写一撇。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u2-009
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。1941年秋，日寇向晋察冀根据地大举进犯。七连六班接受了掩护群众和连队转移的任务，五位壮士沿着（qí qū）的山路，把敌人引向棋盘陀。到了狼牙山峰顶，他们（jū gāo lín xià），用石头砸向敌人。子弹打光了，他们（zhuàng liè háo mài）地跳下悬崖。
+    pinyin_hints: [qí qū, jū gāo lín xià, zhuàng liè háo mài]
+    answer_blanks: [崎岖, 居高临下, 壮烈豪迈]
+    answer: 崎岖；居高临下；壮烈豪迈
+    explanation: 「崎岖」读 qí qū，形容山路高低不平，「岖」是山字旁；「居高临下」是占据高处、面对低处，写出五位壮士在峰顶有利的地势；「壮烈豪迈」写他们跳崖时的英勇悲壮、气魄豪迈。三个词语都出自本课。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-010
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。1949年10月1日，中华人民共和国中央人民政府成立，在北京举行（kāi guó dà diǎn）。天安门广场上人山人海，红旗招展。毛主席亲自按动电钮，升起第一面五星红旗。三十万人一齐脱帽肃立，抬起头来（zhān yǎng）这鲜红的国旗。阅兵式上，受阅部队迈着整齐的步伐通过广场，全场响起（pái shān dǎo hǎi）的掌声。
+    pinyin_hints: [kāi guó dà diǎn, zhān yǎng, pái shān dǎo hǎi]
+    answer_blanks: [开国大典, 瞻仰, 排山倒海]
+    answer: 开国大典；瞻仰；排山倒海
+    explanation: 「开国大典」指建立国家时举行的隆重典礼；「瞻仰」是恭敬地看，「瞻」是目字旁，不要写成「赡」；「排山倒海」形容声势浩大，这里写全场的掌声。三个词语都出自本课。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u2-011
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 对「五岭逶迤腾细浪，乌蒙磅礴走泥丸」这两句诗的理解，不正确的一项是（　　）。
+    options:
+      - 把绵延起伏的五岭看作翻腾的细浪，把气势雄伟的乌蒙山看作滚动的泥丸
+      - 用夸张和比喻写出了红军藐视一切困难的英雄气概
+      - 说明五岭和乌蒙山实际上都很矮小，红军走起来毫不费力
+      - 「腾」「走」两个动词让静止的山有了动感，写出了红军行军时的豪迈
+    answer: C
+    explanation: 这两句用夸张和比喻写红军眼里的困难：五岭像细浪，乌蒙像泥丸。山当然不会真的变小，这样写是为了表现红军藐视困难的英雄气概。C 项把艺术夸张当成了实际高度，理解错误。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-012
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 《狼牙山五壮士》中，班长马宝玉「斩钉截铁」地说了一声「走！」，这一声「走」的意思是（　　）。
+    options:
+      - 带头把敌人引上绝路，然后跳下悬崖
+      - 命令战士们赶快撤退
+      - 招呼战士们跟他一起追赶连队
+      - 让战士们下山找水喝
+    answer: A
+    explanation: 这时五位壮士已经完成了掩护群众和连队转移的任务，前面是悬崖，后面是敌人。「斩钉截铁」说明马宝玉态度果断，他带领战士们把敌人引上绝路，宁死不当俘虏。B、C 都与课文情节不符。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-013
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 课文中「这是英雄的中国人民坚强不屈的声音！这声音惊天动地，气壮山河！」这里的「声音」指的是（　　）。
+    options:
+      - 五位壮士跳崖前喊出的「打倒日本帝国主义」「中国共产党万岁」的口号声
+      - 敌人追赶时密集的枪炮声
+      - 群众和连队转移时急促的脚步声
+      - 连长在阵地上指挥战斗的命令声
+    answer: A
+    explanation: 课文结尾写五位壮士跳下悬崖时，「狼牙山上响起了他们壮烈豪迈的口号声：『打倒日本帝国主义！』『中国共产党万岁！』」。这口号声代表了中国人民坚强不屈的精神，所以用「惊天动地」「气壮山河」来形容。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-014
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 《开国大典》中，毛主席宣布「中华人民共和国中央人民政府今天成立了」之后，紧接着进行的活动是（　　）。
+    options:
+      - 升国旗、鸣礼炮
+      - 阅兵式
+      - 群众游行
+      - 燃放礼花
+    answer: A
+    explanation: 课文按时间顺序写开国大典的过程：宣布成立，接着升国旗，升旗的时候鸣礼炮，然后宣读公告，再举行阅兵式，最后是群众游行。礼花是当天晚上放的，不是紧接着进行的活动。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-015
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-extract]
+    stem: 「会场上爆发出一阵排山倒海的掌声。」句中「排山倒海」形容的是（　　）。
+    options:
+      - 掌声声势浩大，像排开高山、翻倒大海一样
+      - 礼炮把山震塌、把海掀翻
+      - 人群像潮水一样向广场涌来
+      - 红旗像海浪一样此起彼伏
+    answer: A
+    explanation: 「排山倒海」形容力量强、声势大。句中用它来修饰掌声，写三十万人欢腾的场面。B 项把比喻当成事实，C、D 两项陈述的对象都不是「掌声」，与句意不符。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-016
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 《灯光》中，郝副营长在千钧一发的时刻点燃那本书，是为了（　　）。
+    options:
+      - 给后续部队照亮前进的路
+      - 给战士们取暖
+      - 看清敌人枪口的位置
+      - 给孩子们讲书上的故事
+    answer: A
+    explanation: 课文写「是郝副营长划着了火柴，点燃了那本书，举得高高的，为后续部队照亮了前进的路」。火光暴露了他自己，他被敌人的机枪打中，因此牺牲。B、C、D 都与课文内容不符。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-017
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 「捐躯赴国难，视死忽如归」的意思是（　　）。
+    options:
+      - 为国家危难献出生命，把死亡看作回家一样平常
+      - 忽然想到要回家乡去
+      - 希望战死之后能回到家乡
+      - 回到家里就像死去一样安静
+    answer: A
+    explanation: 「捐躯」是献出生命，「国难」是国家的危难，「忽」是轻忽、不放在心上的意思，「如归」是像回家一样。全句写为国献身、视死如归的爱国情怀。B、D 都把「忽」误解成「忽然」，C 项则误解了「归」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T5 选择正确读音/字形/词义 ----------------
+  - id: g6v1u2-018
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「五岭逶迤腾细浪」中「逶迤」的读音是（　　）。
+    options:
+      - wēi yí
+      - wěi yí
+      - wēi yǐ
+      - wēi tuó
+    answer: A
+    explanation: 「逶迤」读 wēi yí，形容道路、山脉弯曲绵延的样子。注意「逶」是一声，不要读成 wěi；「迤」读 yí，不要读成 tuó。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-019
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「晋察冀根据地」中「冀」的读音是（　　）。
+    options:
+      - jì
+      - yì
+      - jǐ
+      - jiè
+    answer: A
+    explanation: 「冀」读 jì，是河北省的简称，「晋察冀」是抗日战争时期的一块根据地。不要受「翼」的影响读成 yì，也不要读成 jǐ 或 jiè。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-020
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「瞻仰这鲜红的国旗」中「瞻」的读音是（　　）。
+    options:
+      - zhān
+      - zhǎn
+      - zān
+      - shàn
+    answer: A
+    explanation: 「瞻」读 zhān，是往前或往上看的意思，「瞻仰」就是恭敬地看。注意不要受「赡养」的「赡」影响读成 shàn。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-021
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「憧憬」的读音是（　　）。
+    options:
+      - chōng jǐng
+      - chóng jǐng
+      - tóng jǐng
+      - chōng jǐn
+    answer: A
+    explanation: 「憧憬」读 chōng jǐng，意思是向往。「憧」读 chōng，不读 chóng 或 tóng；「憬」读 jǐng，不读 jǐn。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-022
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「位卑未敢忘忧国」中「卑」的意思是（　　）。
+    options:
+      - 地位低下
+      - 卑鄙无耻
+      - 自卑
+      - 谦卑
+    answer: A
+    explanation: 「位卑」就是地位低下。全句的意思是自己虽然地位低微，也不敢忘记忧念国家，表达的是爱国之情。这里「卑」没有「卑鄙」「自卑」的贬义。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T6 词语辨析 / 选词填空 ----------------
+  - id: g6v1u2-023
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：掩护　掩盖。六班接受了（　　）群众和连队转移的任务。
+    answer: 掩护
+    explanation: 「掩护」是用火力或身体挡住敌人，保护别人；「掩盖」是遮盖、隐瞒。句中说的是保护群众和连队转移，所以用「掩护」，不能用「掩盖」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-024
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：庄严　庄重。这（　　）的宣告，这雄伟的声音，使全场三十万人一齐欢呼起来。
+    answer: 庄严
+    explanation: 「庄严」是庄严肃穆，多形容场面、声音、仪式；「庄重」是端庄稳重，多形容人的神情、举止。句中修饰「宣告」，用「庄严」，这也是课文原文的用词。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-025
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：璀璨　灿烂。国庆节的夜晚，天安门广场上华灯（　　），把夜空照得如同白昼。
+    answer: 璀璨
+    explanation: 「璀璨」形容珠玉、灯光等光彩鲜明，多用于灯火、星光；「灿烂」多形容阳光、笑容、文化。句中写的是华灯，用「璀璨」更准确。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-026
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [idiom-usage]
+    stem: 选词填空：视死如归　贪生怕死。五位壮士（　　），毅然跳下悬崖。
+    answer: 视死如归
+    explanation: 「视死如归」是把死亡看作回家一样，形容不怕死；「贪生怕死」是贪恋生存、害怕死亡。五位壮士英勇跳崖，用「视死如归」；用「贪生怕死」与他们的行为正好相反。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T7 古诗文默写 ----------------
+  - id: g6v1u2-027
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：红军不怕远征难，　　　　。（《七律·长征》）
+    answer: 万水千山只等闲
+    explanation: 这两句总写红军不怕长征的艰难，把万水千山都看作平常事。「等闲」是平常、不放在心上的意思，默写时不要漏掉「只」字。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-028
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：　　　　，大渡桥横铁索寒。（《七律·长征》）
+    answer: 金沙水拍云崖暖
+    explanation: 这一联写长征中的两次战斗：上句写巧渡金沙江后的欢快，下句写飞夺泸定桥的惊险。「崖」是山字旁，不要写成「涯」；「暖」与下句的「寒」相对。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-029
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 七律·长征
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：更喜岷山千里雪，　　　　。（《七律·长征》）
+    answer: 三军过后尽开颜
+    explanation: 「三军」指红军队伍，「尽开颜」是全都笑逐颜开，写红军翻过雪山后的喜悦。默写时「尽」不要写成「进」，「颜」不要写成「严」，也不要漏掉「过后」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T8 句子练习（改写） ----------------
+  - id: g6v1u2-030
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的句子改成被字句：五位壮士把敌人引上了绝路。
+    answer: 敌人被五位壮士引上了绝路。
+    explanation: 把字句改被字句，要交换「把」前后的施事和受事：施事是「五位壮士」，受事是「敌人」。改后用「被」连接，写成「敌人被五位壮士引上了绝路」，「了」保留，句意不变。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-031
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的反问句改成陈述句：这庄严的宣告，这雄伟的声音，难道不让全中国人民的心一齐欢跃起来吗？
+    answer: 这庄严的宣告，这雄伟的声音，让全中国人民的心一齐欢跃起来。
+    explanation: 「难道不……吗」是反问句，表示肯定的意思。改成陈述句要去掉「难道」「吗」，把「不让」改成「让」，句末用句号，原意不变。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  - id: g6v1u2-032
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的句子改成把字句：黑暗被璀璨的灯光驱散了。
+    answer: 璀璨的灯光把黑暗驱散了。
+    explanation: 被字句改把字句，要交换「被」前后的受事和施事：受事是「黑暗」，施事是「璀璨的灯光」。改后用「把」连接，写成「璀璨的灯光把黑暗驱散了」，「了」保留，句意不变。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u2-033
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 灯光
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请写出修改后的句子：读了《灯光》这篇课文，使我深受感动。
+    answer: 读了《灯光》这篇课文，我深受感动。
+    explanation: 病因是缺少主语：「读了《灯光》这篇课文」是状语，「使」又让「我」成了宾语，全句没有主语。删去「使」，让「我」作主语，句子就完整了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T10 字词纠错 ----------------
+  - id: g6v1u2-034
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 开国大典
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有三个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：开国大典那天，天安门广场上红旗招展。毛主席按动电扭，五星红旗徐徐升起。受阅部队昂手挺胸地通过广场，群众欢呼起来，掌声排山到海。
+    answer_blanks: [钮, 首, 倒]
+    answer: 钮；首；倒
+    explanation: 「电扭」应为「电钮」，钮是金字旁，指开关上的按钮；「昂手挺胸」应为「昂首挺胸」，昂首就是抬起头；「排山到海」应为「排山倒海」，倒海是翻倒大海的意思。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v1u2-035
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 口语交际·演讲
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 学校举行「我心中的英雄」演讲比赛，请你为比赛写一段开场白。要求：①用上一个成语；②至少两句话；③语气符合演讲场合。
+    answer: 各位老师、同学们：大家好！英雄，是危难时刻挺身而出的人，也是平凡岗位上默默坚守的人。今天，让我们一起走近心中的英雄，感受他们带给我们的力量，让英雄精神代代相传！
+    explanation: 评分要点：①有称呼和问候，语气符合演讲场合；②点明「英雄」这一主题；③用上一个成语，如「挺身而出」「视死如归」「前仆后继」；④语言连贯、有号召力，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-11T18:00:00
+    created_at: 2026-12-11
