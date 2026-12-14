@@ -13,6 +13,8 @@ import ast
 import io
 import json
 import re
+import shutil
+import subprocess
 import time
 import zipfile
 from datetime import date
@@ -31,6 +33,7 @@ from teacher_tiku.render.docx import UnsupportedAnswerAreaError, render_paper
 from teacher_tiku.selection import selector as selection_scope
 from teacher_tiku.web import app as web_app
 from teacher_tiku.web import create_app
+from teacher_tiku.web import pdf as web_pdf
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_SRC = REPO_ROOT / "data"
@@ -491,7 +494,7 @@ def _fixture_question(
     }
 
 
-def _install_full_bank(data_copy: Path) -> None:
+def _install_full_bank(data_copy: Path, *, surplus: int = 0) -> None:
     """把临时题库换成「题量刚好够」的夹具：让 `POST /paper` 真能一路走到下载。
 
     只改 `tmp_path` 里的 `data_copy`，仓库里的 `data/` 一律不动。
@@ -520,6 +523,28 @@ def _install_full_bank(data_copy: Path) -> None:
             _fixture_question(f"g6v1u1-{index:03d}", "T8", 3, f"第 {index} 道句子练习。")
         )
     questions.append(_fixture_question("g6v1u1-031", "T16", 30, "习作：写一件小事。"))
+    # 题池多留一些同分同型题，才能让随机 seed 真正改变抽到的题目组合。
+    next_id = 32
+    for index in range(1, surplus + 1):
+        questions.append(
+            _fixture_question(
+                f"g6v1u1-{next_id:03d}",
+                "T4",
+                2,
+                f"备用第 {index} 道单项选择题。",
+                options=["甲", "乙", "丙", "丁"],
+            )
+        )
+        next_id += 1
+        questions.append(
+            _fixture_question(
+                f"g6v1u1-{next_id:03d}",
+                "T7",
+                2,
+                f"备用第 {index} 道默写题。",
+            )
+        )
+        next_id += 1
 
     bank = {"schema_version": 1, "grade": 6, "volume": 1, "unit": 1, "questions": questions}
     target = data_copy / "questions" / "grade-6-vol-1" / "unit-1.yaml"
@@ -863,3 +888,204 @@ def test_busy_conversion_shows_hint_instead_of_starting_a_second_one(
     assert "下载 Word 试卷" in html
     assert converter.calls == []
     assert pdf.status_code == 302
+
+
+# --------------------------------------------------------------------------
+# LSYE-43：PDF 转换异常（含 cleanup 阶段）不得把预览页打成 500
+# --------------------------------------------------------------------------
+
+
+class RaisingConverter:
+    """模拟转换器抛异常：Windows 上 soffice 退出后清理 profile 时报 WinError 145。"""
+
+    def __init__(self, *, write_pdf_before_raising: bool = False) -> None:
+        self.write_pdf_before_raising = write_pdf_before_raising
+        self.calls: list[tuple[Path, Path]] = []
+
+    def __call__(self, docx_path: Path, pdf_path: Path) -> bool:
+        self.calls.append((Path(docx_path), Path(pdf_path)))
+        if self.write_pdf_before_raising:
+            Path(pdf_path).write_bytes(b"%PDF-1.4\n% partial\n")
+        raise OSError(145, "目录不是空的")
+
+
+def test_preview_stays_200_and_degrades_when_converter_raises(data_copy, out_dir):
+    converter = RaisingConverter()
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    response = client.get(f"/paper/{paper_id}")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "近似预览，以 Word 文件为准" in html
+    assert "<iframe" not in html
+    assert "下载 Word 试卷" in html
+    assert "Traceback" not in html
+    assert len(converter.calls) == 1
+
+    # 异常之后锁必须已经释放，下一次请求还能再次尝试转换。
+    again = client.get(f"/paper/{paper_id}")
+    assert again.status_code == 200
+    assert len(converter.calls) == 2
+
+    pdf = client.get(f"/paper/{paper_id}/pdf")
+    assert pdf.status_code == 302
+    assert pdf.headers["Location"].endswith(f"/paper/{paper_id}")
+
+
+def test_preview_degrades_even_when_converter_raises_after_writing_pdf(
+    data_copy, out_dir
+):
+    converter = RaisingConverter(write_pdf_before_raising=True)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    response = client.get(f"/paper/{paper_id}")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "近似预览，以 Word 文件为准" in html
+    assert "<iframe" not in html
+    assert not (out_dir / "papers" / f"{paper_id}.pdf").exists()
+
+
+def test_convert_to_pdf_cleanup_failure_does_not_change_result(
+    monkeypatch, tmp_path: Path
+):
+    source = tmp_path / "paper.docx"
+    source.write_bytes(b"docx")
+    target = tmp_path / "out" / "papers" / "paper.pdf"
+
+    created: list[Path] = []
+    real_mkdtemp = web_pdf.tempfile.mkdtemp
+
+    def recording_mkdtemp(*args, **kwargs):
+        path = Path(real_mkdtemp(*args, **kwargs))
+        created.append(path)
+        return str(path)
+
+    monkeypatch.setattr(web_pdf.tempfile, "mkdtemp", recording_mkdtemp)
+    monkeypatch.setattr(web_pdf, "find_soffice", lambda: "soffice")
+
+    def fake_run(command, **kwargs):
+        outdir = Path(command[command.index("--outdir") + 1])
+        profile_arg = next(
+            part for part in command if part.startswith("-env:UserInstallation=")
+        )
+        assert profile_arg.endswith("/profile")
+        profile = outdir / "profile"
+        assert profile.is_dir(), "转换前 profile 目录必须先建好"
+        probe = profile / "write-check.txt"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        (outdir / "paper.pdf").write_bytes(b"%PDF-1.4\n% fake\n")
+        return subprocess.CompletedProcess(command, 0)
+
+    monkeypatch.setattr(web_pdf.subprocess, "run", fake_run)
+
+    real_rmtree = shutil.rmtree
+
+    def failing_rmtree(path, *args, **kwargs):
+        raise OSError(145, "目录不是空的")
+
+    monkeypatch.setattr(web_pdf.shutil, "rmtree", failing_rmtree)
+    try:
+        assert web_pdf.convert_to_pdf(source, target) is True
+    finally:
+        monkeypatch.undo()
+        for path in created:
+            real_rmtree(path, ignore_errors=True)
+
+    assert target.read_bytes().startswith(b"%PDF")
+    assert created, "没有创建临时工作目录"
+    for path in created:
+        assert Path(REPO_ROOT) not in path.parents
+        assert path.parent == tmp_path / "out" / ".tmp"
+
+
+# --------------------------------------------------------------------------
+# LSYE-43：Web 每次生成默认随机 seed；显式 seed 可复现
+# --------------------------------------------------------------------------
+
+
+@pytest.fixture
+def random_client(data_copy: Path, out_dir: Path):
+    _install_full_bank(data_copy, surplus=5)
+    return _app(data_copy, out_dir).test_client()
+
+
+def _payload(out_dir: Path, paper_id: str) -> dict:
+    return json.loads(
+        (out_dir / "papers" / f"{paper_id}.json").read_text(encoding="utf-8")
+    )
+
+
+def _question_ids(payload: dict) -> set[str]:
+    return {
+        question["source_id"]
+        for section in payload["sections"]
+        for question in section["questions"]
+    }
+
+
+def test_two_web_generations_without_seed_use_different_seeds_and_questions(
+    random_client, out_dir: Path
+):
+    first_id = _generated_id(random_client)
+    second_id = _generated_id(random_client)
+    first = _payload(out_dir, first_id)
+    second = _payload(out_dir, second_id)
+
+    assert isinstance(first["seed"], int)
+    assert isinstance(second["seed"], int)
+    assert first["seed"] != second["seed"]
+    assert _question_ids(first) != _question_ids(second)
+
+
+def test_same_explicit_seed_reproduces_identical_paper_json(
+    random_client, out_dir: Path
+):
+    form = {**FULL_FORM, "seed": "20261214"}
+    first_id = _generated_id(random_client, form)
+    second_id = _generated_id(random_client, form)
+
+    first_bytes = (out_dir / "papers" / f"{first_id}.json").read_bytes()
+    second_bytes = (out_dir / "papers" / f"{second_id}.json").read_bytes()
+    assert first_bytes == second_bytes
+    assert _payload(out_dir, first_id)["seed"] == 20261214
+
+
+def test_explicit_seed_via_query_parameter_is_honored(random_client, out_dir: Path):
+    response = random_client.post("/paper?seed=4321", data=FULL_FORM)
+    assert response.status_code in (302, 303), response.data[:400]
+    paper_id = response.headers["Location"].rsplit("/", 1)[-1]
+
+    assert _payload(out_dir, paper_id)["seed"] == 4321
+
+
+def test_preview_shows_seed_of_generated_paper(random_client, out_dir: Path):
+    paper_id = _generated_id(random_client, {**FULL_FORM, "seed": "123456"})
+
+    html = random_client.get(f"/paper/{paper_id}").get_data(as_text=True)
+    assert "本题组 seed：123456" in html
+
+
+def test_invalid_seed_is_explained_in_chinese(random_client, out_dir: Path):
+    response = random_client.post("/paper", data={**FULL_FORM, "seed": "abc"})
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "随机种子" in html
+    assert "整数" in html
+    assert "Traceback" not in html
+    assert _papers(out_dir) == []
+
+
+def test_sample_paper_also_records_a_random_seed_each_time(client, out_dir: Path):
+    first_id = _generate_sample(client)
+    second_id = _generate_sample(client)
+    first = _payload(out_dir, first_id)
+    second = _payload(out_dir, second_id)
+
+    assert isinstance(first["seed"], int)
+    assert isinstance(second["seed"], int)
+    assert first["seed"] != second["seed"]
