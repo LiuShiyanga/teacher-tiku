@@ -241,6 +241,9 @@ def create_app(
             paper_id=paper_id,
             pdf_ready=pdf_path.is_file(),
             degraded=degraded,
+            exam_label=_exam_label(paper),
+            academic_year=paper.academic_year or "—",
+            created_at=_created_at_label(out_root, paper_id),
         )
 
     # ---- GET /paper/<id>/docx：下载（中文文件名不乱码） ----------------
@@ -471,6 +474,19 @@ def _ensure_docx(out_root: Path, paper_id: str, paper: Paper) -> Path:
     if not path.is_file():
         render_paper(paper, path)
     return path
+
+
+def _exam_label(paper: Paper) -> str:
+    return {"midterm": "期中卷", "final": "期末卷"}.get(paper.exam, "示例卷")
+
+
+def _created_at_label(out_root: Path, paper_id: str) -> str:
+    path = _papers_dir(out_root) / f"{paper_id}.json"
+    try:
+        stamp = path.stat().st_mtime
+    except OSError:
+        return "—"
+    return datetime.fromtimestamp(stamp).strftime("%Y-%m-%d %H:%M")
 
 
 def _history(out_root: Path) -> list[dict]:

@@ -1,51 +1,66 @@
 {% extends "base.html" %}
 {% block title %}{{ paper.title }} · 小学语文出卷工具{% endblock %}
 {% block content %}
-<section class="card">
-  <div class="preview-head">
-    <div>
-      <h1>{{ paper.title }}</h1>
-      <p class="meta">{{ paper.grade }} · {{ paper.unit }} · 共 {{ paper.question_count }} 题 · 满分 {{ "%g"|format(paper.total_score) }} 分</p>
+<div class="preview-layout">
+  <div class="paper-column">
+    {% if pdf_ready %}
+    <div class="paper-frame">
+      <div class="skeleton" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <iframe src="/paper/{{ paper_id }}/pdf" title="试卷预览"
+              onload="this.closest('.paper-frame').classList.add('is-loaded')"></iframe>
     </div>
-    <div class="actions">
-      <a class="button primary" href="/paper/{{ paper_id }}/docx">下载 Word 试卷</a>
-      <a class="button secondary" href="/">返回修改</a>
+    {% else %}
+    <div class="alert alert-warn" role="status" aria-live="polite">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <circle cx="10" cy="10" r="7.5"/>
+        <path d="M10 6.4v4.2M10 13.6v.1"/>
+      </svg>
+      <span><strong>近似预览，以 Word 文件为准。</strong>这台电脑上没有可用的 PDF 转换工具，下面按题目内容近似显示卷面；排版细节（字距、格线、分页）请以下载的 Word 文件为准。</span>
     </div>
+    <div class="paper-sheet">
+      <h2>{{ paper.title }}</h2>
+      <p class="sheet-meta">{{ paper.grade }}　{{ paper.unit }}</p>
+      {% if paper.notice %}<p class="sheet-notice">{{ paper.notice }}</p>{% endif %}
+      {% for section in paper.sections %}
+      <h3>{{ section.number }}、{{ section.title }}</h3>
+      {% if section.instruction %}<p class="sheet-instruction">{{ section.instruction }}</p>{% endif %}
+      {% for question in section.questions %}
+      <div class="sheet-question">
+        <p class="stem">{{ question.number }}. {{ question.stem }}<span class="score">（{{ "%g"|format(question.score) }} 分）</span></p>
+        {% for option in question.options %}<p class="option">{{ option }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      {% endfor %}
+    </div>
+    {% endif %}
   </div>
 
-  {% if degraded %}
-  <div class="notice" style="margin-top: 18px;">
-    提示：{% for item in degraded %}{{ item.number }} 题（{{ item.question_type }}）{{ item.note }}{% if not loop.last %}；{% endif %}{% endfor %}。
-  </div>
-  {% endif %}
-
-  {% if not pdf_ready %}
-  <div class="notice notice-warn" style="margin-top: 18px;">
-    <strong>近似预览，以 Word 文件为准。</strong>
-    这台电脑上没有可用的 PDF 转换工具，下面按题目内容近似显示卷面；排版细节（字距、格线、分页）请以下载的 Word 文件为准。
-  </div>
-  {% endif %}
-</section>
-
-{% if pdf_ready %}
-<section class="card preview-frame">
-  <iframe src="/paper/{{ paper_id }}/pdf" title="试卷预览"></iframe>
-</section>
-{% else %}
-<section class="card paper-sheet">
-  <h2>{{ paper.title }}</h2>
-  <p class="sheet-meta">{{ paper.grade }}　{{ paper.unit }}</p>
-  {% if paper.notice %}<p class="sheet-notice">{{ paper.notice }}</p>{% endif %}
-  {% for section in paper.sections %}
-  <h3>{{ section.number }}、{{ section.title }}</h3>
-  {% if section.instruction %}<p class="sheet-instruction">{{ section.instruction }}</p>{% endif %}
-  {% for question in section.questions %}
-  <div class="sheet-question">
-    <p class="stem">{{ question.number }}. {{ question.stem }}<span class="score">（{{ "%g"|format(question.score) }} 分）</span></p>
-    {% for option in question.options %}<p class="option">{{ option }}</p>{% endfor %}
-  </div>
-  {% endfor %}
-  {% endfor %}
-</section>
-{% endif %}
+  <aside class="side" aria-label="试卷操作">
+    <div class="side-card">
+      <h1 class="preview-title">{{ paper.title }}</h1>
+      <div class="side-actions">
+        <a class="button primary block" href="/paper/{{ paper_id }}/docx">下载 Word 试卷</a>
+        <a class="button ghost block" href="/">返回修改</a>
+      </div>
+      <dl class="meta">
+        <div><dt>年级</dt><dd>{{ paper.grade }}</dd></div>
+        <div><dt>卷型</dt><dd>{{ exam_label }}</dd></div>
+        <div><dt>学年</dt><dd>{{ academic_year }}</dd></div>
+        <div><dt>生成时间</dt><dd>{{ created_at }}</dd></div>
+        <div><dt>题量</dt><dd>{{ paper.question_count }} 题</dd></div>
+        <div><dt>满分</dt><dd>{{ "%g"|format(paper.total_score) }} 分</dd></div>
+      </dl>
+      {% if degraded %}
+      <p class="degraded-note">提示：{% for item in degraded %}{{ item.number }} 题（{{ item.question_type }}）{{ item.note }}{% if not loop.last %}；{% endif %}{% endfor %}。</p>
+      {% endif %}
+    </div>
+  </aside>
+</div>
 {% endblock %}

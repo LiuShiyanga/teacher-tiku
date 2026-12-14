@@ -1,35 +1,34 @@
 {% extends "base.html" %}
 {% block title %}这份试卷暂时出不了 · 小学语文出卷工具{% endblock %}
 {% block content %}
-<section class="card">
+<section class="hero">
   <h1>这份试卷暂时出不了，还差一些题</h1>
-  <p class="lede">按「{{ scope_label }}」组卷时，下面这些题还不够，所以没有生成缺题的卷子。补齐后就能正常生成。</p>
+  <p>按「{{ scope_label }}」组卷时，下面这些题还不够，所以没有生成缺题的卷子。补齐后就能正常生成。</p>
+</section>
 
-  <table>
-    <thead>
-      <tr>
-        <th>部分</th>
-        <th>题型</th>
-        <th>需要</th>
-        <th>命中</th>
-        <th>还差</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for gap in gaps %}
-      <tr>
-        <td>{{ gap.section_title }}</td>
-        <td>{{ gap.type_name }}（{{ gap.type_code }}）</td>
-        <td>{{ gap.needed }} 道</td>
-        <td>{{ gap.available }} 道</td>
-        <td class="gap-missing">还差 {{ gap.missing }} 道</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<section class="card">
+  <div class="missing-summary" role="status" aria-live="polite">
+    <span class="missing-count">{{ gaps|length }}</span>
+    <span class="missing-label">类题还差一些，补齐后再生成</span>
+  </div>
 
-  <p class="hint">请联系维护者补题：把上面缺的题型补进对应单元，补齐后再生成；也可以先把范围改成题目已经齐的单元。</p>
-  <div class="actions" style="margin-top: 20px;">
+  <ul class="gap-list">
+    {% for gap in gaps %}
+    <li class="gap-item">
+      <div class="gap-name">{{ gap.type_name }}<span class="code-chip">{{ gap.type_code }}</span></div>
+      <div class="gap-count">已命中 <strong>{{ gap.available }}</strong> / 需要 {{ gap.needed }}</div>
+      <div class="gap-bar">
+        <div class="progress" role="img" aria-label="已命中 {{ gap.available }} 道，需要 {{ gap.needed }} 道">
+          <span style="width: {{ (gap.available / gap.needed * 100)|round(0)|int }}%"></span>
+        </div>
+        <span class="gap-short">还差 {{ gap.missing }} 道</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <div class="missing-foot">
+    <p class="hint">请联系维护者补题：把上面缺的题型补进对应单元，补齐后再生成；也可以先把范围改成题目已经齐的单元。</p>
     <a class="button primary" href="{{ back_url }}">返回修改</a>
   </div>
 </section>
