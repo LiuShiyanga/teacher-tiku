@@ -153,11 +153,11 @@ def test_t2_each_blank_has_pinyin_above_its_own_tianzige(repo, tmp_path: Path):
             ]
             pairs.append((text, len(grids)))
 
-    assert [text for text, _ in pairs] == t2.pinyin_hints, "每个空的拼音顺序与内容必须逐字一致"
-    assert [grids for _, grids in pairs] == [len(word) for word in t2.answer_blanks], (
-        "每个空的拼音正下方必须是该词逐字的田字格"
-    )
-    assert sum(grids for _, grids in pairs) == sum(
+    # LSYE-37：一个音节一列、一列一个田字格（逐字对齐），不再是「整词拼音跨几个格」。
+    expected = [syllable for hint in t2.pinyin_hints for syllable in hint.split()]
+    assert [text for text, _ in pairs] == expected, "每个音节的顺序与内容必须逐字一致"
+    assert all(grids == 1 for _, grids in pairs), "每个拼音格正下方必须正好一个田字格"
+    assert len(pairs) == sum(
         len(word) for word in t2.answer_blanks
     ), "每个字一个田字格，格数必须等于答案字数"
 
@@ -202,7 +202,9 @@ def test_all_bank_t2_questions_render_every_blank(repo, tmp_path: Path):
         for text in _cell_texts(table.findall(f"{W}tr")[0])
         if text
     ]
-    expected = [hint for question in t2s for hint in question.pinyin_hints]
+    expected = [
+        syllable for question in t2s for hint in question.pinyin_hints for syllable in hint.split()
+    ]
     assert pinyin == expected
     assert sum(_nested_grids(table) for table in _t2_blocks(root)) == sum(
         len(word) for question in t2s for word in question.answer_blanks
