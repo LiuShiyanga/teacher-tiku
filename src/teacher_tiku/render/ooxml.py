@@ -242,7 +242,11 @@ def set_row_cant_split(row: object) -> None:
 def set_row_exact_height(
     row: object, height_cm: float, *, cant_split: bool = True
 ) -> None:
-    """固定行高（`w:trHeight` EXACTLY）；`cantSplit` 保证一行不被跨页切开。"""
+    """固定行高（`w:trHeight` EXACTLY）；`cantSplit` 保证一行不被跨页切开。
+
+    卷面表格自 LSYE-41 起一律用 `set_row_at_least_height`：Word 会按 `exact` 裁剪
+    行内容与边框。本函数仅为通用工具保留，卷面渲染不得调用。
+    """
     if cant_split:
         set_row_cant_split(row)
     row.height = Cm(height_cm)  # type: ignore[attr-defined]

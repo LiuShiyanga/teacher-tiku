@@ -44,6 +44,14 @@ _IDENTITY_ROW_CM = 0.8
 # 田字格、四线三格、答题横线的线宽（eighth pt）：0.75pt，打印后可见且不糊。
 _GRID_LINE_EIGHTH_PT = 6
 
+# 单元格四边（`tcBorders`）的显式清单；表格行高改成 `atLeast` 后，边框必须写死在
+# 每个格子上，Word 不再依赖继承或补默认边（LSYE-41）。
+_CELL_BORDER_SIDES: tuple[str, ...] = ("top", "left", "bottom", "right")
+
+# 表格文字固定行距（卷式规格 §6 表格文字 16pt）：`atLeast` 行高下内容不得超过行高，
+# 否则 0.6cm/0.8cm 的表格行会被文字撑高、版式漂移。
+_TABLE_TEXT_LINE_PT = 16.0
+
 # 作答区在提示文案里的名字（`area_label` 用；与 `AnswerArea` 一一对应）。
 _AREA_LABELS: dict[AnswerArea, str] = {
     AnswerArea.NONE: "无作答区",
@@ -130,7 +138,9 @@ def render_paper(
         _write_section(document, paper_section, layout)
     _write_footer(document, layout)
     # Word 要求正文以段落收尾；这道空段落也让「最后一题」的表格不顶到分节符。
-    document.add_paragraph()
+    # 压到 1pt：表格行高改 atLeast 后最后一行更贴近页底，默认 12pt 空段落会把
+    # 末尾多挤出一张只有页眉/页脚的空白页（LSYE-41 实测）。
+    _shrink_paragraph(document.add_paragraph())
 
     target = Path(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -332,14 +342,21 @@ def _write_score_box(document: object, paper: Paper, layout: Layout) -> None:
 
     for row_index, texts in enumerate(rows_text):
         row = table.rows[row_index]
-        ooxml.set_row_exact_height(row, layout.score_box_row_cm, cant_split=True)
+        ooxml.set_row_at_least_height(row, layout.score_box_row_cm, cant_split=True)
         for column_index, text in enumerate(texts):
             cell = row.cells[column_index]
+            # 每个格子四边显式写出：最后一行 bottom / 最后一列 right 在 Word 里也不丢。
+            ooxml.set_cell_borders(
+                cell,
+                drawn=_CELL_BORDER_SIDES,
+                size_eighth_pt=layout.score_box_line_eighth_pt,
+            )
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
             paragraph = cell.paragraphs[0]
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             paragraph.paragraph_format.space_before = Pt(0)
             paragraph.paragraph_format.space_after = Pt(0)
+            paragraph.paragraph_format.line_spacing = Pt(_TABLE_TEXT_LINE_PT)
             if not text:
                 continue
             ooxml.add_run(
@@ -358,13 +375,16 @@ def _write_identity_row(document: object, layout: Layout) -> None:
     ooxml.set_fixed_table_layout(identity, _IDENTITY_WIDTHS_CM)
     ooxml.set_table_borders(identity, drawn=())
     row = identity.rows[0]
-    ooxml.set_row_exact_height(row, _IDENTITY_ROW_CM, cant_split=True)
+    ooxml.set_row_at_least_height(row, _IDENTITY_ROW_CM, cant_split=True)
 
     for index, label in enumerate(("班级：", "姓名：", "学号：")):
         label_cell = row.cells[index * 2]
         label_cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.BOTTOM
+        ooxml.set_cell_borders(label_cell, drawn=())
+        label_paragraph = label_cell.paragraphs[0]
+        label_paragraph.paragraph_format.line_spacing = Pt(_TABLE_TEXT_LINE_PT)
         ooxml.add_run(
-            label_cell.paragraphs[0],
+            label_paragraph,
             label,
             east_asia=layout.font_body,
             latin=layout.font_body_latin,
@@ -372,6 +392,7 @@ def _write_identity_row(document: object, layout: Layout) -> None:
         )
         blank_cell = row.cells[index * 2 + 1]
         blank_cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.BOTTOM
+        _shrink_paragraph(blank_cell.paragraphs[0])
         ooxml.set_cell_borders(
             blank_cell, drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
         )
@@ -902,16 +923,18 @@ def _add_answer_lines(
     """答题横线：一张单列表格，逐行一个 `w:tr`，每行只画下边框（ADR 0001 §8.2）。
 
     「不用下划线空格串」的原因见 §7.1；多行时相邻行的下边框就是连续横线，
-    行高 0.9cm 固定（`w:trHeight w:hRule="exact"`），行间不叠加间距。
+    行高 0.9cm 最小行高（`w:trHeight w:hRule="atLeast"`，LSYE-41），行间不叠加间距。
     """
     width = layout.content_width_cm if width_cm is None else width_cm
     line_table = container.add_table(rows=count, cols=1)  # type: ignore[attr-defined]
     ooxml.set_fixed_table_layout(line_table, [width])
     ooxml.set_table_borders(line_table, drawn=())
     for row in line_table.rows:
-        ooxml.set_row_exact_height(row, layout.answer_line_cm, cant_split=True)
+        ooxml.set_row_at_least_height(row, layout.answer_line_cm, cant_split=True)
+        cell = row.cells[0]
+        _shrink_paragraph(cell.paragraphs[0])
         ooxml.set_cell_borders(
-            row.cells[0], drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
+            cell, drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
         )
     # 作答区整块跟着题干走：除最后一行外，每行的段落都 keepNext 到下一行，
     # 避免「题干在上一页、作答横线在下一页」被分页切开（§8 分页规则 2）。
@@ -958,8 +981,23 @@ def _add_pinyin_grid(
     ooxml.set_table_borders(
         grid, drawn=("top", "insideH"), size_eighth_pt=_GRID_LINE_EIGHTH_PT
     )
-    for grid_row in grid.rows:
-        ooxml.set_row_exact_height(grid_row, layout.pinyin_row_cm, cant_split=True)
+    grid_rows = list(grid.rows)
+    for row_index, grid_row in enumerate(grid_rows):
+        ooxml.set_row_at_least_height(grid_row, layout.pinyin_row_cm, cant_split=True)
+        cell = grid_row.cells[0]
+        _shrink_paragraph(cell.paragraphs[0])
+        # 单元格级也显式写四边：第 0 行 top、前三行 bottom 为实线，其余 none。
+        drawn = tuple(
+            side
+            for side, visible in (
+                ("top", row_index == 0),
+                ("bottom", row_index < len(grid_rows) - 1),
+            )
+            if visible
+        )
+        ooxml.set_cell_borders(
+            cell, drawn=drawn, size_eighth_pt=_GRID_LINE_EIGHTH_PT
+        )
 
 
 def _add_essay_grid(container: object, layout: Layout) -> None:
@@ -989,11 +1027,16 @@ def _add_essay_grid(container: object, layout: Layout) -> None:
 
     last_index = len(grid.rows) - 1
     for index, row in enumerate(grid.rows):
-        ooxml.set_row_exact_height(row, layout.essay_cell_cm, cant_split=True)
-        if index == last_index:
-            continue
+        ooxml.set_row_at_least_height(row, layout.essay_cell_cm, cant_split=True)
         for cell in row.cells:
-            cell.paragraphs[0].paragraph_format.keep_with_next = True
+            _shrink_paragraph(cell.paragraphs[0])
+            ooxml.set_cell_borders(
+                cell,
+                drawn=_CELL_BORDER_SIDES,
+                size_eighth_pt=layout.essay_line_eighth_pt,
+            )
+            if index != last_index:
+                cell.paragraphs[0].paragraph_format.keep_with_next = True
 
 
 def _shrink_paragraph(paragraph: object) -> None:
