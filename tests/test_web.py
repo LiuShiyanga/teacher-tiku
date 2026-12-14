@@ -9,16 +9,27 @@ PDF 转换用注入的替身，测试不依赖本机是否装 LibreOffice。
 
 from __future__ import annotations
 
+import ast
+import io
 import json
 import re
 import time
+import zipfile
+from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
 
 import pytest
+import yaml
 from docx import Document
 
+from teacher_tiku.assembly.paper import read_paper_json
 from teacher_tiku.cli.main import build_parser
+from teacher_tiku.data.sample import SampleDataError
+from teacher_tiku.models.enums import PaperType
+from teacher_tiku.render.docx import UnsupportedAnswerAreaError, render_paper
+from teacher_tiku.selection import selector as selection_scope
+from teacher_tiku.web import app as web_app
 from teacher_tiku.web import create_app
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -200,6 +211,8 @@ def test_midterm_with_real_data_shows_chinese_gap_list(client, out_dir: Path):
     assert "还差" in html
     assert "请联系维护者补题" in html
     assert "返回修改" in html
+    # 题型编码是维护者的内部编号：页面上要写明，别让老师以为 T13 是题目的一部分。
+    assert "维护者编号 T13" in html
     assert "Traceback" not in html
     assert _papers(out_dir) == []
 
@@ -428,6 +441,7 @@ def test_create_app_registers_expected_routes(data_copy: Path, out_dir: Path):
     rules = {rule.rule for rule in app.url_map.iter_rules()}
     assert {
         "/",
+        "/scope",
         "/paper",
         "/sample-paper",
         "/paper/<paper_id>",
@@ -435,3 +449,413 @@ def test_create_app_registers_expected_routes(data_copy: Path, out_dir: Path):
         "/paper/<paper_id>/pdf",
         "/papers",
     } <= rules
+
+
+# --------------------------------------------------------------------------
+# 主路径与等价性（LSYE-32 整改）：真实表单 → 组卷 → 预览 → 下载
+# --------------------------------------------------------------------------
+
+# 夹具卷：三部分合计 100 分，题型都落在渲染器已支持的作答区里。
+FULL_FORM = {
+    "grade_volume": "6-1",
+    "exam": "midterm",
+    "academic_year": "2026-2027",
+    "units": "1",
+}
+
+
+def _fixture_question(
+    qid: str, type_code: str, score: int, stem: str, *, options: list[str] | None = None
+) -> dict:
+    return {
+        "id": qid,
+        "grade": 6,
+        "volume": 1,
+        "unit": 1,
+        "lesson": "草原",
+        "paper_types": ["midterm"],
+        "type_code": type_code,
+        "knowledge_points": ["pinyin-tone"],
+        "stem": stem,
+        "options": list(options or []),
+        "answer": "示例答案",
+        "explanation": "示例解析",
+        "difficulty": "easy",
+        "score": score,
+        "source": "own",
+        "review_status": "approved",
+    }
+
+
+def _install_full_bank(data_copy: Path) -> None:
+    """把临时题库换成「题量刚好够」的夹具：让 `POST /paper` 真能一路走到下载。
+
+    只改 `tmp_path` 里的 `data_copy`，仓库里的 `data/` 一律不动。
+    """
+    questions: list[dict] = []
+    for index in range(1, 11):
+        questions.append(
+            _fixture_question(
+                f"g6v1u1-{index:03d}",
+                "T4",
+                2,
+                f"第 {index} 道单项选择题。",
+                options=["甲", "乙", "丙", "丁"],
+            )
+        )
+    for index in range(11, 16):
+        questions.append(
+            _fixture_question(f"g6v1u1-{index:03d}", "T7", 2, f"第 {index} 道默写题。")
+        )
+    for index in range(16, 21):
+        questions.append(
+            _fixture_question(f"g6v1u1-{index:03d}", "T6", 2, f"第 {index} 道选词填空题。")
+        )
+    for index in range(21, 31):
+        questions.append(
+            _fixture_question(f"g6v1u1-{index:03d}", "T8", 3, f"第 {index} 道句子练习。")
+        )
+    questions.append(_fixture_question("g6v1u1-031", "T16", 30, "习作：写一件小事。"))
+
+    bank = {"schema_version": 1, "grade": 6, "volume": 1, "unit": 1, "questions": questions}
+    target = data_copy / "questions" / "grade-6-vol-1" / "unit-1.yaml"
+    target.write_text(
+        yaml.safe_dump(bank, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    profile = {
+        "schema_version": 1,
+        "profiles": [
+            {
+                "id": "fixture-g6v1-midterm",
+                "grade": 6,
+                "volume": 1,
+                "exam": "midterm",
+                "total_score": 100,
+                "time_minutes": 90,
+                "notice": "夹具卷，仅供测试。",
+                "default_units": [1],
+                "sections": [
+                    {
+                        "key": "accumulate",
+                        "title": "积累与运用",
+                        "score": 40,
+                        "items": [
+                            {"type_code": "T4", "count": 10, "score": 2},
+                            {"type_code": "T7", "count": 5, "score": 2},
+                            {"type_code": "T6", "count": 5, "score": 2},
+                        ],
+                    },
+                    {
+                        "key": "reading",
+                        "title": "阅读",
+                        "score": 30,
+                        "items": [{"type_code": "T8", "count": 10, "score": 3}],
+                    },
+                    {
+                        "key": "expression",
+                        "title": "表达",
+                        "score": 30,
+                        "items": [{"type_code": "T16", "count": 1, "score": 30}],
+                    },
+                ],
+            }
+        ],
+    }
+    (data_copy / "config" / "paper-profiles.yaml").write_text(
+        yaml.safe_dump(profile, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+@pytest.fixture
+def full_client(data_copy: Path, out_dir: Path):
+    _install_full_bank(data_copy)
+    return _app(data_copy, out_dir).test_client()
+
+
+def _generated_id(client, form=None, path="/paper") -> str:
+    response = client.post(path, data=form or FULL_FORM)
+    assert response.status_code in (302, 303), response.data[:600]
+    return response.headers["Location"].rsplit("/", 1)[-1]
+
+
+def test_real_form_submission_reaches_preview_and_download(full_client, out_dir: Path):
+    paper_id = _generated_id(full_client)
+
+    stored = out_dir / "papers" / f"{paper_id}.json"
+    assert stored.is_file()
+    payload = json.loads(stored.read_text(encoding="utf-8"))
+    assert payload["academic_year"] == "2026-2027"
+    assert "2026-2027学年" in payload["title"]
+    assert payload["exam"] == "midterm"
+
+    preview = full_client.get(f"/paper/{paper_id}")
+    assert preview.status_code == 200
+    assert "2026-2027学年" in preview.get_data(as_text=True)
+
+    download = full_client.get(f"/paper/{paper_id}/docx")
+    assert download.status_code == 200
+    assert "wordprocessingml" in download.headers["Content-Type"]
+    document = Document(io.BytesIO(download.data))
+    assert document.paragraphs
+
+
+def test_downloaded_docx_equals_direct_render_of_the_same_paper(
+    full_client, out_dir: Path, tmp_path: Path
+):
+    """等价测试：`GET /paper/<id>/docx` 必须是 `render_paper` 对同一份 Paper 的产物。
+
+    逐部件比较（含 `word/document.xml`），不是「看起来差不多」。
+    """
+    paper_id = _generated_id(full_client)
+    paper = read_paper_json(out_dir / "papers" / f"{paper_id}.json")
+    direct = render_paper(paper, tmp_path / "direct.docx")
+
+    downloaded = full_client.get(f"/paper/{paper_id}/docx").data
+    with (
+        zipfile.ZipFile(direct) as expected,
+        zipfile.ZipFile(io.BytesIO(downloaded)) as actual,
+    ):
+        assert sorted(expected.namelist()) == sorted(actual.namelist())
+        for name in sorted(expected.namelist()):
+            assert expected.read(name) == actual.read(name), name
+
+
+# --------------------------------------------------------------------------
+# 学年：不预填死年份，按当前日期推导、显示、可改，请求必须显式带上
+# --------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("today", "expected"),
+    [
+        (date(2026, 12, 14), "2026-2027"),  # 秋季学期 → 当年开始
+        (date(2027, 3, 1), "2026-2027"),  # 春季学期 → 上一年开始
+        (date(2027, 9, 1), "2027-2028"),
+    ],
+)
+def test_home_academic_year_default_derives_from_today(
+    data_copy: Path, out_dir: Path, today: date, expected: str
+):
+    app = create_app(
+        data_dir=data_copy,
+        out_dir=out_dir,
+        pdf_converter=RecordingConverter(succeed=False),
+        today=today,
+    )
+    html = app.test_client().get("/").get_data(as_text=True)
+    assert f'value="{expected}"' in html
+    assert "默认是当前学年" in html
+
+
+def test_missing_academic_year_is_required_not_silently_filled(client, out_dir: Path):
+    data = {**MIDTERM_FORM}
+    data.pop("academic_year")
+    response = client.post("/paper", data=data)
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "学年" in html
+    assert "2025-2026" in html  # 仍然给出写法示例，而不是自己填一个
+    assert "Traceback" not in html
+    assert _papers(out_dir) == []
+
+
+# --------------------------------------------------------------------------
+# 已支持范围：只有 selection 一处真相
+# --------------------------------------------------------------------------
+
+
+def test_exam_choices_are_derived_from_selection_scope(
+    data_copy: Path, out_dir: Path, monkeypatch
+):
+    monkeypatch.setattr(selection_scope, "V1_PAPER_TYPES", frozenset({PaperType.MIDTERM}))
+    html = _app(data_copy, out_dir).test_client().get("/").get_data(as_text=True)
+
+    assert 'value="midterm"' in html
+    assert 'value="final"' not in html
+
+
+def test_grade_volume_choices_are_derived_from_selection_scope(
+    data_copy: Path, out_dir: Path, monkeypatch
+):
+    monkeypatch.setattr(selection_scope, "V1_GRADES", frozenset({5, 6}))
+    html = _app(data_copy, out_dir).test_client().get("/").get_data(as_text=True)
+
+    assert "五年级上" in html
+    assert "六年级下" in html
+
+
+# --------------------------------------------------------------------------
+# 错误分支：每种失败都要有中文页面、不落盘
+# --------------------------------------------------------------------------
+
+
+def test_grade_outside_v1_is_rejected_in_chinese(client, out_dir: Path):
+    response = client.post("/paper", data={**MIDTERM_FORM, "grade_volume": "5-1"})
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "只支持六年级" in html
+    assert "生成试卷" in html  # 回到表单可以改
+    assert "Traceback" not in html
+    assert _papers(out_dir) == []
+
+
+def test_six_down_without_curriculum_shows_data_gap(client, out_dir: Path):
+    response = client.post("/paper", data={**MIDTERM_FORM, "grade_volume": "6-2"})
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "教材目录" in html
+    assert "Traceback" not in html
+    assert _papers(out_dir) == []
+
+
+def test_broken_profile_is_reported_in_chinese_without_output(data_copy: Path, out_dir: Path):
+    profiles = data_copy / "config" / "paper-profiles.yaml"
+    text = profiles.read_text(encoding="utf-8")
+    # 六上期中：T4 题量 6 → 5，部分分值就不再等于 30，配比自相矛盾。
+    text = text.replace(
+        "{type_code: T4, count: 6, score: 2}", "{type_code: T4, count: 5, score: 2}", 1
+    )
+    profiles.write_text(text, encoding="utf-8", newline="\n")
+
+    response = _app(data_copy, out_dir).test_client().post("/paper", data=MIDTERM_FORM)
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "配比" in html
+    assert "Traceback" not in html
+    assert _papers(out_dir) == []
+
+
+def test_sample_data_error_is_explained_in_chinese(client, out_dir: Path, monkeypatch):
+    def boom(*args, **kwargs):
+        raise SampleDataError("样例数据坏了")
+
+    monkeypatch.setattr(web_app, "load_sample_paper", boom)
+    response = client.post("/sample-paper")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "示例卷" in html
+    assert "Traceback" not in html
+    assert _papers(out_dir) == []
+
+
+# --------------------------------------------------------------------------
+# 产物落盘：渲染失败不许留「点进去就 400」的幽灵记录
+# --------------------------------------------------------------------------
+
+
+def test_render_failure_leaves_no_json_and_no_history_entry(
+    client, out_dir: Path, monkeypatch
+):
+    def boom(paper, path, *args, **kwargs):
+        raise UnsupportedAnswerAreaError("这份卷子里有题目的作答区还没有排版支持排版")
+
+    monkeypatch.setattr(web_app, "render_paper", boom)
+    response = client.post("/sample-paper")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 400
+    assert "作答区" in html
+    assert _papers(out_dir) == []
+    papers_dir = out_dir / "papers"
+    assert not (papers_dir.is_dir() and any(papers_dir.glob("*.docx")))
+
+    history = client.get("/papers").get_data(as_text=True)
+    assert SAMPLE_TITLE not in history
+
+
+# --------------------------------------------------------------------------
+# 硬规则：web/ 是界面层，不得碰 Word / OOXML
+# --------------------------------------------------------------------------
+
+
+def test_web_layer_does_not_import_docx_or_lxml(repo_root: Path):
+    web_dir = repo_root / "src" / "teacher_tiku" / "web"
+    forbidden = {"docx", "lxml"}
+    offenders: list[str] = []
+    for path in web_dir.rglob("*.py"):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Import):
+                modules = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                modules = [node.module]
+            else:
+                continue
+            for module in modules:
+                if module.split(".")[0] in forbidden:
+                    offenders.append(f"{path.name} → {module}")
+    assert offenders == [], offenders
+
+
+def test_vendored_htmx_documents_version_source_and_license():
+    readme = REPO_ROOT / "src" / "teacher_tiku" / "web" / "static" / "README.md"
+    text = readme.read_text(encoding="utf-8")
+
+    assert "htmx" in text.lower()
+    assert "1.9.12" in text
+    assert "https://" in text
+    assert "BSD-2" in text
+
+
+# --------------------------------------------------------------------------
+# 本机形态：同源校验与非回环地址告警
+# --------------------------------------------------------------------------
+
+
+def test_cross_origin_form_post_is_rejected(client, out_dir: Path):
+    response = client.post("/sample-paper", headers={"Origin": "http://192.168.1.9:8000"})
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 403
+    assert "来源" in html
+    assert _papers(out_dir) == []
+
+
+def test_same_origin_form_post_is_allowed(client):
+    response = client.post("/sample-paper", headers={"Origin": "http://localhost"})
+
+    assert response.status_code in (302, 303)
+
+
+def test_non_loopback_host_warns_about_exposure():
+    from teacher_tiku.cli.main import exposure_warning
+
+    assert exposure_warning("127.0.0.1") is None
+    assert exposure_warning("localhost") is None
+    assert exposure_warning("::1") is None
+
+    warning = exposure_warning("0.0.0.0")
+    assert warning is not None
+    assert "局域网" in warning
+    assert "鉴权" in warning
+
+
+def test_busy_conversion_shows_hint_instead_of_starting_a_second_one(
+    data_copy: Path, out_dir: Path
+):
+    """soffice 转换要几十秒：已经有转换在跑时，第二次预览不排队、不重复起进程。"""
+    converter = RecordingConverter(succeed=True)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    assert web_app._PDF_LOCK.acquire(blocking=False)
+    try:
+        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+        pdf = client.get(f"/paper/{paper_id}/pdf")
+    finally:
+        web_app._PDF_LOCK.release()
+
+    assert "正在转换" in html
+    assert "下载 Word 试卷" in html
+    assert converter.calls == []
+    assert pdf.status_code == 302
