@@ -324,8 +324,8 @@ def test_essay_grid_is_20_by_23_with_cant_split(tmp_path: Path) -> None:
     for row_index, row in enumerate(grid.findall(f"{W}tr")):
         assert row.find(f"{W}trPr/{W}cantSplit") is not None, f"第 {row_index + 1} 行缺 cantSplit"
         height = row.find(f"{W}trPr/{W}trHeight")
-        assert height is not None, "作文格每行都要固定行高"
-        assert height.get(f"{W}hRule") == "exact"
+        assert height is not None, "作文格每行都要有最小行高"
+        assert height.get(f"{W}hRule") == "atLeast", "作文格行高用 atLeast，防 Word 裁边"
         assert abs(int(height.get(f"{W}val", "0")) - 454) <= 2, "§7.5 单格 0.8cm = 454 twips"
         for cell in row.findall(f"{W}tc"):
             width = cell.find(f"{W}tcPr/{W}tcW")

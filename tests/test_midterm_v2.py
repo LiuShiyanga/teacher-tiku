@@ -337,7 +337,7 @@ def test_midterm_reading_has_eight_subquestions_and_three_materials(repo, tmp_pa
         assert 2 <= len(rows) <= 3, f"第 {question.number} 题作答区应 2–3 行，实测 {len(rows)}"
         for row in rows:
             height = row.find(f"{W}trPr/{W}trHeight")
-            assert height is not None and height.get(f"{W}hRule") == "exact"
+            assert height is not None and height.get(f"{W}hRule") == "atLeast"
             assert abs(int(height.get(f"{W}val", "0")) - 510) <= 2
 
 
