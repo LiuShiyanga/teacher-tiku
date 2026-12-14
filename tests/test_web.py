@@ -1069,6 +1069,15 @@ def test_convert_to_pdf_real_libreoffice_smoke(tmp_path: Path):
     assert target.read_bytes().startswith(b"%PDF")
 
 
+def test_find_soffice_returns_none_when_no_candidate_exists(monkeypatch):
+    """缺 LibreOffice 时必须老老实实返回 None，不能在 Linux 上抛 TypeError。"""
+    monkeypatch.setattr(web_pdf.shutil, "which", lambda name: None)
+    monkeypatch.setattr(web_pdf, "_windows_candidates", lambda: [])
+    monkeypatch.setattr(web_pdf, "_LINUX_CANDIDATES", ("/nonexistent/soffice",))
+
+    assert web_pdf.find_soffice() is None
+
+
 # --------------------------------------------------------------------------
 # LSYE-43：Web 每次生成默认随机 seed；显式 seed 可复现
 # --------------------------------------------------------------------------
