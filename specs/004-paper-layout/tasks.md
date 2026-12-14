@@ -29,14 +29,23 @@
 
 ## Phase 3：US2 实现（GREEN）
 
-- [x] T007 [US2] `render/docx.py`：作文格 20×19（§7.5）、`cantSplit`、
+- [x] T007 [US2] `render/docx.py`：作文格 20×23（§7.5，460 格）、`cantSplit`、
   题干 `keepNext` 连到格子、整块换页不切断
 
 ## Phase 4：US3 实现（GREEN）
 
 - [x] T008 [US3] `render/docx.py`：卷头得分框表格（题号/得分/阅卷人，期中/期末默认开）
-- [ ] T009 [US3] 密封线：**未完成**（需要在规格里定「页眉竖排表格 vs 文本框」），
-  issue 里明确标注，不写「已支持」
+- [x] T009 [US3] 密封线：LSYE-38 定稿为「文本框唯一例外」——锚定页面的竖排文本框，挂在
+  页眉上每页 1 条；实现见 T014，规格例外写进 `docs/卷式规格.md` §2/§7
+
+### 追加（LSYE-38）：密封线 + 三项口径定稿
+
+- [x] T013 写失败测试 `tests/test_seal_line.py`（先红）：每页 1 个页面锚定文本框、整包只 1 处
+  `w:drawing`/`wps:txbx`、开/关密封线版心逐项相同、文本框内容不含题库数据、两次渲染 sha256
+- [x] T014 实现：`render/ooxml.py` 的 `add_page_anchored_text_box()`（全仓唯一拼 `w:drawing`
+  的地方）+ `render/docx.py::_write_seal_line()` + `Layout` 密封线参数
+- [x] T015 文档口径定稿：`docs/卷式规格.md` §2（实现方式）/§5.2（T13 暂定 2–12）/§7（文本框
+  唯一例外）/§7.2（拼音 12pt、按版心自动排布）/§7.5（460 格 20×23）；`plan.md` 记录三项决定
 
 ## Phase 5：验收
 
@@ -55,4 +64,6 @@ T010–T012 最后。
 - 材料正文 12pt / 固定 22pt 按 `docs/卷式规格.md` §6（issue 正文的 10.5pt 与规格冲突，
   已在 issue 指出，不改规格）。
 - 得分框按 issue 的表格形态（§2 的「得分：+ 2.5cm 横线」待合并后补规格）。
-- 不改 `data/`、`web/`、`specs/003-*`、`AGENTS.md`、`README.md`、`docs/卷式规格.md`。
+- 不改 `data/`、`web/`、`specs/003-*`、`AGENTS.md`、`README.md`。
+- LSYE-38 起允许改 `docs/卷式规格.md` §2/§5/§7：密封线例外、T13 暂定区间、作文格 460 格、
+  §7.2 拼音口径——都是本轮已定稿的口径，不新建 ADR。

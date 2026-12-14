@@ -33,7 +33,21 @@
   本 feature 按 issue 的**表格**实现（期中期初期中/期末默认开），并在 issue 里指出
   §2 需要补一次规格；实现前已把冲突写在这里，不擅改 `docs/`。
 - 密封线：§2 要求页面最左侧每页竖排（0.8cm，左页边距 2.8cm），§7 又禁止文本框/浮动对象。
-  两者要一起定「用页眉竖排表格还是允许文本框」，本 feature **不做**，issue 里标「未完成」。
+  产品主人 2026-12-14 定下「文本框唯一例外」方案（LSYE-38），已实现，例外写进 §7。
+
+## 本轮定稿口径（LSYE-38，产品主人 2026-12-14 答复「按照你的建议来」）
+
+1. **密封线 = 文本框唯一例外**：允许用**锚定到页面**的文本框（无边框、无填充、`vert270`
+   竖排）实现页面最左侧 0.8cm 密封线，挂在**页眉**段落上，所以每页都有且只有 1 条。这是
+   全仓**唯一**允许的浮动对象，其它场景仍禁止文本框/形状。例外写进 `docs/卷式规格.md` §7，
+   实现方式写进 §2。实测：开/关密封线的页面尺寸、页边距、每张表列宽总和逐项相同
+   （版心仍 17.0cm = 9638 twips），密封带落在左页边距内，不挤窄正文。
+2. **T13 单项分值区间暂定 2–12**：第七单元还有两道「1 题 = 1 篇」的旧粒度 T13（12 / 10 分），
+   区间要同时容纳新旧粒度；**等第七单元阅读题按篇拆成小题后，收回 2–4**（写进 §5.2）。
+3. **作文格定稿 460 格（20 列 × 23 行）**：25 行会把格子挤到下一页、题干与格分页，所以取
+   23 行（写进 §7.5）；将来要更多格另开「续页作文格」issue，不在本规格里扩。
+
+不新建 ADR：这不是换栈，是版式口径定稿。
 
 ## Constitution Check
 
@@ -68,6 +82,11 @@ uv run ruff check .
 | `test_essay_prompt_is_kept_with_grid` | 题干 `keepNext`、题干在格子之前 | US2 |
 | `test_score_box_lists_sections` | 卷头表格含题号/得分/阅卷人和各部分序号 | US3 |
 | `test_two_renders_have_identical_sha256` | 同一 `Paper` 两次渲染 sha256 相同 | 硬约束 |
+| `test_midterm_renders_one_seal_box_used_by_every_page` | 唯一 default 页眉里只有 1 个页面锚定文本框，正文 0 个浮动对象 | LSYE-38 |
+| `test_every_rendered_page_carries_the_seal_line` | LibreOffice 转 PDF 后逐页数：页数 == 密封线出现次数，每页 1 次（无工具时 skip） | LSYE-38 |
+| `test_seal_line_sits_in_the_left_band_on_every_page` | PDF 字块坐标：密封线在左侧 0.8cm 带内且竖排（无工具时 skip） | LSYE-38 |
+| `test_no_drawing_object_outside_the_seal_line` | 整包只 1 处 `w:drawing`；源码里只 `ooxml.py` 拼它 | LSYE-38 |
+| `test_seal_line_does_not_change_body_geometry` | 开/关密封线的页面尺寸、页边距、表列宽、块数全等 | LSYE-38 |
 
 `docs_consistency` 不覆盖 `Paper`（只校验题库模型），本 feature 不动 ADR 0002 字段块。
 
@@ -82,6 +101,7 @@ src/teacher_tiku/
 ├── render/docx.py         # 材料段、作文格、得分框、确定性 zip
 └── render/ooxml.py        # 需要时补 keepNext/行高小工具
 tests/test_paper_layout.py # 先于实现存在（T001/T002）
+tests/test_seal_line.py     # LSYE-38：密封线文本框（唯一例外）与三项口径
 ```
 
 **Structure Decision**：版式全部留在 `render/`；`models/paper.py` 只加纯数据；
