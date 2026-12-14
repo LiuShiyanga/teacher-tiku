@@ -34,7 +34,6 @@ from teacher_tiku.models.enums import PaperType
 from teacher_tiku.models.paper import Paper
 from teacher_tiku.render.docx import render_paper
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
-from teacher_tiku.web.pdf import convert_to_pdf, find_soffice
 from tests.test_helpers import REPO_ROOT
 
 SRC = REPO_ROOT / "src"
@@ -157,6 +156,14 @@ def _pdftotext() -> str | None:
     return shutil.which("pdftotext")
 
 
+def _soffice() -> str | None:
+    for name in ("soffice", "soffice.com", "libreoffice"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return None
+
+
 def _pdf_pages(pdf: Path, *options: str) -> list[str]:
     """用 pdftotext 抽出逐页文本（`\\f` 分页）；显式 `-enc UTF-8`，避免 Windows 控制台代码页。"""
     completed = subprocess.run(
@@ -169,18 +176,42 @@ def _pdf_pages(pdf: Path, *options: str) -> list[str]:
 
 
 def _seal_pdf(repo, tmp_path: Path) -> Path:
-    """渲染期中卷并转成 PDF；没有 LibreOffice / 转换失败就跳过（CI 不装 LO）。"""
-    if find_soffice() is None or _pdftotext() is None:
-        pytest.skip("没有 LibreOffice / pdftotext：逐页检查只在有桌面工具的机器上验证")
+    """渲染期中卷并转成 PDF；没有 LibreOffice / 转换失败就跳过（CI 不装 LO）。
+
+    转换直接在本测试自己的临时目录里做（profile 也在里面），不依赖 `web/pdf.py` 的
+    预览转换：那条路径是给界面用的近似预览，且缺 LO 时在 Linux 上会抛 TypeError。
+    """
+    soffice, pdftotext = _soffice(), _pdftotext()
+    if soffice is None or pdftotext is None:
+        pytest.skip(
+            "没有 LibreOffice / pdftotext：逐页检查只在有桌面工具的机器上验证（CI 不装）"
+        )
+
     docx = render_paper(_midterm(repo), tmp_path / "midterm.docx")
     pdf = tmp_path / "midterm.pdf"
+    command = [
+        soffice,
+        "--headless",
+        "--norestore",
+        f"-env:UserInstallation={(tmp_path / 'lo-profile').resolve().as_uri()}",
+        "--convert-to",
+        "pdf",
+        "--outdir",
+        str(tmp_path),
+        str(docx.resolve()),
+    ]
     try:
-        converted = convert_to_pdf(docx.resolve(), pdf.resolve())
-    except OSError:
-        # LibreOffice 退出后还会短暂占用临时 profile，`TemporaryDirectory` 清理偶发 OSError；
-        # 转换本身已经成功（PDF 已落到目标路径），不能因此把版式检查判红。
-        converted = pdf.is_file()
-    if not converted and not pdf.is_file():
+        completed = subprocess.run(
+            command,
+            cwd=str(tmp_path),
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            timeout=180,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        pytest.skip("LibreOffice 起不来：逐页检查只在能转 PDF 的机器上验证")
+    if completed.returncode != 0 or not pdf.is_file():
         pytest.skip("LibreOffice 转换失败：逐页检查只在能转 PDF 的机器上验证")
     return pdf
 
