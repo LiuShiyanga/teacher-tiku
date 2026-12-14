@@ -31,10 +31,12 @@ class Layout:
     question_size_pt: float = 12.0
     notice_size_pt: float = 9.0
     footer_size_pt: float = 9.0
-    # 拼音字号（要落在田字格正上方；owner 要求 12pt）
-    pinyin_size_pt: float = 12.0
-    # 拼音行固定行高：等于字号，字底几乎贴到田字格上框；再小会切掉声调/字身
-    pinyin_line_pt: float = 12.0
+    # 拼音字号：卷式规格 §6 规定 10.5pt（五号）。LSYE-36 实测 12pt 时
+    # 「qióng / jiāng」这类 5 个字母的音节在 1.5cm 格宽里会折行、被固定行高裁掉，
+    # 所以回到规格值 10.5pt，保证一个音节正好落在一个田字格正上方。
+    pinyin_size_pt: float = 10.5
+    # 拼音行固定行高：卷式规格 §6「拼音行不得小于 14pt」，再小会切掉声调/字身。
+    pinyin_line_pt: float = 14.0
 
     # 大段间距（暂定）
     section_space_before_pt: float = 12.0
@@ -62,11 +64,14 @@ class Layout:
     material_title_space_before_pt: float = 4.0
     material_title_space_after_pt: float = 2.0
 
-    # 作文格（卷式规格 §7.5）：单格 0.8cm、20 列、19 行/页、0.5pt 全边框；
+    # 作文格（卷式规格 §7.5）：单格 0.8cm、20 列、0.5pt 全边框；
     # 格上方留 2 行（48pt）写题目。0.5pt = 4 eighth-pt。
+    # LSYE-36：19 行只有 380 格，写不下「不少于 450 字」。取 23 行 × 20 列 = 460 格
+    # （≥450）：23 × 0.8 = 18.4cm，加上题干与 2 行题目留白（48pt）仍能同页排下；
+    # 25 行（20cm）实测会把作文格挤到下一页，违反「题干与格同页」。
     essay_cell_cm: float = 0.8
     essay_columns: int = 20
-    essay_rows: int = 19
+    essay_rows: int = 23
     essay_title_lines: int = 2
     essay_title_line_pt: float = 24.0
     essay_line_eighth_pt: int = 4

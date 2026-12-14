@@ -131,6 +131,31 @@ def set_cell_borders(
     tc_pr.insert_element_before(borders, *_TC_BORDERS_SUCCESSORS)
 
 
+_TC_NO_WRAP_SUCCESSORS = (
+    "w:tcMar",
+    "w:textDirection",
+    "w:tcFitText",
+    "w:vAlign",
+    "w:hideMark",
+    "w:headers",
+    "w:cellIns",
+    "w:cellDel",
+    "w:cellMerge",
+    "w:tcPrChange",
+)
+
+
+def set_cell_no_wrap(cell: object) -> None:
+    """禁止单元格内折行（`w:noWrap`）。
+
+    拼音音节（如 `qióng`）在 1.5cm 田字格宽度里只差一点点就会折成两行，
+    再被固定行高裁掉尾字母。拼音格不折行，宁可溢出到词间 0.3cm 空格列。
+    """
+    tc_pr = cell._tc.get_or_add_tcPr()  # type: ignore[attr-defined]
+    if tc_pr.find(qn("w:noWrap")) is None:
+        tc_pr.insert_element_before(OxmlElement("w:noWrap"), *_TC_NO_WRAP_SUCCESSORS)
+
+
 def set_table_zero_margins(table: object) -> None:
     """表格内边距清零：田字格/拼音格靠边框定位，默认 0.19cm 内边距会把格子挤窄。"""
     tbl_pr = table._tbl.tblPr  # type: ignore[attr-defined]

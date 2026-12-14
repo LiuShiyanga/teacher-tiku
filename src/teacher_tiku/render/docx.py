@@ -430,11 +430,16 @@ _COMPACT_AREAS = frozenset({AnswerArea.TIANZIGE, AnswerArea.PINYIN_GRID})
 
 
 def _is_compact(paper_section: PaperSection, layout: Layout) -> bool:
-    """田字格 / 四线三格这类小作答区，一行放多题，避免「一行只放一题、整页空白」。"""
+    """田字格 / 四线三格这类小作答区，一行放多题，避免「一行只放一题、整页空白」。
+
+    带 `pinyin_hints` 的 T2 不并排：它要按「拼音 + 田字格」占满一行（一行最多 8 格），
+    塞进 1/3 版心会顶出格子（LSYE-36）。
+    """
     return (
         layout.compact_columns > 1
         and len(paper_section.questions) > 1
         and all(q.answer_area in _COMPACT_AREAS for q in paper_section.questions)
+        and not any(q.type_code == "T2" and q.pinyin_hints for q in paper_section.questions)
     )
 
 
@@ -526,6 +531,7 @@ def _write_pinyin_over_tianzige(
         paragraph.paragraph_format.space_after = Pt(0)
         # 固定行高：把拼音字底压到田字格上框，同时给声调符号留出空间。
         paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
+        ooxml.set_cell_no_wrap(block.cell(0, column))
         ooxml.add_run(
             paragraph,
             syllable,
@@ -557,9 +563,106 @@ def _write_question(
         latin=layout.font_body_latin,
         size_pt=layout.question_size_pt,
     )
+    if question.type_code == "T2" and question.pinyin_hints:
+        # 「看拼音，写词语」：每个空上方印该空的拼音、下方对应田字格（卷式规格 §4 T2 / §7.2）。
+        _write_pinyin_words(document, question, layout)
+        return
     for option in question.options:
         _write_option(document, option, layout)
     _write_answer_area(document, question, layout, width_cm=layout.content_width_cm)
+
+
+# 田字格一行最多几个字（卷式规格 §7.2：一行最多 8 格）。
+_PINYIN_WORD_SPACER_CM = 0.3
+
+
+def _pinyin_grid_rows(question: Question, layout: Layout) -> list[list[tuple[str, str, int]]]:
+    """把「一个空 = 一个词」排成若干行；每行是 [(拼音提示, 词语, 字数), …]。"""
+    hints = list(question.pinyin_hints)
+    words = list(question.answer_blanks) or [
+        word for word in question.answer.split("；") if word.strip()
+    ]
+    groups = list(zip(hints, words, strict=False))
+    per_row = max(1, layout.tianzi_max_per_row)
+    rows: list[list[tuple[str, str, int]]] = []
+    current: list[tuple[str, str, int]] = []
+    used = 0
+    for hint, word in groups:
+        chars = _text_length(word)
+        needed = chars + (1 if current else 0)
+        if current and used + needed > per_row:
+            rows.append(current)
+            current = []
+            used = 0
+            needed = chars
+        current.append((hint, word, chars))
+        used += needed
+    if current:
+        rows.append(current)
+    return rows
+
+
+def _write_pinyin_words(document: object, question: Question, layout: Layout) -> None:
+    """每个空：拼音行逐音节对准下方的一个田字格（卷式规格 §4 T2 / §7.2）。
+
+    表格两行：第 0 行是拼音（每字一格宽），第 1 行是 2×2 田字格；词与词之间用 0.3cm
+    空格列隔开（§7.2「不同词语之间用 1 个空格位」）。一行最多 8 个字格，超出换行。
+    """
+    box_cm = layout.tianzi_cell_cm * 2
+    for row in _pinyin_grid_rows(question, layout):
+        widths: list[float] = []
+        for index, (_, _, chars) in enumerate(row):
+            if index:
+                widths.append(_PINYIN_WORD_SPACER_CM)
+            widths.append(box_cm * chars)
+
+        block = document.add_table(rows=2, cols=len(widths))  # type: ignore[attr-defined]
+        ooxml.set_fixed_table_layout(block, widths)
+        ooxml.set_table_zero_margins(block)
+        ooxml.set_table_borders(block, drawn=())
+        block.alignment = WD_TABLE_ALIGNMENT.LEFT
+        ooxml.set_row_exact_height(
+            block.rows[0], _pt_to_cm(layout.pinyin_line_pt), cant_split=True
+        )
+        ooxml.set_row_exact_height(block.rows[1], box_cm, cant_split=True)
+
+        column = 0
+        for index, (hint, _, chars) in enumerate(row):
+            if index:
+                _empty_cell(block.cell(0, column))
+                _empty_cell(block.cell(1, column))
+                column += 1
+            # 一个空占一列：列宽 = 该词字数 × 1.5cm，拼音在上一行居中，下一行并排
+            # 该词的 `chars` 个田字格。不用合并单元格——LibreOffice 固定布局下会按
+            # 单列宽度折行，把 `qióng jiāng` 拆成两行裁掉后半截（LSYE-36 实测）。
+            paragraph = block.cell(0, column).paragraphs[0]
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.paragraph_format.space_before = Pt(0)
+            paragraph.paragraph_format.space_after = Pt(0)
+            paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
+            ooxml.add_run(
+                paragraph,
+                hint,
+                east_asia=layout.font_pinyin,
+                latin=layout.font_pinyin_latin,
+                size_pt=layout.pinyin_size_pt,
+            )
+            grid_cell = block.cell(1, column)
+            _clear_cell_paragraphs(grid_cell)
+            _add_tianzige(grid_cell, chars, layout)
+            _shrink_paragraph(grid_cell.paragraphs[-1])
+            column += 1
+        # 拼音行不许和下方田字格分页（题干也 keepNext 到拼音行）。
+        for cell in block.rows[0].cells:
+            cell.paragraphs[0].paragraph_format.keep_with_next = True
+        # 相邻的两张表中间必须夹一个段落：Word/WPS/LibreOffice 会把紧挨着的两张表
+        # 合并成一张，后一张的列宽被前一张的 grid 改写，拼音就会被挤掉（LSYE-36 实测）。
+        _shrink_paragraph(document.add_paragraph())  # type: ignore[attr-defined]
+
+
+def _empty_cell(cell: object) -> None:
+    """词间 0.3cm 的空列：只放一个压到 1pt 的占位段落。"""
+    _shrink_paragraph(cell.paragraphs[0])
 
 
 def _write_option(document: object, option: str, layout: Layout) -> None:
@@ -593,7 +696,12 @@ def _write_answer_area(
     if area is AnswerArea.NONE:
         return
     if area is AnswerArea.LINE:
-        _add_answer_line(container, layout)
+        _add_answer_lines(
+            container,
+            layout,
+            count=_answer_line_count(question),
+            width_cm=width_cm,
+        )
         return
     if area is AnswerArea.TIANZIGE:
         # 田字格数量 = 答案字数：卷面按答案长度留格（“看拼音写词语”的常规版式）。
@@ -629,16 +737,46 @@ def _text_length(text: str) -> int:
     return max(1, len(counted))
 
 
-def _add_answer_line(document: object, layout: Layout) -> None:
-    """答题横线：单行表格只画下边框，横线连续、间距即行高（ADR 0001 §8.2）。"""
-    line_table = document.add_table(rows=1, cols=1)  # type: ignore[attr-defined]
-    ooxml.set_fixed_table_layout(line_table, [layout.content_width_cm])
+def _answer_line_count(question: Question) -> int:
+    """答题横线行数：⌈答案字数 ÷ 36⌉，1–3 行，简答题最少 2 行（卷式规格 §7.1 / §4）。
+
+    §7.1「整行作答区行数 = ⌈预估答案字数 ÷ 36⌉（12pt 宋体、17cm 版心约 40 字/行，
+    取 36 留余量），最少 2 行」。LSYE-36 前渲染器固定只画 1 行，学生没地方写；
+    这里按答案长度给足 2–3 行（阅读/简答类下限 2 行，短默写仍可 1 行）。
+    """
+    text = "".join(char for char in question.answer if not char.isspace())
+    lines = max(1, min(3, -(-len(text) // 36)))
+    if question.type_code in _SHORT_ANSWER_TYPES:
+        lines = max(2, lines)
+    return min(3, lines)
+
+
+# 卷式规格 §4 要求「括号、横线 2–3 行」的简答类题型。
+_SHORT_ANSWER_TYPES = frozenset({"T11", "T12", "T13", "T14", "T15"})
+
+
+def _add_answer_lines(
+    container: object, layout: Layout, *, count: int = 1, width_cm: float | None = None
+) -> None:
+    """答题横线：一张单列表格，逐行一个 `w:tr`，每行只画下边框（ADR 0001 §8.2）。
+
+    「不用下划线空格串」的原因见 §7.1；多行时相邻行的下边框就是连续横线，
+    行高 0.9cm 固定（`w:trHeight w:hRule="exact"`），行间不叠加间距。
+    """
+    width = layout.content_width_cm if width_cm is None else width_cm
+    line_table = container.add_table(rows=count, cols=1)  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(line_table, [width])
     ooxml.set_table_borders(line_table, drawn=())
-    row = line_table.rows[0]
-    ooxml.set_row_exact_height(row, layout.answer_line_cm, cant_split=True)
-    ooxml.set_cell_borders(
-        row.cells[0], drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
-    )
+    for row in line_table.rows:
+        ooxml.set_row_exact_height(row, layout.answer_line_cm, cant_split=True)
+        ooxml.set_cell_borders(
+            row.cells[0], drawn=("bottom",), size_eighth_pt=_GRID_LINE_EIGHTH_PT
+        )
+    # 作答区整块跟着题干走：除最后一行外，每行的段落都 keepNext 到下一行，
+    # 避免「题干在上一页、作答横线在下一页」被分页切开（§8 分页规则 2）。
+    for row in line_table.rows[:-1]:
+        for cell in row.cells:
+            cell.paragraphs[0].paragraph_format.keep_with_next = True
 
 
 def _add_tianzige(

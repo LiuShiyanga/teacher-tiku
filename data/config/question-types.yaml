@@ -117,7 +117,11 @@ types:
 
   - code: T13
     name: 课内阅读
-    score_min: 8
+    # LSYE-36：阅读拆成「一小题一作答区」后课内阅读按 3 分/小问计。
+    # 下限必须再放宽到 2（3 分才算合法），上限保留 12：第七单元还有两道
+    # 「1 题 = 1 篇」的旧粒度 T13（12 / 10 分），本 issue 硬约束不许改第七单元，
+    # 所以区间写成 2–12 同时容纳新旧两种粒度；等第七单元一起拆时可以收回 2–4。
+    score_min: 2
     score_max: 12
     v1_enabled: true
     requires_material: true
@@ -126,8 +130,9 @@ types:
 
   - code: T14
     name: 课外阅读
-    score_min: 12
-    score_max: 18
+    # LSYE-36：课外阅读按 4 分/小问计（原「1 题 = 1 篇」16 分的题已拆开）。
+    score_min: 3
+    score_max: 5
     v1_enabled: true
     requires_material: true
     answer_area: line

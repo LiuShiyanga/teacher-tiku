@@ -27,6 +27,10 @@
 #   - 期中 30 / 40 / 30：三部分同构；习作按 §5.2 的 25–30 分上限取 30
 #     （树人期中样本的 40 分习作暂不外扩，T16 白名单上限定为 30，两处必须一致）。
 #   - 期中不排 T1 抄写、改为多一道 T6：期中卷题量略少于期末（卷式规格 §11）。
+#   - LSYE-36 阅读细分（加法等价）：课内 T13 = 4 题 × 3 分/篇，两篇 24 分；
+#     课外 T14 = 4 题 × 4 分/篇 = 16 分；阅读合计仍是 40 分（原来是
+#     T13 2×12 + T14 1×16）。拆成「一题一作答区」后每道小题都是独立 Question，
+#     所以 count 是小题数，不是篇数。期末只排 1 篇课内 = 4 小题 × 3 分。
 #
 # 暂定项（AGENTS.md 硬规则 6）：
 #   - 六下的两份配比按六上同构，**暂定**：下册没有样本、题库未铺量，等下册样本校准。
@@ -61,8 +65,8 @@ profiles:
         title: 阅读
         score: 40
         items:
-          - {type_code: T13, count: 2, score: 12}  # 课内阅读
-          - {type_code: T14, count: 1, score: 16}  # 课外阅读
+          - {type_code: T13, count: 8, score: 3}  # 课内阅读：2 篇 × 4 小题 × 3 分
+          - {type_code: T14, count: 4, score: 4}  # 课外阅读：1 篇 × 4 小题 × 4 分
       - key: expression
         title: 表达
         score: 30
@@ -93,8 +97,8 @@ profiles:
         score: 40
         items:
           - {type_code: T12, count: 1, score: 6}   # 非连续性文本
-          - {type_code: T13, count: 1, score: 12}  # 课内阅读
-          - {type_code: T14, count: 1, score: 16}  # 课外阅读
+          - {type_code: T13, count: 4, score: 3}  # 课内阅读：1 篇 × 4 小题 × 3 分
+          - {type_code: T14, count: 4, score: 4}  # 课外阅读：1 篇 × 4 小题 × 4 分
           - {type_code: T15, count: 1, score: 6}   # 整本书阅读
       - key: expression
         title: 表达
@@ -125,8 +129,8 @@ profiles:
         title: 阅读
         score: 40
         items:
-          - {type_code: T13, count: 2, score: 12}
-          - {type_code: T14, count: 1, score: 16}
+          - {type_code: T13, count: 8, score: 3}
+          - {type_code: T14, count: 4, score: 4}
       - key: expression
         title: 表达
         score: 30
@@ -157,8 +161,8 @@ profiles:
         score: 40
         items:
           - {type_code: T12, count: 1, score: 6}
-          - {type_code: T13, count: 1, score: 12}
-          - {type_code: T14, count: 1, score: 16}
+          - {type_code: T13, count: 4, score: 3}
+          - {type_code: T14, count: 4, score: 4}
           - {type_code: T15, count: 1, score: 6}
       - key: expression
         title: 表达

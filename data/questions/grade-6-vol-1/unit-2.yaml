@@ -3,7 +3,8 @@
 # 覆盖 10 种题型 / 35 道题：T2×8、T3×2、T4×7、T5×5、T6×4、T7×3、T8×3、T9×1、T10×1、T11×1。
 # 本单元在期中、期末范围内，故 paper_types 一律 [midterm, final]。
 # 只铺 T1–T11；T12–T17（阅读 / 习作 / 看图写话）不在本轮生成范围内。
-# 另有 LSYE-29 的 T13 课内阅读 1 篇（materials/m-g6v1u2-001 + g6v1u2-036）与
+# 另有 LSYE-29 的 T13 课内阅读 1 篇（materials/m-g6v1u2-001 + g6v1u2-036/038/039/040，
+# LSYE-36 拆成 4 道独立小题，每题 3 分）与
 # T16 习作 1 道（g6v1u2-037），人工选题、机器校验，不走 qbank-v1 生成流水线。
 #
 # 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
@@ -136,7 +137,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T2
     knowledge_points: [pinyin-tone, char-write]
-    stem: 看拼音，写词语。（共 6 个，词语出自《开国大典》）
+    stem: 看拼音，写词语。（共 6 个，词语出自本单元课文）
     pinyin_hints: [kāi guó dà diǎn, zhèng fǔ, wài bīn, huì jí, diàn niǔ, zhān yǎng]
     answer_blanks: [开国大典, 政府, 外宾, 汇集, 电钮, 瞻仰]
     answer: 开国大典；政府；外宾；汇集；电钮；瞻仰
@@ -923,7 +924,8 @@ questions:
     reviewed_by: 刘老师
     reviewed_at: 2026-12-14
 
-  # ---------------- T13 课内阅读（LSYE-29） ----------------
+  # ---------------- T13 课内阅读（LSYE-29；LSYE-36 拆成 4 道独立小题） ----------------
+  # 一篇材料 4 道 Question（同一 material_id），每题 3 分、各自一个作答区。
   - id: g6v1u2-036
     grade: 6
     volume: 1
@@ -933,11 +935,11 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u2-001
-    stem: 阅读《狼牙山五壮士》节选，完成练习。（1）五位壮士完成任务后，脸上为什么“露出了胜利的喜悦”？（2）用简洁的语言概括节选的主要内容。（3）“屹立”一词在文中是什么意思？它表现了五位壮士怎样的形象？（4）节选结尾说“这声音惊天动地，气壮山河”，表达了作者怎样的情感？
-    answer: （1）因为他们胜利完成了掩护群众和部队主力转移的任务，群众和主力已经安全转移，敌人被引上了绝路。（2）写五位壮士完成任务后，砸碎枪支、英勇跳崖的经过。（3）“屹立”是高高地直立、毫不动摇的意思；表现了五位壮士顶天立地、英勇不屈的英雄形象。（4）表达了作者对五位壮士英勇壮举的崇敬和赞美，以及强烈的爱国情感。
-    explanation: 四道小题各3分，共12分。第（1）题考查提取信息，要答出“完成任务、群众和主力安全转移”；第（2）题考查概括，答出“跳崖”即可；第（3）题考查词句理解，要结合“屹立”的本义和人物形象；第（4）题考查简单推断，答出崇敬、赞美、爱国即可。
+    stem: 阅读《狼牙山五壮士》节选，五位壮士完成任务后，脸上为什么「露出了胜利的喜悦」？
+    answer: 因为他们胜利完成了掩护群众和部队主力转移的任务，群众和主力已经安全转移，敌人被引上了绝路。
+    explanation: 本题考提取信息：要答出「完成任务、群众和主力安全转移」两点，可得 3 分。
     difficulty: medium
-    score: 12
+    score: 3
     source: generated
     review_status: approved
     generated_by:
@@ -945,11 +947,83 @@ questions:
       prompt_version: qbank-v1
     generated_at: 2026-12-14T10:30:00
     created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
+
+  - id: g6v1u2-038
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u2-001
+    stem: 阅读《狼牙山五壮士》节选，用简洁的语言概括节选的主要内容。
+    answer: 写五位壮士完成任务后，砸碎枪支、英勇跳崖的经过。
+    explanation: 本题考概括：答出「跳崖」即可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-14T10:30:00
+    created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
+
+  - id: g6v1u2-039
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u2-001
+    stem: 阅读《狼牙山五壮士》节选，「屹立」一词在文中是什么意思？它表现了五位壮士怎样的形象？
+    answer: 「屹立」是高高地直立、毫不动摇的意思；表现了五位壮士顶天立地、英勇不屈的英雄形象。
+    explanation: 本题考词句理解：要结合「屹立」的本义和人物形象作答，可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-14T10:30:00
+    created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
+
+  - id: g6v1u2-040
+    grade: 6
+    volume: 1
+    unit: 2
+    lesson: 狼牙山五壮士
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u2-001
+    stem: 阅读《狼牙山五壮士》节选，结尾说「这声音惊天动地，气壮山河」，表达了作者怎样的情感？
+    answer: 表达了作者对五位壮士英勇壮举的崇敬和赞美，以及强烈的爱国情感。
+    explanation: 本题考简单推断：答出崇敬、赞美、爱国即可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-14T10:30:00
+    created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   # ---------------- T16 习作（LSYE-29） ----------------
   # 习作没有唯一答案：answer 只存评分要点与参考思路，不存范文。
-    reviewed_by: 刘老师
-    reviewed_at: 2026-12-14
   - id: g6v1u2-037
     grade: 6
     volume: 1

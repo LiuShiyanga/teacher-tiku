@@ -45,6 +45,10 @@ class Question(_StrictModel):
     question_type: str = Field(min_length=1, description="题型，例如「看拼音写词语」")
     answer_area: AnswerArea = AnswerArea.NONE
     score: float = Field(ge=0, description="本题分值")
+    type_code: str = Field(
+        default="",
+        description="题型编码（T1–T16，组卷产出才有）；渲染器按编码决定作答区行数与拼音块",
+    )
     options: list[str] = Field(
         default_factory=list,
         description="选择题选项，已带 A./B. 前缀；非选择题为空（卷式规格 §6 选项列）",
@@ -58,6 +62,20 @@ class Question(_StrictModel):
         description=(
             "阅读材料的 id（T12–T15 才有）：指向同一部分 `PaperSection.materials` 里的一条。"
             "材料正文只存在材料对象里，小题只带 id，避免同一段正文重复、两份口径。"
+        ),
+    )
+    answer_blanks: list[str] = Field(
+        default_factory=list,
+        description=(
+            "T2/T3 的填空词，来自题库 `answer_blanks`；渲染器按每个词的字数留田字格"
+            "（卷式规格 §4 T2）。非填空题为空。"
+        ),
+    )
+    pinyin_hints: list[str] = Field(
+        default_factory=list,
+        description=(
+            "T2/T3 每个空上方的拼音，来自题库 `pinyin_hints`，与 `answer_blanks` 一一对应。"
+            "渲染时逐音节印在对应田字格正上方（卷式规格 §7.2 拼音位置）。"
         ),
     )
 

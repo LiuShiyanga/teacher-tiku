@@ -183,7 +183,9 @@ def build_paper(
             picked = rng.sample(pool, item.count)
             used.update(question.id for question in picked)
             picked_section.extend(picked)
-        picked_by_section.append(picked_section)
+        # 同一篇材料的小题必须连续排（D：一题一作答区后，材料正文只印一次，
+        # 若小题被随机打散，正文会插到别篇小题中间）。只做稳定排序，不改选题结果。
+        picked_by_section.append(_group_by_material(picked_section))
 
     if gaps:
         raise InsufficientQuestionsError(gaps, scope=_unit_label(unit_list))
@@ -211,9 +213,12 @@ def build_paper(
                     question_type=spec.name,
                     answer_area=spec.answer_area,
                     score=float(bank_question.score),
+                    type_code=bank_question.type_code,
                     options=bank_question.options_for_display(),
                     source_id=bank_question.id,
                     material_id=bank_question.material_id,
+                    answer_blanks=list(bank_question.answer_blanks),
+                    pinyin_hints=list(bank_question.pinyin_hints),
                 )
             )
             if bank_question.material_id and bank_question.material_id not in seen_materials:
@@ -245,6 +250,26 @@ def build_paper(
 
 
 # ---- 内部：范围、配比、选题 ------------------------------------------------
+
+
+def _group_by_material(questions: list[Question]) -> list[Question]:
+    """同一 `material_id` 的小题按首次出现顺序聚成连续的块，篇内按题号升序。
+
+    只重排、不增删：随机种子仍决定「抽到哪些题」；但一篇阅读的几道小题必须按
+    1→4 的原有顺序印（否则学生会先看到第 4 问）。没有 `material_id` 的题保持原位。
+    """
+    rank: dict[str, int] = {}
+    for question in questions:
+        if question.material_id and question.material_id not in rank:
+            rank[question.material_id] = len(rank)
+    last = len(rank)
+    return sorted(
+        questions,
+        key=lambda question: (
+            rank.get(question.material_id or "", last),
+            question.id if question.material_id else "",
+        ),
+    )
 
 
 def _paper_material(repo: Repository, bank_question: Question) -> PaperMaterial:
