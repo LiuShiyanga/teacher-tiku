@@ -52,6 +52,18 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
   哪些是近似预览
 - [ ] T017 人工：产品主人在评论里看过界面快照后确认合入；PR 停在 open 不自行合并
 
+## Phase 5：视觉重做（第二轮，2026-12-14 产品主人反馈「界面太丑」）
+
+- [x] T018 [P] `specs/003-web-ui/design.md`：design tokens（浅色 / 暗色）、组件约定、页面要点、硬约束
+- [x] T019 新建单文件 `src/teacher_tiku/web/static/app.css`（≤700 行）：tokens、布局、按钮、表单、
+  预览两栏 + sticky、缺题进度清单、历史空态、响应式、暗色 token、reduced-motion
+- [x] T020 重写模板：细导航（≤56px）、三步 stepper、自绘 select chevron（内联 SVG）、预览右栏元信息、
+  缺题进度条清单、历史空态插画；提示条补 `role="status"` / `aria-live="polite"`
+- [x] T021 新增测试：模板无外部资源引用、`app.css` 存在且每页引用一次（≤700 行）、`label for` 关联、
+  提示条可访问性；保留原 20 条断言
+- [x] T022 [US2] 重出 4 张自包含快照（首页浅色 / 首页暗色 / 缺题页 / 预览页），内联 CSS，附到 issue
+- [ ] T023 人工：产品主人确认视觉后合入 PR #21
+
 ## Dependencies & Execution Order
 
 - T001–T004（红）先做；T005 依赖 T004；T006/T007 依赖 T005；T008 依赖 T005；T009 与 T005 同批；
