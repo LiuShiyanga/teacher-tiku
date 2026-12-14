@@ -24,7 +24,7 @@
 2. **Given** 首页表单，**When** 点「示例卷」并下载 Word，**Then** 得到 `.docx`，`Content-Disposition` 带 `filename*=UTF-8''…`，文件名是中文试卷名，下载物段落数 > 0。
 3. **Given** 真实数据，**When** 提交六上期中，**Then** 200 + 中文缺题页，逐条点名缺的题型（含 T13 课内阅读 / T14 课外阅读 / T16 习作）与还差几道，并给出下一步（补题或改范围）。
 4. **Given** 卷型选了单元卷（V1 范围外），**When** 提交，**Then** 中文解释「当前只支持期中、期末」并回到表单，不出现英文异常或堆栈。
-5. **Given** 学年留空或写错，**When** 提交，**Then** 中文提示学年要写成 `2025-2026`，不生成卷子。
+5. **Given** 首页，**When** 打开表单，**Then** 学年默认值按当前日期推导（9 月开学口径）并显示出来、可以改；**When** 提交时学年为空或写错，**Then** 中文提示学年要写成 `2025-2026`，不生成卷子——服务端不静默套用任何年份。
 
 ### User Story 2 - 生成后先在页面看卷面，缺题/降级说清楚，历史卷子可重下（M1，Priority: P1）
 
@@ -50,7 +50,7 @@
 ## Requirements *(mandatory)*
 
 - **FR-001**: 新增 `src/teacher_tiku/web/app.py` 的 `create_app()`；Flask + Jinja2 服务端渲染，单进程，不引前端构建链。
-- **FR-002**: 路由 `GET /`（表单，范围默认值读配比文件的 `default_units`）、`POST /paper`（组卷成功跳预览 / 缺题渲染中文缺题页）、`GET /paper/<id>`（预览）、`GET /paper/<id>/docx`（下载）、`GET /paper/<id>/pdf`（PDF，缓存不重复转）、`GET /papers`（历史倒序）、`POST /sample-paper`（固定样例卷，数据不全时也能点通）。
+- **FR-002**: 路由 `GET /`（表单，范围默认值读配比文件的 `default_units`）、`GET /scope`（HTMX 片段：改卷型/册次时只刷新「范围」默认值）、`POST /paper`（组卷成功跳预览 / 缺题渲染中文缺题页）、`GET /paper/<id>`（预览）、`GET /paper/<id>/docx`（下载）、`GET /paper/<id>/pdf`（PDF，缓存不重复转）、`GET /papers`（历史倒序）、`POST /sample-paper`（固定样例卷，数据不全时也能点通）。
 - **FR-003**: 组卷与渲染**只调用**现有 `selection` / `assembly` / `render`；界面层不重写渲染、不复制第二套卷面逻辑；`render/` 与 `data/` 零改动。
 - **FR-004**: 试卷编号为「时间戳 + 短随机」（如 `20261214-1030-a1b2`）；产物落 `out/papers/<id>.json|.docx|.pdf`。
 - **FR-005**: 预览优先用本机 LibreOffice（`soffice --headless --convert-to pdf`）转 PDF 并缓存；探测不到或转换失败时降级 HTML 近似预览，并显著标注「近似预览，以 Word 文件为准」。

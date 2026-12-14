@@ -35,6 +35,10 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
 - [x] T007 [US1] `src/teacher_tiku/web/templates/`：`base.html`（内联 CSS）、`index.html`、`missing.html`、`error.html`
 - [x] T008 [US1] `src/teacher_tiku/cli/main.py`：`web --host --port` 子命令（默认 `127.0.0.1:8000`）；`pyproject.toml` 加 `flask`
 - [x] T009 [US1] 表单与范围校验全部中文：单元卷 / 非六年级 / 坏学年 / 六下无数据 → 中文解释 + 下一步，不 500
+  - 覆盖（`tests/test_web.py`）：`test_unit_paper_is_rejected_with_chinese_explanation`、
+    `test_grade_outside_v1_is_rejected_in_chinese`、`test_six_down_without_curriculum_shows_data_gap`、
+    `test_missing_academic_year_is_required_not_silently_filled`、`test_bad_academic_year_is_explained_in_chinese`、
+    `test_broken_profile_is_reported_in_chinese_without_output`、`test_sample_data_error_is_explained_in_chinese`。
 
 ## Phase 3：实现 US2（GREEN）— M1 预览与历史
 
@@ -75,10 +79,21 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
 - [x] T022 [US2] 重出 4 张自包含快照（首页浅色 / 首页暗色 / 缺题页 / 预览页），内联 CSS，附到 issue
 - [ ] T023 人工：产品主人确认视觉后合入 PR #21
 
+## Phase 8：评审整改（LSYE-32）
+
+- [x] T029 [P] 写整改的失败测试，in `tests/test_web.py`：学年默认值按当前日期推导、缺学年必填 /
+  卷型与年级选项来自 `selection` 常量 / 渲染失败不留 JSON 与历史记录 / 下载 `.docx` 与直接渲染逐部件一致 /
+  夹具题库走 `POST /paper → 303 → 预览 → 下载` / `SelectionDataGap`、`ScopeNotSupported`、`PaperAssemblyError`、
+  `UnsupportedAnswerAreaError`、`SampleDataError` 各一条 / `web/` 不得 `import docx`、`lxml`
+- [x] T030 `docs/adr/0003-本机Web界面.md`：为什么 v1 要本机界面、Flask + Jinja2 + HTMX 的取舍与依赖账、边界（只绑 127.0.0.1 / 无鉴权 / 不联网）、与 ADR 0001 的关系
+- [x] T031 `web/app.py` 单主题：卷型/年级选项从 `selection.selector` 派生；学年不预填死年份（按日期推导、显示、可改、请求必须显式带上）；`_save_new_paper` 先渲染成功再落 JSON，失败删残留
+- [x] T032 本机形态补强：`--host` 非回环启动告警；表单 POST 同源（`Origin`）校验；`static/README.md` 记录 htmx 版本/来源/许可证；缺题页题型编码标注「维护者编号」；并发预览只跑一个 PDF 转换
+- [x] T033 同步文档：`docs/需求基线.md` §4 / §7 / §10 / D3、`README.md` 形态行、`AGENTS.md`（`web/` 目录与硬规则 9、`web` 启动命令、版式改为 feature 004）、`spec.md` FR-002 + `plan.md` 依赖账与 Complexity Tracking
+
 ## Dependencies & Execution Order
 
 - T001–T004（红）先做；T005 依赖 T004；T006/T007 依赖 T005；T008 依赖 T005；T009 与 T005 同批；
-  T010 独立；T011/T012 依赖 T005 与 T010；T013 独立；T014–T017 最后。
+  T010 独立；T011/T012 依赖 T005 与 T010；T013 独立；T014–T017 最后；T029–T033 接在 T028 之后（评审整改）。
 
 ## Notes
 

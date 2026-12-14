@@ -27,7 +27,7 @@
 | `src/teacher_tiku/web/static/htmx.min.js` | 本地 HTMX（离线可用，不引 CDN） |
 | `src/teacher_tiku/cli/main.py` | 新增 `web` 子命令（`--host` / `--port`） |
 | `tests/test_web.py` | 先红后绿的界面测试 |
-| `pyproject.toml` | 只新增 `flask` 一个运行依赖 |
+| `pyproject.toml` | 只新增 `flask` 一个**直接**运行依赖（连带 6 个纯 Python 传递依赖，见 Complexity Tracking） |
 
 ## Test Strategy
 
@@ -49,8 +49,18 @@
 - **II. 打印精度优先**：本 feature 不改渲染与版式；PDF 预览只用于「先看一眼」，界面与 comments
   明确标注近似预览，打印仍以 Word/WPS 实纸验收为准。
 - **III. 无证据不下结论**：LibreOffice 转 PDF 在本机实测通过才写「预览可用」；失败路径有降级与测试。
-- **IV. 单人维护优先**：只新增 `flask` 一个依赖；HTMX 是静态文件，无 npm、无构建、无数据库。
+- **IV. 单人维护优先**：新增 `flask` 一个直接依赖，连带 **6 个纯 Python 传递依赖**
+  （werkzeug / jinja2 / markupsafe / itsdangerous / click / blinker）；它替代的手工工作与取舍见
+  `docs/adr/0003-本机Web界面.md` §3 和下方 Complexity Tracking。HTMX 是静态文件，无 npm、无构建、无数据库。
 - **V. 规格先行**：本目录的 spec / plan / tasks 先于代码；`data/`、`render/`、`.specify/` 不动。
+
+## Complexity Tracking
+
+| 复杂度 | 它替代了多少手工工作 | 怎么兜住 / 退路 |
+|---|---|---|
+| Flask + 6 个纯 Python 传递依赖 | 表单解析、路由与 303、`send_file` 下载（含 RFC 5987 中文名）、Jinja2 自动转义、静态文件、`app.test_client()` 六类手写与自测工作 | `uv.lock` 锁版本；全部纯 Python、无系统库、无守护进程；删掉 `web/` 与 `flask` 即回到纯 CLI（ADR 0003 §6） |
+| 多一个 `web/` 层 | 老师不敲命令也能出卷 | 硬规则 9 + AST 源码扫描测试：`web/` 不得 `import docx` / `lxml`，卷面逻辑只有 `render/` 一份 |
+| 同源校验与「只绑本机」默认值 | 本机界面的 CSRF / 暴露面 | 默认 `127.0.0.1`；表单 POST 校验 `Origin`（非本机来源 403）；`--host` 非回环时启动告警；不做账号与鉴权（ADR 0003 §4） |
 
 ## 已定边界
 
