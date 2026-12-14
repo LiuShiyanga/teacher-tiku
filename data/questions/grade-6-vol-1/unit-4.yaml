@@ -32,12 +32,14 @@ questions:
     difficulty: hard
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-002
     grade: 6
@@ -55,12 +57,14 @@ questions:
     difficulty: medium
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-003
     grade: 6
@@ -78,12 +82,14 @@ questions:
     difficulty: easy
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-004
     grade: 6
@@ -101,12 +107,14 @@ questions:
     difficulty: easy
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-005
     grade: 6
@@ -124,12 +132,14 @@ questions:
     difficulty: medium
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-006
     grade: 6
@@ -147,12 +157,14 @@ questions:
     difficulty: hard
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-007
     grade: 6
@@ -170,12 +182,14 @@ questions:
     difficulty: easy
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-008
     grade: 6
@@ -193,7 +207,7 @@ questions:
     difficulty: medium
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -201,6 +215,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T3 读拼音写语段 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-009
     grade: 6
     volume: 1
@@ -217,12 +233,14 @@ questions:
     difficulty: hard
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-010
     grade: 6
@@ -240,7 +258,7 @@ questions:
     difficulty: medium
     score: 6
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -248,6 +266,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T4 单项选择题 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-011
     grade: 6
     volume: 1
@@ -267,12 +287,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-012
     grade: 6
@@ -293,12 +315,14 @@ questions:
     difficulty: hard
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-013
     grade: 6
@@ -319,12 +343,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-014
     grade: 6
@@ -345,12 +371,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-015
     grade: 6
@@ -371,12 +399,14 @@ questions:
     difficulty: easy
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-016
     grade: 6
@@ -397,12 +427,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-017
     grade: 6
@@ -423,12 +455,14 @@ questions:
     difficulty: hard
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-018
     grade: 6
@@ -449,12 +483,14 @@ questions:
     difficulty: easy
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-019
     grade: 6
@@ -475,7 +511,7 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -483,6 +519,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T5 选择正确读音 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-020
     grade: 6
     volume: 1
@@ -498,12 +536,14 @@ questions:
     difficulty: easy
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-021
     grade: 6
@@ -520,12 +560,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-022
     grade: 6
@@ -542,12 +584,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-023
     grade: 6
@@ -564,12 +608,14 @@ questions:
     difficulty: hard
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-024
     grade: 6
@@ -586,12 +632,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-025
     grade: 6
@@ -608,7 +656,7 @@ questions:
     difficulty: easy
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -616,6 +664,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T6 选词填空 / 词语辨析 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-026
     grade: 6
     volume: 1
@@ -631,12 +681,14 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-027
     grade: 6
@@ -653,12 +705,14 @@ questions:
     difficulty: hard
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-028
     grade: 6
@@ -675,12 +729,14 @@ questions:
     difficulty: easy
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-029
     grade: 6
@@ -697,7 +753,7 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -705,6 +761,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T8 句子练习 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-030
     grade: 6
     volume: 1
@@ -719,12 +777,14 @@ questions:
     difficulty: easy
     score: 3
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-031
     grade: 6
@@ -740,12 +800,14 @@ questions:
     difficulty: medium
     score: 3
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 
   - id: g6v1u4-032
     grade: 6
@@ -761,7 +823,7 @@ questions:
     difficulty: hard
     score: 3
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -769,6 +831,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T9 修改病句 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-033
     grade: 6
     volume: 1
@@ -783,7 +847,7 @@ questions:
     difficulty: medium
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -791,6 +855,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T10 标点 / 字词纠错 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-034
     grade: 6
     volume: 1
@@ -806,7 +872,7 @@ questions:
     difficulty: hard
     score: 2
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -814,6 +880,8 @@ questions:
     created_at: 2026-12-11
 
   # ---------------- T11 口语交际 / 情境表达 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u4-035
     grade: 6
     volume: 1
@@ -828,9 +896,11 @@ questions:
     difficulty: medium
     score: 3
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-11T18:02:36
     created_at: 2026-12-11
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
