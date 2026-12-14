@@ -58,7 +58,7 @@
 
 | 复杂度 | 它替代了多少手工工作 | 怎么兜住 / 退路 |
 |---|---|---|
-| Flask + 6 个纯 Python 传递依赖 | 表单解析、路由与 303、`send_file` 下载（含 RFC 5987 中文名）、Jinja2 自动转义、静态文件、`app.test_client()` 六类手写与自测工作 | `uv.lock` 锁版本；全部纯 Python、无系统库、无守护进程；删掉 `web/` 与 `flask` 即回到纯 CLI（ADR 0003 §6） |
+| Flask + 6 个纯 Python 传递依赖 | 表单解析、路由与 303、`send_file` 下载（含 RFC 5987 中文名）、Jinja2 自动转义、静态文件、`app.test_client()` 六类手写与自测工作 | `uv.lock` 锁版本；全部纯 Python、无系统库、无守护进程；删掉 `web/` 与 `flask` 即回到纯 CLI（ADR 0003 §7） |
 | 多一个 `web/` 层 | 老师不敲命令也能出卷 | 硬规则 9 + AST 源码扫描测试：`web/` 不得 `import docx` / `lxml`，卷面逻辑只有 `render/` 一份 |
 | 同源校验与「只绑本机」默认值 | 本机界面的 CSRF / 暴露面 | 默认 `127.0.0.1`；表单 POST 校验 `Origin`（非本机来源 403）；`--host` 非回环时启动告警；不做账号与鉴权（ADR 0003 §4） |
 
