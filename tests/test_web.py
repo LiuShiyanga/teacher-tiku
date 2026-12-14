@@ -368,10 +368,12 @@ def test_single_local_stylesheet_is_used_by_every_page(client, data_copy: Path, 
     assert "text/css" in response.headers["Content-Type"]
     css = response.get_data(as_text=True)
     for token in (
-        "--bg:",
-        "--brand:",
-        "--radius-card:",
-        "--shadow-card:",
+        "--paper:",
+        "--ink:",
+        "--graphite:",
+        "--rule:",
+        "--vermilion:",
+        "--font-display:",
         ":focus-visible",
         "prefers-reduced-motion",
         "prefers-color-scheme: dark",
@@ -380,6 +382,12 @@ def test_single_local_stylesheet_is_used_by_every_page(client, data_copy: Path, 
 
     for page, html in _page_html_variants(client, data_copy, out_dir).items():
         assert html.count("/static/app.css") == 1, page
+
+
+def test_templates_do_not_use_middle_dot_meta_strings():
+    """视觉方向明确否掉「A · B · C」中点串：元信息用逗号句或分行定义列表。"""
+    for path in sorted(TEMPLATES.glob("*.html")):
+        assert " · " not in path.read_text(encoding="utf-8"), path.name
 
 
 def test_forms_pair_every_label_with_a_control(client, data_copy: Path, out_dir: Path):
