@@ -906,7 +906,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u1-001
-    stem: 阅读《草原》节选，作者初到草原时看到了哪些景物？请至少写出三种。
+    stem: 作者初到草原时看到了哪些景物？请至少写出三种。
     answer: 天空、空气、小丘、平地、羊群、骏马和大牛等，写出其中三种即可。
     explanation: 第（1）题考查提取信息：能在节选里找出天空、空气、小丘、平地、羊群等景物，写出三种即可得 3 分。
     difficulty: medium
@@ -930,7 +930,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u1-001
-    stem: 阅读《草原》节选，用一句话概括节选的主要内容。
+    stem: 用一句话概括节选的主要内容。
     answer: 写作者初到草原时看到的美丽景色和由此产生的愉快感受。
     explanation: 第（2）题考查概括：答出「景色」和「感受」两个要点即可得 3 分。
     difficulty: medium
@@ -954,7 +954,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u1-001
-    stem: 阅读《草原》节选，「一碧千里，而并不茫茫」中的「茫茫」是什么意思？这句话写出了草原怎样的特点？
+    stem: 「一碧千里，而并不茫茫」中的「茫茫」是什么意思？这句话写出了草原怎样的特点？
     answer: 「茫茫」是辽阔无边、看不清楚的意思。这句话写出草原虽然一碧千里，但绿得实在、充满生机，并不显得空旷迷茫。
     explanation: 第（3）题考查词句理解：要结合「一碧千里」「并不茫茫」作答，答出「辽阔无边、看不清楚」与「绿得实在、充满生机」可得 3 分。
     difficulty: medium
@@ -978,7 +978,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u1-001
-    stem: 阅读《草原》节选，结尾写「连骏马和大牛都有时候静立不动，好像回味着草原的无限乐趣」，这样写表达了作者怎样的心情？
+    stem: 结尾写「连骏马和大牛都有时候静立不动，好像回味着草原的无限乐趣」，这样写表达了作者怎样的心情？
     answer: 表达了作者对草原美景的喜爱和赞美，以及沉浸在草原美景中的愉快心情。
     explanation: 第（4）题考查简单推断：答出喜爱、赞美、愉快即可得 3 分。
     difficulty: medium
