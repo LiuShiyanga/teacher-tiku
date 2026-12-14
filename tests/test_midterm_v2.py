@@ -29,8 +29,13 @@ from teacher_tiku.models.paper import (
 )
 from teacher_tiku.render.docx import render_paper
 from tests.test_helpers import DATA_SRC, mutate
-
-W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+from tests.tianzi_helpers import (
+    W,
+    cell_borders,
+    pinyin_entries,
+    row_cells_with_cols,
+    tianzi_tables,
+)
 
 # 本轮拆分的阅读题：每篇材料 4 道独立小题（原「1 题 = 1 篇」拆开）。
 T13_IDS = {
@@ -67,40 +72,8 @@ def _cell_texts(row) -> list[str]:
 
 
 def _t2_blocks(root) -> list:
-    """T2 拼音块：2 行、第 0 行是拼音（词间空格列留空）、第 1 行含田字格。"""
-    blocks = []
-    for table in root.iter(f"{W}tbl"):
-        rows = table.findall(f"{W}tr")
-        if len(rows) != 2:
-            continue
-        texts = _cell_texts(rows[0])
-        if not any(texts):
-            continue
-        # 拼音块的行高是拼音行（<0.8cm）；作文格/得分框都不满足。
-        height = rows[0].find(f"{W}trPr/{W}trHeight")
-        if height is None or int(height.get(f"{W}val", "0")) > 600:
-            continue
-        # 第 1 行必须至少嵌一个 2×2 田字格，排除身份栏这类普通两行表。
-        if not any(
-            nested is not table
-            and len(nested.findall(f"{W}tr")) == 2
-            and all(len(row.findall(f"{W}tc")) == 2 for row in nested.findall(f"{W}tr"))
-            for cell in rows[1].findall(f"{W}tc")
-            for nested in cell.iter(f"{W}tbl")
-        ):
-            continue
-        blocks.append(table)
-    return blocks
-
-
-def _nested_grids(table) -> int:
-    return sum(
-        1
-        for nested in table.iter(f"{W}tbl")
-        if nested is not table
-        and len(nested.findall(f"{W}tr")) == 2
-        and all(len(row.findall(f"{W}tc")) == 2 for row in nested.findall(f"{W}tr"))
-    )
+    """T2 拼音块：LSYE-39 起的单层 3 行表（第 0 行拼音、第 1–2 行田字格）。"""
+    return tianzi_tables(root)
 
 
 def _body_blocks(root) -> list:
@@ -140,18 +113,20 @@ def test_t2_each_blank_has_pinyin_above_its_own_tianzige(repo, tmp_path: Path):
     pairs: list[tuple[str, int]] = []
     for table in blocks:
         rows = table.findall(f"{W}tr")
-        for cell, text in zip(
-            rows[1].findall(f"{W}tc"), _cell_texts(rows[0]), strict=True
-        ):
-            if not text:
-                continue
-            grids = [
-                nested
-                for nested in cell.iter(f"{W}tbl")
-                if len(nested.findall(f"{W}tr")) == 2
-                and all(len(row.findall(f"{W}tc")) == 2 for row in nested.findall(f"{W}tr"))
-            ]
-            pairs.append((text, len(grids)))
+        row1 = {col: cell for cell, col, _span in row_cells_with_cols(rows[1])}
+        row2 = {col: cell for cell, col, _span in row_cells_with_cols(rows[2])}
+        for text, start_col, span in pinyin_entries(table):
+            assert span == 2, f"拼音格应合并两列以对齐 2 列田字格：{text!r}"
+            # 正下方 2 × 2 四个小格四边都显式写出，才构成一个完整田字格。
+            complete = all(
+                all(
+                    cell_borders(row_map[start_col + dc])[side]
+                    for side in ("top", "left", "bottom", "right")
+                )
+                for row_map in (row1, row2)
+                for dc in (0, 1)
+            )
+            pairs.append((text, 1 if complete else 0))
 
     # LSYE-37：一个音节一列、一列一个田字格（逐字对齐），不再是「整词拼音跨几个格」。
     expected = [syllable for hint in t2.pinyin_hints for syllable in hint.split()]
@@ -196,11 +171,11 @@ def test_all_bank_t2_questions_render_every_blank(repo, tmp_path: Path):
     )
     root = _root(render_paper(paper, tmp_path / "t2.docx"))
 
+    blocks = _t2_blocks(root)
     pinyin = [
         text
-        for table in _t2_blocks(root)
-        for text in _cell_texts(table.findall(f"{W}tr")[0])
-        if text
+        for table in blocks
+        for text, _start_col, _span in pinyin_entries(table)
     ]
     expected = [
         syllable
@@ -209,7 +184,7 @@ def test_all_bank_t2_questions_render_every_blank(repo, tmp_path: Path):
         for syllable in hint.split()
     ]
     assert pinyin == expected
-    assert sum(_nested_grids(table) for table in _t2_blocks(root)) == sum(
+    assert sum(len(pinyin_entries(table)) for table in blocks) == sum(
         len(word) for question in t2s for word in question.answer_blanks
     )
 

@@ -8,13 +8,14 @@
 - 每行格数由版心宽度算出（17.0 ÷ 1.5 = 11 格，词间 0.3cm 空格位），不固定 3 组；
 - 相邻表格不合并、题干/拼音/田字格 keepNext；同卷两次渲染 sha256 一致。
 
-结构断言只读 `.docx` 的 XML；视觉与打印仍由产品主人人工验收。
+LSYE-39 把田字格改成了**单层表格**（3 行 ×（2 × 字数 + 词间空列）列）；本文件的结构
+解析已同步到新结构，断言口径不变。结构断言只读 `.docx` 的 XML；视觉与打印仍由
+产品主人人工验收。
 """
 
 from __future__ import annotations
 
 import hashlib
-import zipfile
 from pathlib import Path
 
 from teacher_tiku.assembly.paper import build_paper
@@ -24,8 +25,15 @@ from teacher_tiku.models.paper import AnswerArea, Paper, PaperSection, Question
 from teacher_tiku.render.docx import render_paper
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
 from tests.test_helpers import DATA_SRC
-
-W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+from tests.tianzi_helpers import (
+    W,
+    cell_borders,
+    cell_text,
+    docx_root,
+    pinyin_entries,
+    row_cells_with_cols,
+    tianzi_tables,
+)
 
 # 卷式规格 §7.2：不同词语之间用 1 个空格位（0.3cm）。
 WORD_GAP_CM = 0.3
@@ -44,54 +52,12 @@ def _midterm(repo) -> Paper:
 
 
 def _root(path: Path):
-    import xml.etree.ElementTree as ET
-
-    with zipfile.ZipFile(path) as archive:
-        return ET.fromstring(archive.read("word/document.xml"))
+    return docx_root(path)
 
 
 def _t2_blocks(root) -> list:
-    """T2 拼音块：2 行表，第 0 行是拼音、行高 14pt，第 1 行嵌 2×2 田字格。"""
-    blocks = []
-    for table in root.iter(f"{W}tbl"):
-        rows = table.findall(f"{W}tr")
-        if len(rows) != 2:
-            continue
-        if not any(_cell_text(cell) for cell in rows[0].findall(f"{W}tc")):
-            continue
-        height = rows[0].find(f"{W}trPr/{W}trHeight")
-        if height is None or int(height.get(f"{W}val", "0")) > 600:
-            continue
-        if not _nested_grids(row=rows[1]):
-            continue
-        blocks.append(table)
-    return blocks
-
-
-def _cell_text(cell) -> str:
-    return "".join(node.text or "" for node in cell.iter(f"{W}t")).strip()
-
-
-def _grids_in_cell(cell) -> list:
-    """单元格里的 2×2 田字格（外层表的一列 = 一个字格）。"""
-    return [
-        nested
-        for nested in cell.iter(f"{W}tbl")
-        if len(nested.findall(f"{W}tr")) == 2
-        and all(len(row.findall(f"{W}tc")) == 2 for row in nested.findall(f"{W}tr"))
-    ]
-
-
-def _nested_grids(row) -> list:
-    grids = []
-    for cell in row.findall(f"{W}tc"):
-        for nested in cell.iter(f"{W}tbl"):
-            nested_rows = nested.findall(f"{W}tr")
-            if len(nested_rows) == 2 and all(
-                len(nested_row.findall(f"{W}tc")) == 2 for nested_row in nested_rows
-            ):
-                grids.append(nested)
-    return grids
+    """T2 拼音块：单层 3 行表（第 0 行拼音、第 1–2 行组成田字格）。"""
+    return tianzi_tables(root)
 
 
 def _grid_widths(block) -> list[int]:
@@ -164,7 +130,7 @@ def _t2_question(repo) -> Question:
 def test_each_pinyin_cell_holds_one_syllable_and_one_grid_below(
     repo, tmp_path: Path
 ) -> None:
-    """每个拼音格只有一个音节，正下方就是它自己那个字的田字格。"""
+    """每个拼音格只有一个音节，正下方就是它自己那个字的田字格（2×2 小格）。"""
     paper = _midterm(repo)
     t2 = _t2_question(repo)
     root = _root(render_paper(paper, tmp_path / "midterm.docx"))
@@ -175,18 +141,21 @@ def test_each_pinyin_cell_holds_one_syllable_and_one_grid_below(
     pairs: list[tuple[str, int]] = []
     for block in blocks:
         rows = block.findall(f"{W}tr")
-        pinyin_cells = rows[0].findall(f"{W}tc")
-        grid_cells = rows[1].findall(f"{W}tc")
-        assert len(pinyin_cells) == len(grid_cells), "拼音行与田字格行的列数必须一致"
-        for column, pinyin_cell in enumerate(pinyin_cells):
-            text = _cell_text(pinyin_cell)
-            if not text:
-                continue  # 词间 0.3cm 空格位
+        row1 = {col: cell for cell, col, _span in row_cells_with_cols(rows[1])}
+        row2 = {col: cell for cell, col, _span in row_cells_with_cols(rows[2])}
+        grid_cells: list[tuple[int, int]] = []
+        for text, start_col, span in pinyin_entries(block):
+            assert span == 2, f"拼音格应合并两列，实测 gridSpan={span}"
             assert text.split() == [text], f"拼音格里应是单个音节，实测 {text!r}"
-            # 逐列核对：这个音节所在的那一列，恰好嵌一个 2×2 田字格。
-            own = _grids_in_cell(grid_cells[column])
-            assert len(own) == 1, f"音节 {text!r} 正下方应有且只有一个田字格"
-            pairs.append((text, len(own)))
+            # 逐列核对：这个音节正下方 2 × 2 四个小格都有显式四边边框。
+            for dr, row_map in enumerate((row1, row2)):
+                for dc in (0, 1):
+                    borders = cell_borders(row_map[start_col + dc])
+                    assert all(
+                        borders[side] for side in ("top", "left", "bottom", "right")
+                    ), f"音节 {text!r} 正下方的田字格缺边框：{borders}"
+            pairs.append((text, 1))
+            grid_cells.append((start_col, 2))
 
     expected = [syllable for hint in t2.pinyin_hints for syllable in hint.split()]
     assert [text for text, _ in pairs] == expected, (
@@ -233,11 +202,11 @@ def test_all_units_1_to_4_t2_questions_render_per_syllable(
     )
     root = _root(render_paper(paper, tmp_path / "t2.docx"))
 
+    blocks = _t2_blocks(root)
     rendered = [
-        _cell_text(cell)
-        for block in _t2_blocks(root)
-        for cell in block.findall(f"{W}tr")[0].findall(f"{W}tc")
-        if _cell_text(cell)
+        text
+        for block in blocks
+        for text, _start_col, _span in pinyin_entries(block)
     ]
     expected = [
         syllable
@@ -246,9 +215,9 @@ def test_all_units_1_to_4_t2_questions_render_per_syllable(
         for syllable in hint.split()
     ]
     assert rendered == expected
-    assert sum(
-        len(_nested_grids(row=block.findall(f"{W}tr")[1])) for block in _t2_blocks(root)
-    ) == sum(len(word) for question in t2s for word in question.answer_blanks)
+    assert sum(len(pinyin_entries(block)) for block in blocks) == sum(
+        len(word) for question in t2s for word in question.answer_blanks
+    )
 
 
 # ---------------------------------------------------------------- 字号
@@ -260,13 +229,15 @@ def test_t2_pinyin_runs_are_twelve_point(repo, tmp_path: Path) -> None:
     root = _root(render_paper(paper, tmp_path / "pinyin-size.docx"))
 
     sizes = set()
-    for block in _t2_blocks(root):
-        for cell in block.findall(f"{W}tr")[0].findall(f"{W}tc"):
-            if not _cell_text(cell):
-                continue
+    for table in _t2_blocks(root):
+        rows = table.findall(f"{W}tr")
+        row0 = {col: cell for cell, col, _span in row_cells_with_cols(rows[0])}
+        for text, start_col, _span in pinyin_entries(table):
+            cell = row0[start_col]
+            assert cell_text(cell) == text
             for run in cell.iter(f"{W}r"):
                 size = run.find(f"{W}rPr/{W}sz")
-                assert size is not None, f"拼音 run 没有显式字号：{_cell_text(cell)!r}"
+                assert size is not None, f"拼音 run 没有显式字号：{text!r}"
                 sizes.add(size.get(f"{W}val"))
 
     assert sizes == {"24"}, f"T2 拼音字号应统一 12pt（w:val=24），实测 {sorted(sizes)}"
@@ -289,7 +260,8 @@ def test_t2_rows_are_packed_by_content_width_not_three_words(
 ) -> None:
     """每行格数由版心宽度算出（11 格 / 5 个两字词），不写死 3 组。"""
     capacity_twips = round(DEFAULT_LAYOUT.content_width_cm * 566.929)
-    box_twips = round(DEFAULT_LAYOUT.tianzi_cell_cm * 2 * 566.929)
+    half_twips = round(DEFAULT_LAYOUT.tianzi_cell_cm * 566.929)  # 0.75cm 半格
+    gap_twips = round(WORD_GAP_CM * 566.929)
 
     paper = _midterm(repo)
     t2 = _t2_question(repo)
@@ -307,18 +279,23 @@ def test_t2_rows_are_packed_by_content_width_not_three_words(
         assert sum(widths) <= capacity_twips + 2, (
             f"拼音行总宽 {sum(widths)} twips 超出 17cm 版心（{capacity_twips}）"
         )
-        pinyin_cells = block.findall(f"{W}tr")[0].findall(f"{W}tc")
         row_shape: list[int] = []
-        current = 0
+        halves = 0
         for width in widths:
-            if abs(width - box_twips) <= 2:  # 1.5cm 字格
-                current += 1
-            elif current:  # 0.3cm 词间空格位：一个词结束
-                row_shape.append(current)
-                current = 0
-        if current:
-            row_shape.append(current)
-        assert len(row_shape) <= len(pinyin_cells)
+            if abs(width - half_twips) <= 2:  # 0.75cm 半格
+                halves += 1
+            elif abs(width - gap_twips) <= 2:  # 0.3cm 词间空格位：一个词结束
+                assert halves > 0 and halves % 2 == 0
+                row_shape.append(halves // 2)
+                halves = 0
+            else:
+                raise AssertionError(f"田字格表格出现意外列宽：{width} twips")
+        if halves:
+            assert halves % 2 == 0
+            row_shape.append(halves // 2)
+        assert sum(row_shape) == len(pinyin_entries(block)), (
+            "拼音格数（= 词内字数之和）应与列宽分组一致"
+        )
         actual_shapes.append(row_shape)
 
     assert actual_shapes == expected_shapes, (
@@ -351,12 +328,19 @@ def test_adjacent_tables_are_not_merged_and_keep_next(repo, tmp_path: Path) -> N
     )
     assert stem.find(f"{W}pPr/{W}keepNext") is not None, "T2 题干要 keepNext 到拼音行"
 
-    for block in _t2_blocks(root):
-        for cell in block.findall(f"{W}tr")[0].findall(f"{W}tc"):
-            if _cell_text(cell):
-                assert cell.find(f"{W}p/{W}pPr/{W}keepNext") is not None, (
-                    "拼音行要 keepNext 到下方田字格"
-                )
+    blocks = _t2_blocks(root)
+    assert blocks, "卷面里找不到 T2 拼音块"
+    for block in blocks:
+        rows = block.findall(f"{W}tr")
+        # 拼音行（含词间空列）keepNext 到第一行格子；第一行格子 keepNext 到第二行。
+        for cell in rows[0].findall(f"{W}tc"):
+            assert cell.find(f"{W}p/{W}pPr/{W}keepNext") is not None, (
+                "拼音行要 keepNext 到下方田字格"
+            )
+        for cell in rows[1].findall(f"{W}tc"):
+            assert cell.find(f"{W}p/{W}pPr/{W}keepNext") is not None, (
+                "田字格上半行要 keepNext 到下半行"
+            )
 
 
 def test_two_midterm_renders_have_identical_sha256(repo, tmp_path: Path) -> None:
