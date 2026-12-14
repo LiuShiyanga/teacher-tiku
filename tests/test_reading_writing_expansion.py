@@ -13,6 +13,9 @@
 
 测试先于实现（constitution 原则 I）：本文件先红，`data/questions/grade-6-vol-1/`
 的 unit-1/2/3 落盘后转绿。
+
+LSYE-34（2026-12-14）产品主人批复这四道题后，断言按新状态钉成 approved +
+`reviewed_by` / `reviewed_at`；「组卷仍缺题」那条随之改成「组卷 100 分齐了」。
 """
 
 from __future__ import annotations
@@ -21,7 +24,7 @@ import unicodedata
 
 import pytest
 
-from teacher_tiku.assembly.paper import InsufficientQuestionsError, build_paper
+from teacher_tiku.assembly.paper import build_paper
 from teacher_tiku.data.repository import load_repository
 from teacher_tiku.data.validator import validate_repository
 from teacher_tiku.models.enums import PaperType, QuestionSource, ReviewStatus
@@ -49,17 +52,18 @@ def _question(repo, question_id: str):
     return item.question
 
 
-def _assert_generated_draft(question) -> None:
+def _assert_generated_approved(question) -> None:
     assert question.paper_types == [PaperType.MIDTERM, PaperType.FINAL], (
         f"{question.id} 的 paper_types 应为 [midterm, final]"
     )
     assert question.source is QuestionSource.GENERATED
-    assert question.review_status is ReviewStatus.DRAFT
+    assert question.review_status is ReviewStatus.APPROVED
     assert question.generated_by is not None, f"{question.id} 缺 generated_by"
     assert question.generated_by.prompt_version == "qbank-v1"
     assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
     assert question.generated_at is not None, f"{question.id} 缺 generated_at"
-    assert question.reviewed_by is None, f"{question.id} 是生成题，不该有审定人"
+    assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+    assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
 
 @pytest.mark.parametrize(
@@ -95,7 +99,7 @@ def test_t13_is_one_passage_question_with_four_sub_questions(repo, question_id, 
     assert question.lesson == lesson
     assert question.score == T13_SCORE
     assert question.material_id in repo.materials
-    _assert_generated_draft(question)
+    _assert_generated_approved(question)
     for marker in ("（1）", "（2）", "（3）", "（4）"):
         assert marker in question.stem, f"{question_id} 的题干缺小题 {marker}"
         assert marker in question.answer, f"{question_id} 的答案缺小题 {marker}"
@@ -111,7 +115,7 @@ def test_t14_uses_a_public_domain_external_essay(repo):
     assert question.type_code == "T14"
     assert question.score == T14_SCORE
     assert question.material_id == "m-g6v1u3-001"
-    _assert_generated_draft(question)
+    _assert_generated_approved(question)
 
     material = repo.materials[question.material_id]
     note = material.source_note or ""
@@ -134,7 +138,7 @@ def test_t16_is_an_essay_prompt_with_scoring_points_not_a_sample_essay(repo):
     assert question.score == T16_SCORE
     assert question.lesson == "习作·多彩的活动"
     assert question.material_id is None
-    _assert_generated_draft(question)
+    _assert_generated_approved(question)
     assert "题目" in question.stem
     assert "不少于450字" in question.stem
     for keyword in ("评分要点", "内容", "结构", "语言", "书写"):
@@ -164,34 +168,39 @@ def test_reading_profile_keeps_passage_level_scores(repo):
         (3, "T14", T14_SCORE),
     ],
 )
-def test_selection_sees_the_new_questions_as_drafts_in_midterm_scope(repo, unit, type_code, score):
-    result = select(
-        repo, grade=6, volume=1, paper_type="midterm", unit=unit, include_drafts=True
-    )
+def test_selection_sees_the_new_questions_in_midterm_scope(repo, unit, type_code, score):
+    result = select(repo, grade=6, volume=1, paper_type="midterm", unit=unit)
     hits = [question for question in result.questions if question.type_code == type_code]
     assert [question for question in hits if question.score == score], (
-        f"第 {unit} 单元找不到分值 {score} 的 {type_code} 草稿题"
+        f"第 {unit} 单元找不到分值 {score} 的 {type_code} 题"
     )
 
 
-def test_build_paper_gap_for_reading_is_approval_state_not_missing_data(repo):
-    """全部新增题都是 draft，所以组卷仍报缺题；但分数槽位必须已经对得上。"""
-    with pytest.raises(InsufficientQuestionsError) as info:
-        build_paper(
-            repo,
-            grade=6,
-            volume=1,
-            exam="midterm",
-            units=[1, 2, 3, 4],
-            academic_year="2025-2026",
-        )
-    gaps = {(gap.type_code, gap.required_score): gap for gap in info.value.gaps}
-    for type_code, score in (("T13", 12.0), ("T14", 16.0), ("T16", 30.0)):
-        gap = gaps.get((type_code, score))
-        assert gap is not None, (
-            f"缺题清单里没有 {type_code}/{score:g}，说明配比与题库分值不是同一个槽位"
-        )
-        assert gap.available == 0, f"{type_code} 还没 approve，不应被组卷选中"
+def test_build_paper_is_complete_after_approval(repo):
+    """四道题 approve 后期中卷 100 分齐了：阅读 T13×2 + T14、表达 T16 都不再缺题。"""
+    paper = build_paper(
+        repo,
+        grade=6,
+        volume=1,
+        exam="midterm",
+        units=[1, 2, 3, 4],
+        academic_year="2025-2026",
+    )
+    assert paper.total_score == 100
+    by_title = {section.title: section for section in paper.sections}
+    assert set(by_title) == {"积累与运用", "阅读", "表达"}
+
+    reading = by_title["阅读"]
+    assert [question.source_id for question in reading.questions] == [
+        T13_CAOYUAN,
+        T13_LANGYASHAN,
+        T14_MAO,
+    ]
+    assert sum(question.score for question in reading.questions) == 40
+
+    expression = by_title["表达"]
+    assert [question.source_id for question in expression.questions] == [T16_ESSAY]
+    assert sum(question.score for question in expression.questions) == T16_SCORE
 
 
 def test_new_data_adds_no_validation_errors_or_warnings():
@@ -201,11 +210,12 @@ def test_new_data_adds_no_validation_errors_or_warnings():
 
 
 def test_review_export_carries_the_new_reading_and_essay_rows(repo, tmp_path):
+    # LSYE-34 之后这四道题已是 approved，默认导出不再有待审行，用 include_approved 取全量。
     rows: list[dict[str, str]] = []
     for unit in (1, 2, 3):
         out = tmp_path / f"review-unit{unit}.csv"
-        outcome = export_drafts(repo, out, unit=unit)
-        assert outcome.count > 0, f"第 {unit} 单元没有导出任何待审题"
+        outcome = export_drafts(repo, out, unit=unit, include_approved=True)
+        assert outcome.count > 0, f"第 {unit} 单元没有导出任何题"
         rows.extend(csv_io.read_csv(out))
 
     by_id = {row["id"]: row for row in rows}
