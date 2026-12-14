@@ -1313,7 +1313,9 @@ def test_preview_returns_loading_page_quickly_while_pdf_converts(
         assert response.status_code == 200
         assert elapsed < 2.0, elapsed
         assert "正在转换" in html
-        assert 'http-equiv="refresh"' in html
+        assert 'http-equiv="refresh"' not in html
+        assert "location.reload" not in html
+        assert f'data-status-url="/paper/{paper_id}/status"' in html
         assert SAMPLE_TITLE in html
         assert "看拼音，写词语" in html
         assert "田字格 ×2" in html
@@ -1431,3 +1433,102 @@ def test_pdf_conversion_failure_reason_is_logged(
     assert any(
         "PDF 预览转换失败" in record.message for record in caplog.records
     ), [record.message for record in caplog.records]
+
+
+# --------------------------------------------------------------------------
+# LSYE-46：预览页局部轮询（去掉 meta refresh 整页闪动）
+# --------------------------------------------------------------------------
+
+
+def test_preview_loading_page_polls_status_in_place_without_meta_refresh(
+    data_copy: Path, out_dir: Path
+):
+    converter = BlockingConverter(succeed=True)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    try:
+        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+    finally:
+        converter.release.set()
+
+    assert 'http-equiv="refresh"' not in html
+    assert "http-equiv" not in html
+    assert f'data-status-url="/paper/{paper_id}/status"' in html
+    assert f'data-pdf-url="/paper/{paper_id}/pdf"' in html
+    assert "fetch(" in html
+    assert "location.reload" not in html
+    assert 'createElement("iframe")' in html
+    # 只更新进度块：文字版题目清单仍在 loading 页上，等 PDF 就绪再换成 iframe。
+    assert SAMPLE_TITLE in html
+    assert "看拼音，写词语" in html
+    assert "<iframe" not in html
+
+
+def test_preview_loading_progress_block_has_fixed_height(data_copy: Path, out_dir: Path):
+    converter = BlockingConverter(succeed=True)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    try:
+        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+    finally:
+        converter.release.set()
+
+    assert html.count('class="progress-stage ') == 5
+    css = STYLESHEET.read_text(encoding="utf-8")
+    match = re.search(r"\.progress-stages\s*\{([^}]*)\}", css)
+    assert match is not None, "缺少 .progress-stages 样式"
+    assert re.search(r"\b(min-)?height\s*:", match.group(1)), (
+        "进度块要有固定高度，避免轮询更新时下方文字清单跳动"
+    )
+
+
+def test_preview_polling_stops_and_shows_degraded_state_after_conversion_failure(
+    data_copy: Path, out_dir: Path, monkeypatch
+):
+    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
+    converter = BlockingConverter(succeed=False)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    try:
+        loading = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+    finally:
+        converter.release.set()
+
+    assert 'http-equiv="refresh"' not in loading
+    assert "location.reload" not in loading
+    script = loading.split("<script>", 1)[1].split("</script>", 1)[0]
+    failed_branch = re.search(
+        r'if \(data\.status === "failed"\)\s*\{([^}]*)\}', script
+    )
+    assert failed_branch is not None, "轮询脚本要单独处理转换失败"
+    assert "showDegraded" in failed_branch.group(1)
+    assert "scheduleNext" not in failed_branch.group(1), "失败后不能再排下一次轮询"
+    assert "showProgress" not in failed_branch.group(1), "失败后不能继续转圈"
+
+    failed = _wait_for_conversion_state(client, paper_id, {"failed"})
+    assert failed["pdf_ready"] is False
+
+    degraded = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+    assert "近似预览，以 Word 文件为准" in degraded
+    assert "PDF 预览转换失败，已用简化预览代替" in degraded
+    assert "data-status-url" not in degraded
+    assert "fetch(" not in degraded
+    assert 'http-equiv="refresh"' not in degraded
+
+
+def test_preview_polling_retries_silently_with_backoff_on_status_errors():
+    template = (TEMPLATES / "preview.html").read_text(encoding="utf-8")
+    assert "alert(" not in template
+
+    catch_match = re.search(
+        r"\.catch\(function\s*\(\)\s*\{([^}]*)\}", template, re.DOTALL
+    )
+    assert catch_match is not None, "轮询要有失败重试分支"
+    catch_body = catch_match.group(1)
+    assert "scheduleNext" in catch_body, "请求失败要静默安排下一次重试"
+    assert "delay * 2" in catch_body and "MAX_DELAY" in catch_body, (
+        "请求失败要退避重试，不能立即死循环"
+    )
