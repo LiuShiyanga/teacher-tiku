@@ -4,17 +4,25 @@
 `assembly.paper.build_paper`，渲染调用 `render.docx.render_paper`，抽样范围仍是
 `selection` 的 V1 闸门；这里不重写渲染、不复制第二套卷面逻辑。
 
+「已支持范围」只有 `selection.selector` 一处真相：卷型从 `V1_PAPER_TYPES` 派生、
+年级从 `V1_GRADES` 派生；放开一档只改 selector，界面跟着变（需求基线 §3 末段）。
+
+学年**没有默认值**：表单给一个按当前日期推导的默认值并显示出来，老师可以改；
+提交时必须显式带上，服务端不会静默套用某个年份（`build_paper` 的契约同样如此）。
+
 产物落 `out/papers/`：`<id>.json` 是事实来源，`<id>.docx` / `<id>.pdf` 是可重建缓存。
+先渲染成功再落 JSON：渲染失败时不留下「点进去就 400」的幽灵记录。
 """
 
 from __future__ import annotations
 
 import re
 import secrets
+import threading
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 from flask import Flask, abort, redirect, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
@@ -38,29 +46,74 @@ from teacher_tiku.render.docx import (
     degraded_questions,
     render_paper,
 )
+from teacher_tiku.selection import selector as selection_scope
 from teacher_tiku.selection.selector import ScopeNotSupported, SelectionDataGap
 from teacher_tiku.web.pdf import convert_to_pdf
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
-DEFAULT_ACADEMIC_YEAR = "2025-2026"
 
 DOCX_MIMETYPE = (
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 )
 PDF_MIMETYPE = "application/pdf"
 
-EXAM_CHOICES: tuple[tuple[str, str], ...] = (("midterm", "期中"), ("final", "期末"))
-GRADE_VOLUME_CHOICES: tuple[tuple[str, str], ...] = (
-    ("6-1", "六年级上"),
-    ("6-2", "六年级下"),
-)
-_EXAM_LABELS = dict(EXAM_CHOICES)
-_EXAM_VALUES = frozenset(_EXAM_LABELS)
-_GRADE_VOLUME_VALUES = frozenset(value for value, _ in GRADE_VOLUME_CHOICES)
+# 界面文案（展示层）。**可选的卷型集合**来自 `selection_scope.V1_PAPER_TYPES`，
+# 这里只负责把卷型翻译成老师看得懂的中文；selector 增删卷型时界面自动跟上。
+_PAPER_TYPE_LABELS = {
+    "midterm": "期中",
+    "final": "期末",
+    "unit": "单元",
+    "topic": "专项",
+}
+
+# 册次 1/2 与 `selection.selector.check_scope` 的册次闸门一致。
+# selector 目前把 (1, 2) 写在闸门里，界面照它列选项，不另立一套判断。
+_V1_VOLUMES = (1, 2)
 
 # 试卷编号：时间戳 + 短随机（如 20261214-1030-a1b2）；同时是文件名前缀与 URL 段。
 _PAPER_ID_RE = re.compile(r"\d{8}-\d{4}-[0-9a-f]{4}")
+_GRADE_VOLUME_RE = re.compile(r"(\d{1,2})-(\d{1,2})")
+
+# 表单提交的同源校验：只接受本机页面的 POST（本机 Web 界面的 CSRF 兜底）。
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+# LibreOffice 首次转换要 30–60 秒：进程内只跑一个，第二个请求不排队、不重复起进程。
+_PDF_LOCK = threading.Lock()
+
+
+def exam_choices() -> tuple[tuple[str, str], ...]:
+    """卷型选项：集合来自 `selection`，顺序按中文名排（期中在期末前）。"""
+    values = sorted(
+        selection_scope.V1_PAPER_TYPES,
+        key=lambda item: _PAPER_TYPE_LABELS.get(item.value, item.value),
+    )
+    return tuple(
+        (item.value, _PAPER_TYPE_LABELS.get(item.value, item.value)) for item in values
+    )
+
+
+def grade_volume_choices() -> tuple[tuple[str, str], ...]:
+    """年级册次选项：年级来自 `selection.V1_GRADES`，册次按 §2 的 V1 口径。"""
+    return tuple(
+        (
+            f"{grade}-{volume}",
+            f"{chinese_number(grade)}年级{'上' if volume == 1 else '下'}册",
+        )
+        for grade in sorted(selection_scope.V1_GRADES)
+        for volume in _V1_VOLUMES
+    )
+
+
+def current_academic_year(today: date | None = None) -> str:
+    """按当前日期推导学年（9 月开学）：2026-12 → 2026-2027，2027-03 → 2026-2027。
+
+    这只是**表单默认值**，会显示在页面上、可以改；请求里必须显式带回，服务端不猜。
+    """
+    day = today or date.today()
+    start = day.year if day.month >= 9 else day.year - 1
+    return f"{start}-{start + 1}"
+
 
 
 @dataclass(frozen=True)
@@ -76,6 +129,7 @@ def create_app(
     data_dir: str | Path | None = None,
     out_dir: str | Path | None = None,
     pdf_converter=None,
+    today: date | None = None,
 ) -> Flask:
     """建 Web 应用。
 
@@ -83,21 +137,38 @@ def create_app(
     :param out_dir: 产物目录；不给则用当前目录下的 `out/`。测试传临时目录。
     :param pdf_converter: `(docx, pdf) -> bool` 的转换函数；测试可注入替身，
         不依赖本机是否装 LibreOffice。
+    :param today: 推导学年默认值用的「今天」；测试注入固定日期，生产用系统日期。
     """
     app = Flask(__name__)
     repo = load_repository(data_dir)
     out_root = Path(out_dir) if out_dir is not None else Path.cwd() / "out"
     converter = pdf_converter or convert_to_pdf
+    today = today or date.today()
+
+    # ---- 本机界面的同源校验：POST 必须是本机页面发来的 -----------------
+    @app.before_request
+    def _reject_cross_origin_post():
+        if request.method in {"GET", "HEAD", "OPTIONS"}:
+            return None
+        origin = request.headers.get("Origin")
+        if not origin:
+            return None
+        if _same_origin(origin, request.host):
+            return None
+        return _page_error(
+            "表单来源不对（不是本机页面），这次提交没有执行；请回到首页重新操作。",
+            403,
+        )
 
     # ---- GET /：出卷表单，范围默认值来自配比数据 -----------------------
     @app.get("/")
     def index():
-        form = _initial_form(repo, request.args)
+        form = _initial_form(repo, request.args, today)
         return render_template(
             "index.html",
             form=form,
-            exams=EXAM_CHOICES,
-            volumes=GRADE_VOLUME_CHOICES,
+            exams=exam_choices(),
+            volumes=grade_volume_choices(),
             error=None,
             units=form.units,
         )
@@ -105,11 +176,15 @@ def create_app(
     # ---- GET /scope：改卷型/册次时，HTMX 只刷新「范围」默认值 ---------
     @app.get("/scope")
     def scope_fragment():
-        grade_volume = request.args.get("grade_volume", "6-1")
-        exam = request.args.get("exam", "midterm")
+        choices = grade_volume_choices()
+        default_volume = choices[0][0] if choices else ""
+        grade_volume = request.args.get("grade_volume", default_volume)
+        exams = exam_choices()
+        default_exam = exams[0][0] if exams else ""
+        exam = request.args.get("exam", default_exam)
         grade, volume = _split_grade_volume(grade_volume)
-        if exam not in _EXAM_VALUES:
-            exam = "midterm"
+        if exam not in {value for value, _ in exams}:
+            exam = default_exam
         units = _default_units(repo, grade, volume, exam)
         return render_template("_units_field.html", units=units)
 
@@ -117,8 +192,11 @@ def create_app(
     @app.post("/paper")
     def create_paper():
         raw = request.form
+        volumes = grade_volume_choices()
+        exams = exam_choices()
         form = _Form(
-            grade_volume=(raw.get("grade_volume") or "").strip() or "6-1",
+            grade_volume=(raw.get("grade_volume") or "").strip()
+            or (volumes[0][0] if volumes else ""),
             exam=(raw.get("exam") or "").strip(),
             academic_year=(raw.get("academic_year") or "").strip(),
             units=(raw.get("units") or "").strip(),
@@ -127,12 +205,19 @@ def create_app(
         if grade is None:
             return _form_error("请选择年级和册次（目前支持六年级上册、下册）。", form)
 
-        if form.exam not in _EXAM_VALUES:
+        if form.exam not in {value for value, _ in exams}:
             if form.exam in {"unit", "topic", "单元", "专项"}:
                 return _form_error(
                     "单元卷、专项练习卷还没有开放，目前只支持期中卷和期末卷。", form
                 )
             return _form_error("请选择卷型：期中卷或期末卷。", form)
+
+        if not form.academic_year:
+            return _form_error(
+                "请填写学年：写成「2025-2026」这样（两个连续学年，半角连字符），"
+                "例如 2026-2027。系统不会替你猜一个年份。",
+                form,
+            )
 
         try:
             year = normalize_academic_year(form.academic_year)
@@ -225,8 +310,11 @@ def create_app(
                 "这份卷子里有题目的作答区还没有排版支持，暂时没有可预览的卷面。", 400
             )
         pdf_path = _papers_dir(out_root) / f"{paper_id}.pdf"
+        converting = False
         if not pdf_path.is_file():
-            converter(docx_path, pdf_path)  # 失败就降级，不挡下载
+            # 首次转换要 30–60 秒：已经有转换在跑时不再起第二个进程，直接提示稍后刷新。
+            outcome = _convert_once(converter, docx_path, pdf_path)
+            converting = outcome is None
         degraded = [
             {
                 "number": question.number,
@@ -240,6 +328,7 @@ def create_app(
             paper=paper,
             paper_id=paper_id,
             pdf_ready=pdf_path.is_file(),
+            converting=converting,
             degraded=degraded,
             exam_label=_exam_label(paper),
             academic_year=paper.academic_year or "—",
@@ -282,7 +371,8 @@ def create_app(
                 return _page_error(
                     "这份卷子里有题目的作答区还没有排版支持，暂时生成不了 PDF 预览。", 400
                 )
-            if not converter(docx_path, pdf_path):
+            if _convert_once(converter, docx_path, pdf_path) is not True:
+                # 失败或已有转换在跑：回预览页，那里会给出「近似预览」或「正在转换」的提示。
                 return redirect(f"/paper/{paper_id}")
         response = send_file(pdf_path, mimetype=PDF_MIMETYPE)
         response.headers["Content-Disposition"] = "inline"
@@ -328,10 +418,26 @@ def create_app(
 
 
 def _split_grade_volume(value: str) -> tuple[int | None, int | None]:
-    if value not in _GRADE_VOLUME_VALUES:
+    """拆「年级-册次」；不在这里判 V1 范围，交给 `selection.check_scope` 一处闸门。"""
+    match = _GRADE_VOLUME_RE.fullmatch((value or "").strip())
+    if match is None:
         return None, None
-    grade_text, volume_text = value.split("-", 1)
-    return int(grade_text), int(volume_text)
+    return int(match.group(1)), int(match.group(2))
+
+
+def _same_origin(origin: str, request_host: str) -> bool:
+    """`Origin` 的主机是不是本机页面：本机界面的 POST 只该来自这里。"""
+    parts = urlsplit(origin)
+    if parts.scheme not in {"http", "https"}:
+        return False
+    origin_host = (parts.hostname or "").lower()
+    if not origin_host:
+        return False
+    allowed = set(_LOOPBACK_HOSTS)
+    host = (urlsplit(f"//{request_host}").hostname or "").lower() if request_host else ""
+    if host:
+        allowed.add(host)
+    return origin_host in allowed
 
 
 def _parse_units(text: str) -> list[int] | None:
@@ -354,14 +460,21 @@ def _parse_units(text: str) -> list[int] | None:
     return units or None
 
 
-def _initial_form(repo: Repository, params) -> _Form:
-    grade_volume = (params.get("grade_volume") or "6-1").strip()
-    if grade_volume not in _GRADE_VOLUME_VALUES:
-        grade_volume = "6-1"
-    exam = (params.get("exam") or "midterm").strip()
-    if exam not in _EXAM_VALUES:
-        exam = "midterm"
-    academic_year = (params.get("academic_year") or DEFAULT_ACADEMIC_YEAR).strip()
+def _initial_form(repo: Repository, params, today: date | None = None) -> _Form:
+    volumes = grade_volume_choices()
+    exams = exam_choices()
+    default_volume = volumes[0][0] if volumes else ""
+    default_exam = exams[0][0] if exams else ""
+
+    grade_volume = (params.get("grade_volume") or default_volume).strip()
+    if grade_volume not in {value for value, _ in volumes}:
+        grade_volume = default_volume
+    exam = (params.get("exam") or default_exam).strip()
+    if exam not in {value for value, _ in exams}:
+        exam = default_exam
+    # 学年：给一个按当前日期推导的默认值并显示出来，老师可以改；
+    # 它不是「配比里的默认学年」，提交时表单会显式带回。
+    academic_year = (params.get("academic_year") or current_academic_year(today)).strip()
     units = params.get("units")
     if units is None:
         grade, volume = _split_grade_volume(grade_volume)
@@ -369,7 +482,7 @@ def _initial_form(repo: Repository, params) -> _Form:
     return _Form(
         grade_volume=grade_volume,
         exam=exam,
-        academic_year=academic_year or DEFAULT_ACADEMIC_YEAR,
+        academic_year=academic_year,
         units=(units or "").strip(),
     )
 
@@ -387,7 +500,7 @@ def _default_units(repo: Repository, grade, volume, exam: str) -> str:
 def _scope_label(grade: int, volume: int, exam: str, units: list[int] | None) -> str:
     label = (
         f"{chinese_number(grade)}年级{'上' if volume == 1 else '下'}册，"
-        f"{_EXAM_LABELS.get(exam, exam)}卷"
+        f"{_PAPER_TYPE_LABELS.get(exam, exam)}卷"
     )
     if units:
         return f"{label}，第 {'、'.join(str(unit) for unit in units)} 单元"
@@ -408,8 +521,8 @@ def _form_error(message: str, form: _Form, status: int = 400):
         render_template(
             "index.html",
             form=form,
-            exams=EXAM_CHOICES,
-            volumes=GRADE_VOLUME_CHOICES,
+            exams=exam_choices(),
+            volumes=grade_volume_choices(),
             error=message,
             units=form.units,
         ),
@@ -420,6 +533,20 @@ def _form_error(message: str, form: _Form, status: int = 400):
 def _page_error(message: str, status: int):
     title = "操作没有完成" if status < 500 else "页面出错了"
     return render_template("error.html", title=title, message=message), status
+
+
+def _convert_once(converter, docx_path: Path, pdf_path: Path) -> bool | None:
+    """跑一次 PDF 转换：`True` 成功、`False` 失败、`None` = 已有转换在跑。
+
+    转换失败不等于出错：界面降级为近似预览。但两个请求同时进来时不该各起一个
+    `soffice`（一次 30–60 秒、还抢同一个输出文件），所以用进程内的非阻塞锁挡住。
+    """
+    if not _PDF_LOCK.acquire(blocking=False):
+        return None
+    try:
+        return bool(converter(docx_path, pdf_path))
+    finally:
+        _PDF_LOCK.release()
 
 
 # ---- 产物读写 -----------------------------------------------------------
@@ -440,21 +567,40 @@ def _allocate_paper_id(out_root: Path) -> str:
 
 
 def _save_new_paper(out_root: Path, paper: Paper) -> tuple[str | None, str | None]:
-    """存 JSON + 渲染 `.docx`；返回 `(id, 中文错误)`，成功时 `error` 为 None。"""
+    """先渲染 `.docx`，成功后再落 JSON；失败不留任何残留文件。
+
+    `out/papers/<id>.json` 是历史页的事实来源：如果先写 JSON 再渲染，
+    渲染失败（例如作答区没实现）就会在历史里留下一条点进去就 400 的幽灵记录。
+    所以顺序反过来：渲染成功才算这份卷生成成功；失败时连 `.docx` 半成品一起删掉。
+    """
     paper_id = _allocate_paper_id(out_root)
     directory = _papers_dir(out_root)
+    json_path = directory / f"{paper_id}.json"
+    docx_path = directory / f"{paper_id}.docx"
     try:
-        write_paper_json(paper, directory / f"{paper_id}.json")
-        render_paper(paper, directory / f"{paper_id}.docx")
+        render_paper(paper, docx_path)
+        write_paper_json(paper, json_path)
     except UnsupportedAnswerAreaError:
+        _discard_outputs(json_path, docx_path)
         return None, (
             "这份卷子里有题目的作答区还没有排版支持，为避免卷面错位，没有生成 Word 文件。"
         )
     except PaperFileError:
+        _discard_outputs(json_path, docx_path)
         return None, "试卷文件没能保存，请检查 out/ 目录是否可写后重试。"
     except OSError:
+        _discard_outputs(json_path, docx_path)
         return None, "试卷文件没能保存，请检查 out/ 目录是否可写后重试。"
     return paper_id, None
+
+
+def _discard_outputs(*paths: Path) -> None:
+    """删掉渲染/落盘失败留下的半成品；删不掉也不掩盖原始错误。"""
+    for path in paths:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError:
+            pass
 
 
 def _load_paper(out_root: Path, paper_id: str) -> Paper:

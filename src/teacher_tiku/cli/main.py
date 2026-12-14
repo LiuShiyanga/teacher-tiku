@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import argparse
+import ipaddress
 import json
 import sys
 from pathlib import Path
@@ -273,6 +274,27 @@ def _build_sample_paper(*, out: Path, data: Path | None) -> int:
     return EXIT_OK
 
 
+def exposure_warning(host: str | None) -> str | None:
+    """非回环监听地址的告警：v1 界面没有鉴权，绑到局域网就是谁都能用。
+
+    默认 `127.0.0.1` 只给本机；`--host 0.0.0.0` 是留给后期部署的，v1 不承诺，
+    所以至少要在这里说清楚风险，别让老师以为它还是「只有自己能打开」。
+    """
+    text = (host or "").strip().lower()
+    if not text or text == "localhost":
+        return None
+    try:
+        if ipaddress.ip_address(text).is_loopback:
+            return None
+    except ValueError:
+        pass
+    return (
+        f"监听地址 {host} 不是本机回环地址：出卷界面会暴露到局域网，"
+        "v1 没有账号与鉴权，同网段的人都能打开并生成试卷。"
+        "只给自己用请用默认的 127.0.0.1。"
+    )
+
+
 def _cmd_web(args) -> int:
     """起 Web 界面（feature 003）。默认只绑本机，按 Ctrl+C 退出。"""
     try:
@@ -283,6 +305,10 @@ def _cmd_web(args) -> int:
             file=sys.stderr,
         )
         return EXIT_ERROR
+
+    warning = exposure_warning(args.host)
+    if warning:
+        print(f"警告：{warning}", file=sys.stderr)
 
     out_dir = Path(args.out) if args.out else None
     app = create_app(data_dir=args.data_dir, out_dir=out_dir)
