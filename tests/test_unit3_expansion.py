@@ -84,18 +84,21 @@ class TestUnit3Expansion:
             f"《故宫博物院》至少 {PALACE_MIN_QUESTIONS} 题，实际 {len(palace)} 题"
         )
 
-    def test_new_questions_are_midterm_and_final_drafts_with_traceable_prompt_version(self, repo):
+    def test_new_questions_are_midterm_and_final_approved_with_traceable_prompt_version(self, repo):
         for question in _unit3_questions(repo):
             assert question.paper_types == [PaperType.MIDTERM, PaperType.FINAL], (
                 f"{question.id} 的 paper_types 应为 [midterm, final]"
             )
             assert question.source is QuestionSource.GENERATED
-            assert question.review_status is ReviewStatus.DRAFT, f"{question.id} 不许被 approve"
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-30 的批复回写为 approved"
+            )
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
-            assert question.reviewed_by is None, f"{question.id} 是生成题，不该有审定人"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_prompt_template_for_the_declared_version_exists(self):
         for question in _unit3_questions(load_repository(REPO_ROOT / "data")):
@@ -104,7 +107,7 @@ class TestUnit3Expansion:
                 f"generated_by.prompt_version={version} 在 prompts/ 下找不到对应模板"
             )
 
-    def test_review_stats_reports_35_drafts_for_unit_3(self, repo):
+    def test_review_stats_reports_35_approved_for_unit_3(self, repo):
         from teacher_tiku.review.service import review_stats
 
         stat = next(
@@ -112,7 +115,7 @@ class TestUnit3Expansion:
             None,
         )
         assert stat is not None, "review stats 里没有第三单元"
-        assert (stat.draft, stat.approved, stat.rejected, stat.total) == (35, 0, 0, 35)
+        assert (stat.draft, stat.approved, stat.rejected, stat.total) == (0, 35, 0, 35)
 
     def test_bank_validates_with_zero_errors(self):
         report = validate_repository(load_repository(REPO_ROOT / "data"))

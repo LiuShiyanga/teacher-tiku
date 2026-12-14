@@ -5,7 +5,9 @@
 1. **配额与覆盖**：35 道题（`g6v1u1-001` … `g6v1u1-035`）逐类命中题型配额，
    5 篇课文全覆盖（《花之歌》至少 2 题），难度 easy:medium:hard = 9:17:9。
 2. **范围与溯源**：`paper_types` 一律 `[midterm, final]`（第一单元既在期中也在期末范围），
-   全部 `source: generated` / `review_status: draft` / `prompt_version: qbank-v1`。
+   全部 `source: generated` / `prompt_version: qbank-v1`。复查状态先由 LSYE-21 钉成
+   `review_status: draft`；LSYE-30 按产品主人 2026-12-12 的全量批复回写后，本文件改钉
+   `review_status: approved` + `reviewed_by: 刘老师` + `reviewed_at`。
 3. **确定性规则**：T7 答案逐字命中固定文本库；T2/T3 的拼音与 `pypinyin` 反查一致
    （多音字走白名单，见 `data/knowledge/pinyin-whitelist.yaml`）。
 4. **整库与导出口**：`validate` 0 错误、无重复题干；`review export --unit 1` 导出
@@ -78,7 +80,7 @@ class TestUnit1Expansion:
         counts = Counter(question.difficulty for question in _unit1(repo))
         assert dict(counts) == DIFFICULTY_QUOTA
 
-    def test_new_questions_cover_both_midterm_and_final_drafts(self, repo):
+    def test_new_questions_cover_both_midterm_and_final_and_are_approved(self, repo):
         questions = _unit1(repo)
         assert questions, "第一单元还没有题"
         for question in questions:
@@ -86,13 +88,15 @@ class TestUnit1Expansion:
                 f"{question.id} 的 paper_types 应为 [midterm, final]"
             )
             assert question.source is QuestionSource.GENERATED
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-30 的批复回写为 approved"
+            )
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
-            assert question.reviewed_by is None, f"{question.id} 是生成题，不该有审定人"
-            assert question.reviewed_at is None, f"{question.id} 是生成题，不该有审定时间"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_t7_answers_hit_the_autumn_dictation_texts(self, repo):
         """T7 只出第一单元有固定文本的三首诗词，答案逐字命中 body。"""
@@ -142,9 +146,13 @@ class TestUnit1Expansion:
         assert [issue.message for issue in report.issues if issue.rule == "stem.duplicate"] == []
 
     def test_unit1_csv_export_is_35_rows_of_frozen_columns(self, repo, tmp_path):
+        # LSYE-30 之后第一单元已无 draft，导出要显式带上 approved 才能回到 35 行；
+        # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "out" / "review-2026-12-11-unit1.csv"
-        outcome = export_drafts(repo, out, unit=1)
+        outcome = export_drafts(repo, out, unit=1, include_approved=True)
         assert outcome.count == 35
+
+        assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 0
 
         with out.open("r", encoding="utf-8-sig", newline="") as handle:
             rows = list(csv.reader(handle))

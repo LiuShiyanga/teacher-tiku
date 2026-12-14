@@ -77,7 +77,7 @@ class TestUnit4Expansion:
         counts = Counter(question.difficulty for question in _unit4_questions(repo))
         assert dict(counts) == DIFFICULTY_QUOTA
 
-    def test_questions_are_midterm_and_final_drafts_with_traceable_prompt_version(self, repo):
+    def test_questions_are_midterm_and_final_approved_with_traceable_prompt_version(self, repo):
         questions = _unit4_questions(repo)
         assert len(questions) == len(UNIT4_IDS)
         for question in questions:
@@ -85,12 +85,15 @@ class TestUnit4Expansion:
                 f"{question.id} 的卷型应为期中 + 期末（1–4 单元同在两个范围里）"
             )
             assert question.source is QuestionSource.GENERATED
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-30 的批复回写为 approved"
+            )
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
-            assert question.reviewed_by is None, f"{question.id} 是生成题，不该有审定人"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_bank_validates_with_zero_errors(self):
         report = validate_repository(load_repository(REPO_ROOT / "data"))
@@ -123,8 +126,10 @@ class TestUnit4Expansion:
         assert "g6v1u7-" not in text, "第四单元的文件里不该有第七单元的题"
 
     def test_export_unit4_csv_is_35_rows_with_frozen_columns(self, tmp_path: Path):
+        # LSYE-30 之后第四单元已无 draft，导出要显式带上 approved 才能回到 35 行；
+        # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "out" / "review-unit4.csv"
-        outcome = export_drafts(load_repository(REPO_ROOT / "data"), out, unit=4)
+        outcome = export_drafts(load_repository(REPO_ROOT / "data"), out, unit=4, include_approved=True)
         assert outcome.count == len(UNIT4_IDS)
 
         rows = csv_io.read_csv(out)

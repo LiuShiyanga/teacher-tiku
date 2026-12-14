@@ -329,7 +329,11 @@ def test_insufficient_questions_reports_section_type_and_count(data_copy):
 
 
 def test_real_repository_midterm_reports_shortfall(repo):
-    """现库（六上第七单元 18 道 approved）必然组不满，必须给可读缺题清单。"""
+    """现库（1–4 单元 140 道 approved）只剩阅读 / 表达凑不满，必须给可读缺题清单。
+
+    LSYE-30 把 1–4 单元全量 approve 之后，「积累与运用」已经够用；缺的只有
+    阅读（T13/T14）与表达（T16），那是 LSYE-29 另开的阅读/习作题批次。
+    """
     from teacher_tiku.assembly.paper import InsufficientQuestionsError, build_paper
 
     with pytest.raises(InsufficientQuestionsError) as excinfo:
@@ -338,8 +342,9 @@ def test_real_repository_midterm_reports_shortfall(repo):
         )
 
     report = str(excinfo.value)
-    for expected in ("积累与运用", "阅读", "表达", "缺", "范围：第1–4单元"):
+    for expected in ("阅读", "T13", "T14", "表达", "T16", "缺", "范围：第1–4单元"):
         assert expected in report, report
+    assert "积累与运用" not in report, "1–4 单元 140 道 approved 已经覆盖积累与运用"
     assert "第七单元" not in report, "期中范围不该再提第七单元"
 
 
