@@ -16,10 +16,10 @@ from pathlib import Path
 
 from docx import Document
 from docx.enum.table import WD_CELL_VERTICAL_ALIGNMENT, WD_TABLE_ALIGNMENT
-from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt
+from docx.shared import Cm, Emu, Pt
 
 from teacher_tiku.models.paper import (
     AnswerArea,
@@ -710,13 +710,15 @@ def _write_tianzi_table(
 
     - 一行 `groups`（每个词是 `[(音节, 汉字), …]`）→ 1 张表；
     - 列数 = 2 × 总字数 + 词间空列（每列 0.3cm）+ 可选题号列（0.85cm）；
-    - 有拼音（`with_pinyin=True`）时 3 行：第 0 行拼音（每字 2 列合并），第 1–2 行田字格；
-      无拼音时 2 行，直接是田字格；
+    - 有拼音（`with_pinyin=True`）时 3 行：第 0 行拼音、第 1–2 行田字格；
+      拼音行（LSYE-42）是**一个跨整行的单元格 + 一个段落**，音节按字格中心的居中制表位
+      定位（同一段落的 run 共用一条基线，Word/WPS 都对齐）；有题号列时题号独占一格、
+      拼音从题号列之后开始合并；
+    - 无拼音时 2 行，直接是田字格；
     - 所有行用 `w:trHeight w:hRule="atLeast"`（不用 `exact`，Word 不再裁剪行内容/边框）；
     - 每个小格都显式写 `tcBorders` 四边：外框 `single`、内十字 `dashed`。
     """
     half_cm = layout.tianzi_cell_cm
-    grid_cm = half_cm * 2
     widths: list[float] = []
     boxes: list[tuple[int, str]] = []  # (起始列, 音节)
     column = 0
@@ -771,22 +773,47 @@ def _write_tianzi_table(
             size_pt=layout.question_size_pt,
         )
 
-    # 拼音行：每字合并 2 列，居中写单个音节。
+    # 拼音行（LSYE-42）：整个拼音行合并成一个跨整行的单元格 + 一个段落，
+    # 每个音节用居中制表位定位到正下方田字格中心——同一段落里的 run 共用一条基线，
+    # Word 与 WPS 都会对齐（旧版每字一个单元格，Word 会因行盒高度不同把基线画错位）。
     if with_pinyin:
-        for start_col, syllable in boxes:
-            merged = table.cell(0, start_col).merge(table.cell(0, start_col + 1))
-            merged.width = Cm(grid_cm)
-            for extra in list(merged.paragraphs)[1:]:
-                element = extra._p
-                element.getparent().remove(element)
-            paragraph = merged.paragraphs[0]
-            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
-            paragraph.paragraph_format.space_before = Pt(0)
-            paragraph.paragraph_format.space_after = Pt(0)
-            # 固定行距 14pt：把拼音字底压到田字格上框，同时给声调符号留出空间。
-            paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
-            ooxml.set_cell_no_wrap(merged)
-            ooxml.set_cell_borders(merged, drawn=())
+        pinyin_start_col = 1 if number is not None else 0
+        # 列宽换成与 `tblGrid` 完全一致的 twips，再按累计列宽算每个字格中心；
+        # 累计时自然把 0.3cm 词距列、题号列都算进去，再减去拼音单元格的左偏移。
+        column_twips = [Cm(width).twips for width in widths]
+        pinyin_offset_twips = sum(column_twips[:pinyin_start_col])
+        tab_positions = [
+            int(
+                round(
+                    sum(column_twips[:start_col])
+                    - pinyin_offset_twips
+                    + (column_twips[start_col] + column_twips[start_col + 1]) / 2
+                )
+            )
+            for start_col, _syllable in boxes
+        ]
+
+        merged = table.cell(0, pinyin_start_col).merge(table.cell(0, ncols - 1))
+        merged.width = Cm(sum(widths[pinyin_start_col:]))
+        for extra in list(merged.paragraphs)[1:]:
+            element = extra._p
+            element.getparent().remove(element)
+        paragraph = merged.paragraphs[0]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.LEFT
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(0)
+        # 固定行距 14pt：把拼音字底压到田字格上框，同时给声调符号留出空间。
+        paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
+        ooxml.set_cell_no_wrap(merged)
+        ooxml.set_cell_borders(merged, drawn=())
+        for position in tab_positions:
+            paragraph.paragraph_format.tab_stops.add_tab_stop(
+                Emu(position * 635), WD_TAB_ALIGNMENT.CENTER
+            )
+        # 制表位对齐的是 tab 之后的文本：每个音节前放一个 tab（n 个音节 = n 个 tab，
+        # 末尾不留尾随 tab），音节之间不夹任何空格。
+        for _start_col, syllable in boxes:
+            ooxml.add_tab(paragraph)
             ooxml.add_run(
                 paragraph,
                 syllable,

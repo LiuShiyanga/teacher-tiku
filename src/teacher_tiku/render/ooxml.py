@@ -317,6 +317,13 @@ def add_run(
     return run
 
 
+def add_tab(paragraph: object) -> object:
+    """在段落里插入一个制表符 run（`w:r/w:tab`），用于同一段落内按制表位对齐。"""
+    run = paragraph.add_run()  # type: ignore[attr-defined]
+    run._r.append(OxmlElement("w:tab"))  # type: ignore[attr-defined]
+    return run
+
+
 def add_field(
     paragraph: object,
     instruction: str,
