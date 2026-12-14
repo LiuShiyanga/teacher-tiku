@@ -107,7 +107,8 @@ class TestUnit3Expansion:
                 f"generated_by.prompt_version={version} 在 prompts/ 下找不到对应模板"
             )
 
-    def test_review_stats_reports_35_approved_for_unit_3(self, repo):
+    def test_review_stats_reports_35_approved_plus_one_draft_for_unit_3(self, repo):
+        """LSYE-30 把 LSYE-23 的 35 道题钉成 approved；LSYE-29 追加的 1 道 T14 课外阅读仍是 draft。"""
         from teacher_tiku.review.service import review_stats
 
         stat = next(
@@ -115,7 +116,7 @@ class TestUnit3Expansion:
             None,
         )
         assert stat is not None, "review stats 里没有第三单元"
-        assert (stat.draft, stat.approved, stat.rejected, stat.total) == (0, 35, 0, 35)
+        assert (stat.draft, stat.approved, stat.rejected, stat.total) == (1, 35, 0, 36)
 
     def test_bank_validates_with_zero_errors(self):
         report = validate_repository(load_repository(REPO_ROOT / "data"))

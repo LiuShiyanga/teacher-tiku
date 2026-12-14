@@ -11,7 +11,8 @@
 3. **确定性规则**：T7 答案逐字命中固定文本库；T2/T3 的拼音与 `pypinyin` 反查一致
    （多音字走白名单，见 `data/knowledge/pinyin-whitelist.yaml`）。
 4. **整库与导出口**：`validate` 0 错误、无重复题干；`review export --unit 1` 导出
-   35 行 × 15 列冻结表头（UTF-8 BOM + CRLF）。
+   35 行 × 15 列冻结表头（UTF-8 BOM + CRLF）。LSYE-29 追加的 T13（`g6v1u1-036`）
+   不入这 35 行，导出口单独测「默认 1 行 draft / `include_approved` 后 36 行」。
 
 测试先于实现（constitution 原则 I）：本文件先红，`data/questions/grade-6-vol-1/unit-1.yaml`
 落地后转绿。
@@ -53,10 +54,17 @@ DIFFICULTY_QUOTA = {Difficulty.EASY: 9, Difficulty.MEDIUM: 17, Difficulty.HARD: 
 
 
 def _unit1(repo):
+    """LSYE-21 铺的 35 道流水线题。
+
+    LSYE-29 又往第一单元追加了 T13 阅读题（g6v1u1-036），它不占这 35 道题的配额，
+    单独由 `test_reading_writing_expansion.py` 验收；这里按 id 过滤，保持原有口径。
+    """
+    allowed = set(UNIT1_IDS)
     return [
         item.question
         for item in repo.loaded
         if (item.question.grade, item.question.volume, item.question.unit) == (6, 1, 1)
+        and item.question.id in allowed
     ]
 
 
@@ -145,21 +153,22 @@ class TestUnit1Expansion:
         report = validate_repository(repo)
         assert [issue.message for issue in report.issues if issue.rule == "stem.duplicate"] == []
 
-    def test_unit1_csv_export_is_35_rows_of_frozen_columns(self, repo, tmp_path):
-        # LSYE-30 之后第一单元已无 draft，导出要显式带上 approved 才能回到 35 行；
+    def test_unit1_csv_export_is_36_rows_of_frozen_columns(self, repo, tmp_path):
+        # LSYE-30 把 35 道铺量题钉成 approved，LSYE-29 的 T13（g6v1u1-036）仍是 draft：
+        # 默认导出只剩那 1 道待审题，显式 include_approved 才是 36 行。
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "out" / "review-2026-12-11-unit1.csv"
         outcome = export_drafts(repo, out, unit=1, include_approved=True)
-        assert outcome.count == 35
+        assert outcome.count == 36
 
-        assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 0
+        assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 1
 
         with out.open("r", encoding="utf-8-sig", newline="") as handle:
             rows = list(csv.reader(handle))
-        assert len(rows) == 36, "35 行数据 + 1 行表头"
+        assert len(rows) == 37, "36 行数据 + 1 行表头"
         assert tuple(rows[0]) == csv_io.CSV_COLUMNS
         assert len(rows[0]) == 15
-        assert {row[0] for row in rows[1:]} == set(UNIT1_IDS)
+        assert {row[0] for row in rows[1:]} == {*UNIT1_IDS, "g6v1u1-036"}
 
         # UTF-8 BOM + CRLF：Excel 双击打开中文不乱码，行尾是 Windows 习惯
         raw = out.read_bytes()

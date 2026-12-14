@@ -42,7 +42,15 @@ DIFFICULTY_QUOTA = {Difficulty.EASY: 9, Difficulty.MEDIUM: 17, Difficulty.HARD: 
 
 
 def _unit2_questions(repo) -> list:
-    return [question for question in repo.questions() if question.unit == 2]
+    """LSYE-22 铺的 35 道流水线题。
+
+    LSYE-29 又往第二单元追加了 T13 阅读题（g6v1u2-036）与 T16 习作（g6v1u2-037），
+    它们不占这 35 道题的配额，单独由 `test_reading_writing_expansion.py` 验收。
+    """
+    allowed = set(UNIT2_IDS)
+    return [
+        question for question in repo.questions() if question.id in allowed
+    ]
 
 
 class TestUnit2Expansion:
