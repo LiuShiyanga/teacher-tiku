@@ -331,24 +331,24 @@ def test_insufficient_questions_reports_section_type_and_count(data_copy):
     assert "范围：第1–4单元" in report, "缺题清单要写清是按哪个范围找的题"
 
 
-def test_real_repository_midterm_reports_shortfall(repo):
-    """现库（1–4 单元 140 道 approved）只剩阅读 / 表达凑不满，必须给可读缺题清单。
+def test_real_repository_midterm_is_complete(repo):
+    """现库能凑满 100 分，三部分一条缺题清单都不该有。
 
-    LSYE-30 把 1–4 单元全量 approve 之后，「积累与运用」已经够用；缺的只有
-    阅读（T13/T14）与表达（T16），那是 LSYE-29 另开的阅读/习作题批次。
+    LSYE-30 把 1–4 单元 140 道 approve，LSYE-29 追加的阅读（T13×2 / T14）与习作（T16）
+    再由 LSYE-34 approve；此后「积累与运用」「阅读」「表达」都不再缺题。
     """
-    from teacher_tiku.assembly.paper import InsufficientQuestionsError, build_paper
+    from teacher_tiku.assembly.paper import build_paper
 
-    with pytest.raises(InsufficientQuestionsError) as excinfo:
-        build_paper(
-            repo, grade=6, volume=1, exam="midterm", seed=42, academic_year="2025-2026"
-        )
+    paper = build_paper(
+        repo, grade=6, volume=1, exam="midterm", seed=42, academic_year="2025-2026"
+    )
 
-    report = str(excinfo.value)
-    for expected in ("阅读", "T13", "T14", "表达", "T16", "缺", "范围：第1–4单元"):
-        assert expected in report, report
-    assert "积累与运用" not in report, "1–4 单元 140 道 approved 已经覆盖积累与运用"
-    assert "第七单元" not in report, "期中范围不该再提第七单元"
+    assert paper.total_score == 100
+    assert [section.title for section in paper.sections] == ["积累与运用", "阅读", "表达"]
+    assert [
+        (len(section.questions), sum(question.score for question in section.questions))
+        for section in paper.sections
+    ] == [(13, 30), (3, 40), (1, 30)]
 
 
 def test_same_seed_writes_byte_identical_json(data_copy, tmp_path):

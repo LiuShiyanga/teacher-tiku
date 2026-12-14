@@ -939,7 +939,7 @@ questions:
     difficulty: medium
     score: 12
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
@@ -948,6 +948,8 @@ questions:
 
   # ---------------- T16 习作（LSYE-29） ----------------
   # 习作没有唯一答案：answer 只存评分要点与参考思路，不存范文。
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
   - id: g6v1u2-037
     grade: 6
     volume: 1
@@ -962,10 +964,12 @@ questions:
     difficulty: medium
     score: 30
     source: generated
-    review_status: draft
+    review_status: approved
     generated_by:
       model: deepseek-flash
       prompt_version: qbank-v1
     generated_at: 2026-12-14T10:30:00
     created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
 

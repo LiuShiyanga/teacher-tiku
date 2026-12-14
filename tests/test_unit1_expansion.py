@@ -154,14 +154,14 @@ class TestUnit1Expansion:
         assert [issue.message for issue in report.issues if issue.rule == "stem.duplicate"] == []
 
     def test_unit1_csv_export_is_36_rows_of_frozen_columns(self, repo, tmp_path):
-        # LSYE-30 把 35 道铺量题钉成 approved，LSYE-29 的 T13（g6v1u1-036）仍是 draft：
-        # 默认导出只剩那 1 道待审题，显式 include_approved 才是 36 行。
+        # LSYE-30 把 35 道铺量题钉成 approved，LSYE-34 又把 LSYE-29 的 T13（g6v1u1-036）
+        # 也 approve 了：默认导出已没有待审行，显式 include_approved 才是 36 行。
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "out" / "review-2026-12-11-unit1.csv"
         outcome = export_drafts(repo, out, unit=1, include_approved=True)
         assert outcome.count == 36
 
-        assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 1
+        assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 0
 
         with out.open("r", encoding="utf-8-sig", newline="") as handle:
             rows = list(csv.reader(handle))

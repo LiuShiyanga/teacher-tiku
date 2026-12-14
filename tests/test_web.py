@@ -198,8 +198,9 @@ def test_sample_paper_outputs_are_named_after_the_short_id(client, out_dir: Path
     assert (out_dir / "papers" / f"{paper_id}.docx").is_file()
 
 
-def test_midterm_with_real_data_shows_chinese_gap_list(client, out_dir: Path):
-    response = client.post("/paper", data=MIDTERM_FORM)
+def test_midterm_shortfall_shows_chinese_gap_list(client, out_dir: Path):
+    # LSYE-34 之后全范围期中卷已凑满 100 分；把范围收窄到第一单元来验收缺题页。
+    response = client.post("/paper", data={**MIDTERM_FORM, "units": "1"})
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
@@ -330,11 +331,14 @@ def test_htmx_is_vendored_locally_not_from_cdn(client):
 
 def _page_html_variants(client, data_copy: Path, out_dir: Path) -> dict[str, str]:
     paper_id = _generate_sample(client)
+    # LSYE-34 之后 1–4 单元的期中卷已经凑得满 100 分，全范围提交只会 303 到预览页；
+    # 缺题页改用「只选第一单元」触发，保证 variants 里始终有一份真实的缺题清单页面。
+    short_scope = {**MIDTERM_FORM, "units": "1"}
     return {
         "home": client.get("/").get_data(as_text=True),
         "papers": client.get("/papers").get_data(as_text=True),
         "preview": client.get(f"/paper/{paper_id}").get_data(as_text=True),
-        "missing": client.post("/paper", data=MIDTERM_FORM).get_data(as_text=True),
+        "missing": client.post("/paper", data=short_scope).get_data(as_text=True),
         "not-found": client.get("/paper/does-not-exist").get_data(as_text=True),
     }
 
