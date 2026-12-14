@@ -24,6 +24,10 @@ from teacher_tiku.web import create_app
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_SRC = REPO_ROOT / "data"
 
+WEB_ROOT = REPO_ROOT / "src" / "teacher_tiku" / "web"
+TEMPLATES = WEB_ROOT / "templates"
+STYLESHEET = WEB_ROOT / "static" / "app.css"
+
 # spec.md「文案硬规则」：页面 HTML 里不得出现的内部术语（大小写都算）。
 FORBIDDEN_TERMS = (
     "Paper JSON",
@@ -336,6 +340,65 @@ def test_pages_have_no_absolute_local_paths(client, data_copy: Path, out_dir: Pa
         assert absolute.replace("\\", "/") not in html, page
         assert "C:\\" not in html, page
         assert "C:/" not in html, page
+
+
+# --------------------------------------------------------------------------
+# 视觉层的硬约束（第二轮：纯 CSS、无外链、可访问）
+# --------------------------------------------------------------------------
+
+
+def test_templates_reference_no_external_resources():
+    for path in sorted(TEMPLATES.glob("*.html")):
+        text = path.read_text(encoding="utf-8")
+        # 内联 SVG 的 xmlns 是唯一允许出现的 URL 形态。
+        cleaned = text.replace('xmlns="http://www.w3.org/2000/svg"', "")
+        assert "http://" not in cleaned, path.name
+        assert "https://" not in cleaned, path.name
+
+
+def test_single_local_stylesheet_is_used_by_every_page(client, data_copy: Path, out_dir: Path):
+    for path in sorted(TEMPLATES.glob("*.html")):
+        assert "<style" not in path.read_text(encoding="utf-8"), path.name
+
+    lines = STYLESHEET.read_text(encoding="utf-8").splitlines()
+    assert 0 < len(lines) <= 700, len(lines)
+
+    response = client.get("/static/app.css")
+    assert response.status_code == 200
+    assert "text/css" in response.headers["Content-Type"]
+    css = response.get_data(as_text=True)
+    for token in (
+        "--bg:",
+        "--brand:",
+        "--radius-card:",
+        "--shadow-card:",
+        ":focus-visible",
+        "prefers-reduced-motion",
+        "prefers-color-scheme: dark",
+    ):
+        assert token in css, token
+
+    for page, html in _page_html_variants(client, data_copy, out_dir).items():
+        assert html.count("/static/app.css") == 1, page
+
+
+def test_forms_pair_every_label_with_a_control(client, data_copy: Path, out_dir: Path):
+    for page, html in _page_html_variants(client, data_copy, out_dir).items():
+        for tag in re.findall(r"<label\b[^>]*>", html):
+            assert "for=" in tag, f"{page}：{tag}"
+
+
+def test_notices_are_announced_to_assistive_tech(client, data_copy: Path, out_dir: Path):
+    pages = _page_html_variants(client, data_copy, out_dir)
+    assert 'role="status"' in pages["missing"]
+    assert 'aria-live="polite"' in pages["missing"]
+    assert 'role="status"' in pages["preview"]
+    assert 'aria-live="polite"' in pages["preview"]
+
+    form_error = client.post("/paper", data={**MIDTERM_FORM, "exam": "unit"})
+    error_html = form_error.get_data(as_text=True)
+    assert 'role="status"' in error_html
+    assert 'aria-live="polite"' in error_html
 
 
 # --------------------------------------------------------------------------
