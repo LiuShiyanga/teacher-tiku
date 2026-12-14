@@ -9,9 +9,10 @@ python-docx 只管得到常见属性；页码域、表格边框、固定行高�
 from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
+from xml.sax.saxutils import escape
 
 from docx.enum.table import WD_ROW_HEIGHT_RULE
-from docx.oxml import OxmlElement
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 
@@ -339,3 +340,133 @@ def set_style_font(
     r_fonts.set(qn("w:hAnsi"), latin)
     r_fonts.set(qn("w:eastAsia"), east_asia)
     r_fonts.set(qn("w:cs"), latin)
+
+
+# ---------------------------------------------------------------------------
+# 密封线：全仓唯一允许的浮动对象（卷式规格 §2 块 4 / §7，LSYE-38 定稿）。
+#
+# python-docx 没有文本框 API，而 WordprocessingML 的文本框必须走 DrawingML
+# （`w:drawing` → `wp:anchor` → `a:graphic` → `wps:wsp` → `wps:txbx`）。所以这一段是全仓
+# 唯一拼 `w:drawing` 的地方：其它模块只能通过 `add_page_anchored_text_box()` 用它，
+# `tests/test_seal_line.py` 会扫描源码与渲染产物，出现第二处即失败。
+# ---------------------------------------------------------------------------
+
+_W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+_WP_NS = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+_A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main"
+_WPS_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape"
+
+# 1cm = 360000 EMU（DrawingML 的坐标单位）。
+_EMU_PER_CM = 360000
+
+
+def _text_box_run_xml(
+    text: str,
+    *,
+    east_asia: str,
+    latin: str,
+    size_pt: float,
+    underline: bool,
+) -> str:
+    """文本框里的一段 run（固定字号/字体；`underline` 用来画 1.5cm 填字线）。"""
+    half_points = int(round(size_pt * 2))
+    decoration = '<w:u w:val="single"/>' if underline else ""
+    return (
+        "<w:r><w:rPr>"
+        f'<w:rFonts w:ascii="{latin}" w:hAnsi="{latin}" w:eastAsia="{east_asia}"'
+        f' w:cs="{latin}"/>'
+        f'<w:sz w:val="{half_points}"/><w:szCs w:val="{half_points}"/>'
+        f"{decoration}"
+        "</w:rPr>"
+        f'<w:t xml:space="preserve">{escape(text)}</w:t>'
+        "</w:r>"
+    )
+
+
+def add_page_anchored_text_box(
+    paragraph: object,
+    *,
+    segments: Sequence[tuple[str, bool]],
+    left_cm: float,
+    top_cm: float,
+    width_cm: float,
+    height_cm: float,
+    line_pt: float,
+    east_asia: str,
+    latin: str,
+    size_pt: float,
+    name: str,
+    doc_pr_id: int = 1,
+    vertical: bool = True,
+) -> object:
+    """在 `paragraph` 里插一个**锚定到页面**的文本框（无边框、无填充、竖排）。
+
+    这是卷式规格 §7 的**唯一例外**：除密封线外，卷面不得出现任何文本框/形状/浮动对象。
+    取 `paragraph` 而不是 `document`，是因为密封线要挂在页眉段落上才能每页重复。
+
+    - `left_cm` / `top_cm`：相对**页面**左上角的偏移，与正文流动无关（不挤窄版心）；
+    - `width_cm` / `height_cm`：密封带 0.8cm 宽、与版心同高；
+    - `vertical=True`：`vert270`（文字旋转 90°、自下而上），这是中文试卷密封线的读法；
+    - 文本框内文字由 `segments` 给定（`(文本, 是否下划线)`），必须写死，不得掺题库数据。
+    """
+    extent_x = int(round(width_cm * _EMU_PER_CM))
+    extent_y = int(round(height_cm * _EMU_PER_CM))
+    offset_x = int(round(left_cm * _EMU_PER_CM))
+    offset_y = int(round(top_cm * _EMU_PER_CM))
+    line_twips = int(round(line_pt * 20))
+    runs = "".join(
+        _text_box_run_xml(
+            text,
+            east_asia=east_asia,
+            latin=latin,
+            size_pt=size_pt,
+            underline=underline,
+        )
+        for text, underline in segments
+    )
+    text_direction = ' vert="vert270"' if vertical else ""
+    xml = (
+        f'<w:drawing xmlns:w="{_W_NS}" xmlns:wp="{_WP_NS}" xmlns:a="{_A_NS}"'
+        f' xmlns:wps="{_WPS_NS}">'
+        '<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0"'
+        ' relativeHeight="1" behindDoc="1" locked="0" layoutInCell="1"'
+        ' allowOverlap="0">'
+        '<wp:simplePos x="0" y="0"/>'
+        '<wp:positionH relativeFrom="page">'
+        f"<wp:posOffset>{offset_x}</wp:posOffset></wp:positionH>"
+        '<wp:positionV relativeFrom="page">'
+        f"<wp:posOffset>{offset_y}</wp:posOffset></wp:positionV>"
+        f'<wp:extent cx="{extent_x}" cy="{extent_y}"/>'
+        '<wp:effectExtent l="0" t="0" r="0" b="0"/>'
+        "<wp:wrapNone/>"
+        f'<wp:docPr id="{doc_pr_id}" name="{escape(name)}"/>'
+        "<wp:cNvGraphicFramePr/>"
+        "<a:graphic>"
+        '<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">'
+        "<wps:wsp>"
+        '<wps:cNvSpPr txBox="1"/>'
+        "<wps:spPr>"
+        f'<a:xfrm><a:off x="0" y="0"/><a:ext cx="{extent_x}" cy="{extent_y}"/></a:xfrm>'
+        '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+        "<a:noFill/>"
+        "<a:ln><a:noFill/></a:ln>"
+        "</wps:spPr>"
+        "<wps:txbx><w:txbxContent>"
+        "<w:p><w:pPr>"
+        f'<w:spacing w:before="0" w:after="0" w:line="{line_twips}" w:lineRule="exact"/>'
+        '<w:jc w:val="left"/>'
+        "</w:pPr>"
+        f"{runs}"
+        "</w:p>"
+        "</w:txbxContent></wps:txbx>"
+        '<wps:bodyPr rot="0" wrap="none" lIns="0" tIns="0" rIns="0" bIns="0"'
+        f' anchor="ctr" anchorCtr="0"{text_direction}><a:noAutofit/></wps:bodyPr>'
+        "</wps:wsp>"
+        "</a:graphicData>"
+        "</a:graphic>"
+        "</wp:anchor>"
+        "</w:drawing>"
+    )
+    run = paragraph.add_run()  # type: ignore[attr-defined]
+    run._r.append(parse_xml(xml))  # type: ignore[attr-defined]
+    return run

@@ -87,6 +87,20 @@ class Layout:
     # 一行一题、整页空白不可接受；3 列是 A4 2cm 页边距下每格约 5.6cm 的暂定值。
     compact_columns: int = 3
 
+    # 密封线（卷式规格 §2 块 4 / §7，LSYE-38 定稿）：全仓**唯一**允许的浮动对象——
+    # 锚定到页面的文本框，无边框/无填充、文字竖排（vert270），放在页面最左侧 0.8cm
+    # 密封带里，挂在页眉段落上，所以每页都有且只有 1 条。它不参与正文流动：左页边距与
+    # 版心宽度一律按「无密封线」一列执行，不得因为密封线挤窄正文（本 issue 硬约束）。
+    show_seal_line: bool = True
+    seal_line_band_cm: float = 0.8
+    # 卷式规格 §6：密封线竖排 10.5pt 宋体（字号只由 §2/§6 决定，不随正文放大）。
+    seal_line_size_pt: float = 10.5
+    # 「学校/班级/姓名/学号」各配的 1.5cm 直线：10.5pt 全角字约 0.37cm，4 个全角空格
+    # 下划线 ≈ 1.48cm。写死提示语，不得掺题库数据（AGENTS.md 硬规则 2 的延伸）。
+    seal_line_labels: tuple[str, ...] = ("学校", "班级", "姓名", "学号")
+    seal_line_blank_chars: int = 4
+    seal_line_notice: str = "密封线内不要答题"
+
     # 中文字体：标题黑体、正文楷体、拼音宋体（ADR 0001 §8.3 第 4 条）。
     # `*_latin` 只影响西文/数字字形；中文必须靠 w:rFonts/@w:eastAsia，否则回退。
     font_title: str = "黑体"
@@ -99,6 +113,11 @@ class Layout:
     @property
     def content_width_cm(self) -> float:
         return self.page_width_cm - self.margin_left_cm - self.margin_right_cm
+
+    @property
+    def seal_line_height_cm(self) -> float:
+        """密封线高度：从版心顶部起、到版心底止（卷式规格 §2 块 4），与正文同高。"""
+        return self.page_height_cm - self.margin_top_cm - self.margin_bottom_cm
 
 
 # 默认排版参数：暂定，等物理打印验收（ADR 0001 §8.3）后定稿。

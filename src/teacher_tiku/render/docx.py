@@ -34,6 +34,9 @@ from teacher_tiku.render.layout import DEFAULT_LAYOUT, Layout
 # 卷头有得分框的卷型：期中/期末默认开（卷式规格 §9 / §11）；单元卷、专项卷、样例卷不开。
 _SCORE_BOX_EXAMS = frozenset({"midterm", "final"})
 
+# 有密封线的卷型（卷式规格 §2 块 4 / §9）：期中/期末默认开；单元卷/专项卷/样例卷不排。
+_SEAL_LINE_EXAMS = frozenset({"midterm", "final"})
+
 # 卷头「班级：____ 姓名：____ 学号：____」的列宽（暂定）：标签 + 横线交替。
 _IDENTITY_WIDTHS_CM = (2.0, 3.2, 2.0, 3.2, 2.0, 3.2)
 _IDENTITY_ROW_CM = 0.8
@@ -121,6 +124,7 @@ def render_paper(
 
     document = Document()
     _configure_document(document, layout)
+    _write_seal_line(document, paper, layout)
     _write_header(document, paper, layout)
     for paper_section in paper.sections:
         _write_section(document, paper_section, layout)
@@ -198,6 +202,57 @@ def _configure_document(document: object, layout: Layout) -> None:
         "w:printerSettings",
         "w:sectPrChange",
     )
+
+
+def _write_seal_line(document: object, paper: Paper, layout: Layout) -> None:
+    """密封线（卷式规格 §2 块 4 / §7，LSYE-38）：锚定页面的竖排文本框，每页 1 条。
+
+    - 全仓**唯一**允许的浮动对象：无边框、无填充、`vert270` 竖排，贴在页面最左侧 0.8cm
+      的密封带里；`_SEAL_LINE_EXAMS` 之外（单元卷/专项卷/样例卷）连页眉都不建。
+    - 挂在**页眉**段落上：页眉每页重复，所以每页都有且只有 1 条；文本框锚定到页面、
+      不参与正文流动，所以左页边距仍是 2.0cm、版心仍是 17.0cm（不挤窄正文）。
+    - 文字写死「学校/班级/姓名/学号 + 密封线内不要答题」，不掺题库数据（硬规则 2）。
+    """
+    if not (layout.show_seal_line and paper.exam in _SEAL_LINE_EXAMS):
+        return
+
+    page_section = document.sections[0]  # type: ignore[attr-defined]
+    header = page_section.header
+    header.is_linked_to_previous = False
+    paragraph = header.paragraphs[0]
+    # 页眉在距页顶 1.5cm 处、正文从 2.0cm 起：只剩 0.5cm 余量，正常 12pt 行会把正文顶下去。
+    # 压到 1pt 固定行高后，页眉只占约 0.04cm，正文版式与「无密封线」版本逐项一致。
+    _shrink_paragraph(paragraph)
+
+    ooxml.add_page_anchored_text_box(
+        paragraph,
+        segments=_seal_line_segments(layout),
+        left_cm=0.0,
+        top_cm=layout.margin_top_cm,
+        width_cm=layout.seal_line_band_cm,
+        height_cm=layout.seal_line_height_cm,
+        line_pt=layout.seal_line_size_pt,
+        east_asia=layout.font_pinyin,
+        latin=layout.font_pinyin_latin,
+        size_pt=layout.seal_line_size_pt,
+        name="密封线",
+    )
+
+
+def _seal_line_segments(layout: Layout) -> list[tuple[str, bool]]:
+    """密封线的文字段 `(文本, 是否下划线)`：学校/班级/姓名/学号 + 密封线内不要答题。
+
+    标签后跟 4 个全角空格的下划线 ≈ 1.5cm 填字线（10.5pt 全角字约 0.37cm），对应
+    卷式规格 §2 块 4 的「各配 1.5cm 直线」；提示语逐字连排，竖排时自带字距。
+    """
+    blank = "　" * layout.seal_line_blank_chars
+    segments: list[tuple[str, bool]] = []
+    for label in layout.seal_line_labels:
+        segments.append((f"{label}：", False))
+        segments.append((blank, True))
+        segments.append(("　　", False))
+    segments.append((layout.seal_line_notice, False))
+    return segments
 
 
 def _write_header(document: object, paper: Paper, layout: Layout) -> None:
