@@ -63,6 +63,9 @@
       <div><dt>题量</dt><dd>{{ paper.question_count }} 题</dd></div>
       <div><dt>满分</dt><dd>{{ "%g"|format(paper.total_score) }} 分</dd></div>
     </dl>
+    {% if seed_display is not none %}
+    <p class="paper-seed">本题组 seed：{{ seed_display }}</p>
+    {% endif %}
     {% if degraded %}
     <p class="degraded-note">提示：{% for item in degraded %}{{ item.number }} 题（{{ item.question_type }}）{{ item.note }}{% if not loop.last %}；{% endif %}{% endfor %}。</p>
     {% endif %}
