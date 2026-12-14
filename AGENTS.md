@@ -42,6 +42,7 @@ teacher-tiku/
 │  ├─ selection/              # 出题：按范围取题（只读 approved）+ 导出断言
 │  ├─ assembly/               # 组卷：规则（配比）→ Paper，含 Paper JSON 读写
 │  ├─ render/                 # Paper → .docx（唯一允许出现 OOXML）
+│  ├─ web/                    # 界面层：只做表单/路由/下载，调用 selection/assembly/render
 │  └─ cli/                    # 命令行入口
 ├─ tests/                     # 与 src/ 对应，先于实现存在（单元 + 渲染结构测试）
 └─ pyproject.toml
@@ -64,6 +65,7 @@ teacher-tiku/
 6. **未决的产品决策不写成结论。** 题源（LSYE-7）、数据模型、打包/部署形态未定前，新方案一律标「暂定」并注明等哪个 issue；卷式以 `docs/卷式规格.md` 为准。
 7. **V1 只支持六年级上/下册的期中、期末卷与 T1–T16 题型**；入口选了范围外的年级/卷型必须**直接报错并说明原因**，不得悄悄套用六年级参数（`docs/需求基线.md` §2 / §3）。
 8. **组卷的分值/题型/题量只写 `data/config/paper-profiles.yaml`**：代码里不得有第二份分值表，换配比不改代码；题型→作答区写 `data/config/question-types.yaml` 的 `answer_area`。
+9. **`web/` 不得 `import docx` / `lxml`**，也不得自己拼 OOXML：它只调用 `selection` / `assembly` / `render`，卷面逻辑只有 `render/` 一份。`tests/test_web.py` 里有一条源码扫描测试（AST）兜住这条规则。
 
 ## 格线术语（写测试前先对准）
 
@@ -95,7 +97,7 @@ teacher-tiku/
 
 ## 如何运行
 
-> 当前有：题库数据层 + 校对口 + 按范围取题 + **组卷**（`build-paper`，配比在 `data/config/paper-profiles.yaml`）+ **Word 导出入口**（`render-paper`）。作文格、米字格、得分框、密封线等版式仍留 feature 003。
+> 当前有：题库数据层 + 校对口 + 按范围取题 + **组卷**（`build-paper`，配比在 `data/config/paper-profiles.yaml`）+ **Word 导出入口**（`render-paper`）+ **只绑本机的出卷界面**（`web`，ADR 0003）。作文格、米字格、得分框、密封线等版式留 feature 004。
 
 ```bash
 uv sync                                   # 安装依赖（Python 3.12），首次会生成 uv.lock
@@ -114,12 +116,15 @@ uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --ty
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --include-drafts  # 预览
 
 # 4) 组卷 → Paper JSON → .docx（题量不足时列缺题清单并非零退出；
-#    学年默认值在 data/config/paper-profiles.yaml，单次可 --academic-year 2026-2027 覆盖）
+#    学年没有默认值，必须显式 --academic-year 2026-2027，不给就报错）
 uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --out out/paper.json
 uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --units 7 --seed 42 --out out/paper.json
 uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx
 
-# 5) 文档与 schema 是否同步
+# 5) 浏览器界面（默认只绑本机；学年默认值按当前日期推导、可在页面改，请求必须显式带回）
+uv run teacher-tiku web --host 127.0.0.1 --port 8000
+
+# 6) 文档与 schema 是否同步
 uv run teacher-tiku check-docs
 ```
 

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ paper.title }}｜小学语文出卷工具{% endblock %}
+{% block content %}
+<div class="preview">
+  <div class="paper-column">
+    {% if pdf_ready %}
+    <div class="paper-frame">
+      <div class="skeleton" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <iframe src="/paper/{{ paper_id }}/pdf" title="试卷预览"
+              onload="this.closest('.paper-frame').classList.add('is-loaded')"></iframe>
+    </div>
+    {% else %}
+    {% if converting %}
+    <div class="notice notice-warn" role="status" aria-live="polite">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="6"/>
+        <path d="M8 5.2v3.4M8 11v.1"/>
+      </svg>
+      <span><strong>PDF 正在转换。</strong>首次转换大约 30–60 秒，稍后刷新这一页就能看到；下载 Word 不受影响。</span>
+    </div>
+    {% else %}
+    <div class="notice notice-warn" role="status" aria-live="polite">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="6"/>
+        <path d="M8 5.2v3.4M8 11v.1"/>
+      </svg>
+      <span><strong>近似预览，以 Word 文件为准。</strong>这台电脑上没有可用的 PDF 转换工具，下面按题目内容近似显示卷面；排版细节（字距、格线、分页）请以下载的 Word 文件为准。</span>
+    </div>
+    {% endif %}
+    <div class="paper-sheet">
+      <h2>{{ paper.title }}</h2>
+      <p class="sheet-meta">{{ paper.grade }}　{{ paper.unit }}</p>
+      {% if paper.notice %}<p class="sheet-notice">{{ paper.notice }}</p>{% endif %}
+      {% for section in paper.sections %}
+      <h3>{{ section.number }}、{{ section.title }}</h3>
+      {% if section.instruction %}<p class="sheet-instruction">{{ section.instruction }}</p>{% endif %}
+      {% for question in section.questions %}
+      <div class="sheet-question">
+        <p class="stem">{{ question.number }}. {{ question.stem }}<span class="score">（{{ "%g"|format(question.score) }} 分）</span></p>
+        {% for option in question.options %}<p class="option">{{ option }}</p>{% endfor %}
+      </div>
+      {% endfor %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
+  <aside class="preview-rail" aria-label="试卷操作">
+    <h1 class="preview-title">{{ paper.title }}</h1>
+    <div class="preview-actions">
+      <a class="button primary" href="/paper/{{ paper_id }}/docx">下载 Word 试卷</a>
+      <a class="button ghost" href="/">返回修改</a>
+    </div>
+    <dl class="meta">
+      <div><dt>年级</dt><dd>{{ paper.grade }}</dd></div>
+      <div><dt>卷型</dt><dd>{{ exam_label }}</dd></div>
+      <div><dt>学年</dt><dd>{{ academic_year }}</dd></div>
+      <div><dt>生成时间</dt><dd>{{ created_at }}</dd></div>
+      <div><dt>题量</dt><dd>{{ paper.question_count }} 题</dd></div>
+      <div><dt>满分</dt><dd>{{ "%g"|format(paper.total_score) }} 分</dd></div>
+    </dl>
+    {% if degraded %}
+    <p class="degraded-note">提示：{% for item in degraded %}{{ item.number }} 题（{{ item.question_type }}）{{ item.note }}{% if not loop.last %}；{% endif %}{% endfor %}。</p>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
