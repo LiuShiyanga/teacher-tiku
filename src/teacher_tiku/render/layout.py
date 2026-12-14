@@ -31,10 +31,12 @@ class Layout:
     question_size_pt: float = 12.0
     notice_size_pt: float = 9.0
     footer_size_pt: float = 9.0
-    # 拼音字号（要落在田字格正上方；owner 要求 12pt）
+    # 拼音字号：卷式规格 §6（LSYE-37 由 10.5pt 改为 12pt）。逐字一格后每个音节独占
+    # 1.5cm 的拼音格，实测最长音节 zhuāng/zhuàng 在 12pt 宋体下约 1.27cm < 1.5cm，
+    # 不再折行；LSYE-36 的「折行」是整词拼音挤在一列里的旧版式导致的。
     pinyin_size_pt: float = 12.0
-    # 拼音行固定行高：等于字号，字底几乎贴到田字格上框；再小会切掉声调/字身
-    pinyin_line_pt: float = 12.0
+    # 拼音行固定行高：卷式规格 §6「拼音行不得小于 14pt」，再小会切掉声调/字身。
+    pinyin_line_pt: float = 14.0
 
     # 大段间距（暂定）
     section_space_before_pt: float = 12.0
@@ -54,9 +56,50 @@ class Layout:
     # 答题横线：单行表格下边框，行高即答题间距（ADR 0001 §8.1 R6）
     answer_line_cm: float = 0.9
 
+    # 阅读材料（卷式规格 §6「阅读材料正文」「材料小标题」）：
+    # 宋体 12pt、两端对齐、首行缩进 2 字符、固定行距 22pt；标题加粗，段前 4pt / 段后 2pt。
+    material_body_size_pt: float = 12.0
+    material_title_size_pt: float = 12.0
+    material_line_pt: float = 22.0
+    material_title_space_before_pt: float = 4.0
+    material_title_space_after_pt: float = 2.0
+
+    # 作文格（卷式规格 §7.5）：单格 0.8cm、20 列、0.5pt 全边框；
+    # 格上方留 2 行（48pt）写题目。0.5pt = 4 eighth-pt。
+    # LSYE-36：19 行只有 380 格，写不下「不少于 450 字」。取 23 行 × 20 列 = 460 格
+    # （≥450）：23 × 0.8 = 18.4cm，加上题干与 2 行题目留白（48pt）仍能同页排下；
+    # 25 行（20cm）实测会把作文格挤到下一页，违反「题干与格同页」。
+    essay_cell_cm: float = 0.8
+    essay_columns: int = 20
+    essay_rows: int = 23
+    essay_title_lines: int = 2
+    essay_title_line_pt: float = 24.0
+    essay_line_eighth_pt: int = 4
+
+    # 卷头得分框（卷式规格 §2 / §9）：期中、期末默认开；表格（题号/得分/阅卷人）。
+    show_score_box: bool = True
+    score_box_label_cm: float = 1.6
+    score_box_column_cm: float = 1.5
+    score_box_row_cm: float = 0.6
+    score_box_line_eighth_pt: int = 4
+
     # 一行并排放几道「小作答区」题（田字格 / 四线三格）。按 owner 2026-12-11 的排版要求：
     # 一行一题、整页空白不可接受；3 列是 A4 2cm 页边距下每格约 5.6cm 的暂定值。
     compact_columns: int = 3
+
+    # 密封线（卷式规格 §2 块 4 / §7，LSYE-38 定稿）：全仓**唯一**允许的浮动对象——
+    # 锚定到页面的文本框，无边框/无填充、文字竖排（vert270），放在页面最左侧 0.8cm
+    # 密封带里，挂在页眉段落上，所以每页都有且只有 1 条。它不参与正文流动：左页边距与
+    # 版心宽度一律按「无密封线」一列执行，不得因为密封线挤窄正文（本 issue 硬约束）。
+    show_seal_line: bool = True
+    seal_line_band_cm: float = 0.8
+    # 卷式规格 §6：密封线竖排 10.5pt 宋体（字号只由 §2/§6 决定，不随正文放大）。
+    seal_line_size_pt: float = 10.5
+    # 「学校/班级/姓名/学号」各配的 1.5cm 直线：10.5pt 全角字约 0.37cm，4 个全角空格
+    # 下划线 ≈ 1.48cm。写死提示语，不得掺题库数据（AGENTS.md 硬规则 2 的延伸）。
+    seal_line_labels: tuple[str, ...] = ("学校", "班级", "姓名", "学号")
+    seal_line_blank_chars: int = 4
+    seal_line_notice: str = "密封线内不要答题"
 
     # 中文字体：标题黑体、正文楷体、拼音宋体（ADR 0001 §8.3 第 4 条）。
     # `*_latin` 只影响西文/数字字形；中文必须靠 w:rFonts/@w:eastAsia，否则回退。
@@ -70,6 +113,11 @@ class Layout:
     @property
     def content_width_cm(self) -> float:
         return self.page_width_cm - self.margin_left_cm - self.margin_right_cm
+
+    @property
+    def seal_line_height_cm(self) -> float:
+        """密封线高度：从版心顶部起、到版心底止（卷式规格 §2 块 4），与正文同高。"""
+        return self.page_height_cm - self.margin_top_cm - self.margin_bottom_cm
 
 
 # 默认排版参数：暂定，等物理打印验收（ADR 0001 §8.3）后定稿。

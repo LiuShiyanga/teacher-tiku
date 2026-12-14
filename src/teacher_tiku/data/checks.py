@@ -14,10 +14,13 @@
   8 分值/知识点     -> `score.range` / `knowledge.*`
   9 分空一致        -> `blanks.mismatch`
  10 状态相关字段    -> `review.*` / `source.*`
+ 11 题干不泄露答案  -> `stem.answer_leak`（LSYE-36）
+ 12 选择题作答括号  -> `stem.missing_bracket`（LSYE-36）
 """
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from pypinyin import Style
@@ -36,6 +39,10 @@ from teacher_tiku.models.question_types import QuestionTypeTable
 from teacher_tiku.report import Issue
 
 _OPTION_LETTERS = "ABCDEFGH"
+
+# 题干里引用课文/书名的《……》不属于泄题：标题是定位材料必需的，且不能为了不「提及」
+# 而把《草原》《伯牙鼓琴》这种篇名从题干里删掉。泄题判定只看书名号之外的正文。
+_TITLE_SPAN_RE = re.compile(r"《[^》]*》")
 
 
 @dataclass(frozen=True)
@@ -117,6 +124,36 @@ def check_question(question: Question, ctx: CheckContext, location: str) -> list
     # ---- 4 答案非空 ----
     if not question.answer.strip():
         issues.append(Issue(Severity.ERROR, location, "答案为空：answer 不能为空", "answer.empty"))
+
+    # ---- 11 题干泄露答案（LSYE-36；只查填空类 T2/T3）----
+    leaked = [
+        word
+        for word in question.answer_blanks
+        if question.type_code in {"T2", "T3"}
+        and len(word) >= 2
+        and word in _TITLE_SPAN_RE.sub("", question.stem)
+    ]
+    if leaked:
+        issues.append(
+            Issue(
+                Severity.ERROR,
+                location,
+                f"题干里出现了本题答案词：{'、'.join(leaked)}"
+                "（学生读到题就等于读到答案；改题干或换答案词）",
+                "stem.answer_leak",
+            )
+        )
+
+    # ---- 12 选择题/读音题的作答括号（LSYE-36）----
+    if question.type_code in {"T4", "T5"} and "（　　）" not in question.stem:
+        issues.append(
+            Issue(
+                Severity.ERROR,
+                location,
+                "题干末尾缺作答括号「（　　）」（卷式规格 §4 T4/T5：行内括号是学生落笔的位置）",
+                "stem.missing_bracket",
+            )
+        )
 
     # ---- 7 古诗文 / 默写逐字命中 ----
     if question.type_code == "T7" and question.answer.strip():

@@ -25,7 +25,7 @@ from pydantic import ValidationError
 from teacher_tiku.assembly.numbering import chinese_number
 from teacher_tiku.data.repository import Repository
 from teacher_tiku.models.enums import PaperType
-from teacher_tiku.models.paper import Paper, PaperSection
+from teacher_tiku.models.paper import Paper, PaperMaterial, PaperSection
 from teacher_tiku.models.paper import Question as PaperQuestion
 from teacher_tiku.models.paper_profile import (
     PaperProfile,
@@ -183,7 +183,9 @@ def build_paper(
             picked = rng.sample(pool, item.count)
             used.update(question.id for question in picked)
             picked_section.extend(picked)
-        picked_by_section.append(picked_section)
+        # 同一篇材料的小题必须连续排（D：一题一作答区后，材料正文只印一次，
+        # 若小题被随机打散，正文会插到别篇小题中间）。只做稳定排序，不改选题结果。
+        picked_by_section.append(_group_by_material(picked_section))
 
     if gaps:
         raise InsufficientQuestionsError(gaps, scope=_unit_label(unit_list))
@@ -197,6 +199,8 @@ def build_paper(
         zip(profile.sections, picked_by_section, strict=True), start=1
     ):
         paper_questions: list[PaperQuestion] = []
+        materials: list[PaperMaterial] = []
+        seen_materials: set[str] = set()
         for bank_question in picked:
             number += 1
             spec = repo.question_types.get(bank_question.type_code)
@@ -209,15 +213,23 @@ def build_paper(
                     question_type=spec.name,
                     answer_area=spec.answer_area,
                     score=float(bank_question.score),
+                    type_code=bank_question.type_code,
                     options=bank_question.options_for_display(),
                     source_id=bank_question.id,
+                    material_id=bank_question.material_id,
+                    answer_blanks=list(bank_question.answer_blanks),
+                    pinyin_hints=list(bank_question.pinyin_hints),
                 )
             )
+            if bank_question.material_id and bank_question.material_id not in seen_materials:
+                materials.append(_paper_material(repo, bank_question))
+                seen_materials.add(bank_question.material_id)
         sections.append(
             PaperSection(
                 number=chinese_number(index),
                 title=profile_section.title,
                 instruction="",
+                materials=materials,
                 questions=paper_questions,
             )
         )
@@ -238,6 +250,43 @@ def build_paper(
 
 
 # ---- 内部：范围、配比、选题 ------------------------------------------------
+
+
+def _group_by_material(questions: list[Question]) -> list[Question]:
+    """同一 `material_id` 的小题按首次出现顺序聚成连续的块，篇内按题号升序。
+
+    只重排、不增删：随机种子仍决定「抽到哪些题」；但一篇阅读的几道小题必须按
+    1→4 的原有顺序印（否则学生会先看到第 4 问）。没有 `material_id` 的题保持原位。
+    """
+    rank: dict[str, int] = {}
+    for question in questions:
+        if question.material_id and question.material_id not in rank:
+            rank[question.material_id] = len(rank)
+    last = len(rank)
+    return sorted(
+        questions,
+        key=lambda question: (
+            rank.get(question.material_id or "", last),
+            question.id if question.material_id else "",
+        ),
+    )
+
+
+def _paper_material(repo: Repository, bank_question: Question) -> PaperMaterial:
+    """从题库取材料正文填进 `Paper`；同一材料在卷面上只留一份。
+
+    题目的 `material_id` 由 `data/repository.py` 校验过非悬空；这里再兜一次：
+    真到组卷才发现缺材料，宁可停下也不输出一张「只有题干、没有原文」的卷。
+    """
+    material_id = bank_question.material_id
+    assert material_id is not None  # 调用方只在 material_id 非空时调用
+    material = repo.materials.get(material_id)
+    if material is None:
+        raise PaperAssemblyError(
+            f"题目 {bank_question.id} 引用的材料 {material_id} 不在题库里"
+            "（先修 data/questions 的 materials，不要出没有原文的阅读题）。"
+        )
+    return PaperMaterial(id=material.id, title=material.title, body=material.body)
 
 
 def _resolve_exam(value: PaperType | str) -> PaperType:

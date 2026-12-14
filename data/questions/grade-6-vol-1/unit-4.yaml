@@ -74,7 +74,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T2
     knowledge_points: [pinyin-tone, char-write]
-    stem: 看拼音，写词语。（共 6 个，词语出自《桥》开头写洪水的句子）
+    stem: 看拼音，写词语。（共 6 个，词语出自《桥》开头写雨下得很大的句子）
     pinyin_hints: [lí míng, shān hóng, mù qiáo, lǎo hàn, hóng shuǐ, yě mǎ]
     answer_blanks: [黎明, 山洪, 木桥, 老汉, 洪水, 野马]
     answer: 黎明；山洪；木桥；老汉；洪水；野马
@@ -174,7 +174,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T2
     knowledge_points: [pinyin-tone, char-write]
-    stem: 看拼音，写词语。（共 6 个，词语出自《在柏林》开头写车厢的句子）
+    stem: 看拼音，写词语。（共 6 个，词语出自《在柏林》开头描写旅途的句子）
     pinyin_hints: [chē xiāng, lǚ kè, xū ruò, chén sī, chóng fù, jì jìng]
     answer_blanks: [车厢, 旅客, 虚弱, 沉思, 重复, 寂静]
     answer: 车厢；旅客；虚弱；沉思；重复；寂静
@@ -276,7 +276,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [read-infer]
-    stem: 「老汉清瘦的脸上淌着雨水。他不说话，盯着乱哄哄的人们。他像一座山。」这句话主要表现了老汉的什么特点？
+    stem: 「老汉清瘦的脸上淌着雨水。他不说话，盯着乱哄哄的人们。他像一座山。」这句话主要表现了老汉的什么特点？（　　）
     options:
       - 他身材清瘦，但力气比一般人强
       - 他在危急时刻镇定自若，是村民的主心骨
@@ -304,7 +304,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [read-infer]
-    stem: 小说结尾写老太太被人搀扶着来祭奠「她丈夫和她儿子」，这样写的作用，下面说法最恰当的一项是：
+    stem: 小说结尾写老太太被人搀扶着来祭奠「她丈夫和她儿子」，这样写的作用，下面说法最恰当的一项是：（　　）
     options:
       - 说明洪水退了以后，村里人才敢走上木桥
       - 点明老汉和小伙子是父子，使老汉的形象更加感人
@@ -332,7 +332,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [read-extract]
-    stem: 「山洪咆哮着，像一群受惊的野马，从山谷里狂奔而来，势不可当。」这句话主要写了什么？
+    stem: 「山洪咆哮着，像一群受惊的野马，从山谷里狂奔而来，势不可当。」这句话主要写了什么？（　　）
     options:
       - 山洪来势凶猛，速度极快
       - 山谷里有一群野马在奔跑
@@ -360,7 +360,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [read-infer]
-    stem: 桑娜把西蒙的两个孩子抱回家后「忐忑不安」，下面理解正确的一项是：
+    stem: 桑娜把西蒙的两个孩子抱回家后「忐忑不安」，下面理解正确的一项是：（　　）
     options:
       - 她担心丈夫会责怪她，又觉得非这样做不可，心里矛盾不安
       - 她怕两个孩子哭闹，会吵醒自己的五个孩子
@@ -444,7 +444,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [read-infer]
-    stem: 小说结尾写「车厢里一片寂静，静得可怕」，下面理解最恰当的一项是：
+    stem: 小说结尾写「车厢里一片寂静，静得可怕」，下面理解最恰当的一项是：（　　）
     options:
       - 火车到站了，旅客们都已经下车
       - 两个小姑娘认识到自己错了，不再笑
@@ -472,7 +472,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [word-meaning]
-    stem: 「忐忑不安」最适合用来形容下面哪一种心情？
+    stem: 「忐忑不安」最适合用来形容下面哪一种心情？（　　）
     options:
       - 心里七上八下，安定不下来
       - 非常高兴，忍不住笑出声来
@@ -500,7 +500,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T4
     knowledge_points: [read-infer]
-    stem: 读小说时要关注情节、环境，感受人物形象。下面做法最恰当的一项是：
+    stem: 读小说时要关注情节、环境，感受人物形象。下面做法最恰当的一项是：（　　）
     options:
       - 只记住人物的名字和身份
       - 边读边想人物为什么这样做，留意故事发生的环境

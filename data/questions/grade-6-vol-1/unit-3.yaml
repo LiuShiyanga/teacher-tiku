@@ -238,7 +238,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T3
     knowledge_points: [pinyin-tone, char-write]
-    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。我们把毛笔杆锯成寸把长的一截，用线穿起来，就做成了一个（zhú jié rén）。比赛时，两个竹节人（wēi fēng lǐn lǐn）地对打，同学们看得（jīn jīn yǒu wèi），连上课铃响了都没听见。
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。我们把毛笔杆锯成寸把长的一截，用线穿起来，就做成了一个（zhú jié rén）。比赛时，两个（wēi fēng lǐn lǐn）的小人对打，同学们看得（jīn jīn yǒu wèi），连上课铃响了都没听见。
     pinyin_hints: [zhú jié rén, wēi fēng lǐn lǐn, jīn jīn yǒu wèi]
     answer_blanks: [竹节人, 威风凛凛, 津津有味]
     answer: 竹节人；威风凛凛；津津有味
@@ -884,7 +884,8 @@ questions:
     reviewed_by: 刘老师
     reviewed_at: 2026-12-14
 
-  # ---------------- T14 课外阅读（LSYE-29） ----------------
+  # ---------------- T14 课外阅读（LSYE-29；LSYE-36 拆成 4 道独立小题） ----------------
+  # 一篇材料 4 道 Question（同一 material_id），每题 4 分、各自一个作答区。
   - id: g6v1u3-036
     grade: 6
     volume: 1
@@ -894,11 +895,83 @@ questions:
     type_code: T14
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u3-001
-    stem: 阅读《猫》节选，完成练习。（1）节选第一自然段写了猫的哪些性格特点？请各举一个例子说明。（2）用简洁的语言概括第二自然段的主要内容。（3）“小梅花”在文中指什么？作者为什么把它叫作“小梅花”？（4）从“它若是不高兴啊……连半个小梅花也不肯印在稿纸上”这句话中，你体会到作者对猫怎样的感情？
-    answer: （1）写了猫既老实又贪玩、既贪玩又尽职的特点。老实：成天睡大觉，无忧无虑，什么事也不过问；贪玩：决定出去玩玩，就会走出一天一夜，任凭谁怎么呼唤也不肯回来；尽职：听到老鼠的响动，就闭息凝视，一连几个钟头，非把老鼠等出来不拉倒。（2）写猫高兴时温柔可亲、会丰富多腔地叫唤，不高兴时一声不出，表现了猫性格的古怪。（3）“小梅花”指猫在稿纸上踩出的脚印。作者把猫的脚印比作小梅花，既写出了脚印的形状，也流露出对猫的喜爱。（4）体会到作者对猫的喜爱和宽容，即使猫不高兴、不理人，作者仍觉得它可爱有趣。
-    explanation: 四道小题各4分，共16分。第（1）题考查提取信息，三个特点各举一例；第（2）题考查概括，答出“高兴”与“不高兴”两面即可；第（3）题考查词句理解，要答出“脚印”和“喜爱”；第（4）题考查简单推断，答出喜爱、宽容即可。
+    stem: 阅读《猫》节选，第一自然段写了猫的哪些性格特点？请各举一个例子说明。
+    answer: 写了猫既老实又贪玩、既贪玩又尽职的特点。老实：成天睡大觉，无忧无虑，什么事也不过问；贪玩：决定出去玩玩，就会走出一天一夜，任凭谁怎么呼唤也不肯回来；尽职：听到老鼠的响动，就闭息凝视，一连几个钟头，非把老鼠等出来不拉倒。
+    explanation: 本题考提取信息：三个特点各举一例，答全得 4 分。
     difficulty: medium
-    score: 16
+    score: 4
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-14T10:30:00
+    created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
+
+  - id: g6v1u3-037
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u3-001
+    stem: 阅读《猫》节选，用简洁的语言概括第二自然段的主要内容。
+    answer: 写猫高兴时温柔可亲、会丰富多腔地叫唤，不高兴时一声不出，表现了猫性格的古怪。
+    explanation: 本题考概括：答出「高兴」与「不高兴」两面即可得 4 分。
+    difficulty: medium
+    score: 4
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-14T10:30:00
+    created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
+
+  - id: g6v1u3-038
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u3-001
+    stem: 阅读《猫》节选，「小梅花」在文中指什么？作者为什么把它叫作「小梅花」？
+    answer: 「小梅花」指猫在稿纸上踩出的脚印。作者把猫的脚印比作小梅花，既写出了脚印的形状，也流露出对猫的喜爱。
+    explanation: 本题考词句理解：要答出「脚印」和「喜爱」两点，可得 4 分。
+    difficulty: medium
+    score: 4
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-14T10:30:00
+    created_at: 2026-12-14
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-14
+
+  - id: g6v1u3-039
+    grade: 6
+    volume: 1
+    unit: 3
+    lesson: 故宫博物院
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u3-001
+    stem: 阅读《猫》节选，「它若是不高兴啊……连半个小梅花也不肯印在稿纸上」这句话，你体会到作者对猫怎样的感情？
+    answer: 体会到作者对猫的喜爱和宽容，即使猫不高兴、不理人，作者仍觉得它可爱有趣。
+    explanation: 本题考简单推断：答出喜爱、宽容即可得 4 分。
+    difficulty: medium
+    score: 4
     source: generated
     review_status: approved
     generated_by:

@@ -15,6 +15,7 @@ import json
 import os
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 import zipfile
 from pathlib import Path
 
@@ -29,6 +30,8 @@ from teacher_tiku.models.paper_profile import PaperProfileTable
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_SRC = REPO_ROOT / "data"
 
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
 # 夹具供给：type_code -> (单题分值, 题数)。数量比任一 profile 的需求多，留出打乱/替换空间。
 SUPPLY: dict[str, tuple[int, int]] = {
     "T1": (3, 3),
@@ -39,8 +42,8 @@ SUPPLY: dict[str, tuple[int, int]] = {
     "T7": (2, 6),
     "T8": (3, 3),
     "T12": (6, 3),
-    "T13": (12, 4),
-    "T14": (16, 3),
+    "T13": (3, 8),
+    "T14": (4, 4),
     "T15": (6, 3),
     "T16": (30, 2),
 }
@@ -345,7 +348,7 @@ def test_real_repository_midterm_is_complete(repo):
     assert [
         (len(section.questions), sum(question.score for question in section.questions))
         for section in paper.sections
-    ] == [(13, 30), (3, 40), (1, 30)]
+    ] == [(13, 30), (12, 40), (1, 30)]
 
 
 def test_same_seed_writes_byte_identical_json(data_copy, tmp_path):
@@ -531,8 +534,8 @@ def test_render_paper_refuses_unsupported_answer_area_and_lists_questions(
     assert not docx.exists(), "有未支持的作答区时不得静默输出半张卷"
 
 
-def test_render_paper_reports_degraded_answer_areas(data_copy, tmp_path):
-    """作文格版式留给 feature 003：本轮按答题横线降级，必须在输出里逐题说明。"""
+def test_render_paper_supports_essay_grid_without_degrading(data_copy, tmp_path):
+    """feature 004 起作文格已排版（卷式规格 §7.5）：不再降级成答题横线、不报提示。"""
     write_fixture_bank(data_copy)
     paper_json = tmp_path / "paper.json"
     build_json(data_copy, paper_json)
@@ -540,7 +543,21 @@ def test_render_paper_reports_degraded_answer_areas(data_copy, tmp_path):
     docx = tmp_path / "out" / "paper.docx"
     result = run_cli("render-paper", "--in", str(paper_json), "--out", str(docx))
     assert result.returncode == 0, result.stderr
-    assert "作文格" in result.stdout, result.stdout
+    assert "作文格" not in result.stdout, result.stdout
+
+    with zipfile.ZipFile(docx) as archive:
+        root = ET.fromstring(archive.read("word/document.xml"))
+    grids = [
+        table
+        for table in root.iter(f"{W}tbl")
+        if len(table.findall(f"{W}tr")) == 23
+        and all(len(row.findall(f"{W}tc")) == 20 for row in table.findall(f"{W}tr"))
+    ]
+    assert len(grids) == 1, "作文格应为 23 行 × 20 列"
+    assert all(
+        row.find(f"{W}trPr/{W}cantSplit") is not None
+        for row in grids[0].findall(f"{W}tr")
+    ), "作文格每行都要 cantSplit，整块不得被分页切断"
 
 
 def test_paper_json_roundtrip(data_copy, tmp_path):

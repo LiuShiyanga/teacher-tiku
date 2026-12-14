@@ -93,20 +93,25 @@ def test_document_structure(tmp_path: Path) -> None:
 
 
 def test_tianzige_grid(tmp_path: Path) -> None:
+    """LSYE-39：田字格改成单层表格——外框 single、内十字 dashed，且没有嵌套表。"""
     docx = build_sample_paper(tmp_path / OUTPUT_NAME)
     xml = read_part(docx, "word/document.xml")
     root = ET.fromstring(xml)
 
-    grids = []
-    for table in root.iter(f"{W}tbl"):
-        rows = table.findall(f"{W}tr")
-        if len(rows) == 2 and all(len(row.findall(f"{W}tc")) == 2 for row in rows):
-            grids.append(table)
+    from tests.tianzi_helpers import cell_borders, nested_table_count, tianzi_tables
 
-    assert grids, "没有找到 2×2 的田字格表格"
-    grid_xml = ET.tostring(grids[0], encoding="unicode")
-    assert "insideH" in grid_xml, "田字格缺横向中线（insideH）"
-    assert "insideV" in grid_xml, "田字格缺纵向中线（insideV）"
+    grids = tianzi_tables(root)
+    assert grids, "没有找到田字格单层表格"
+    assert nested_table_count(root) == 0, "样例卷的田字格不得使用嵌套表"
+
+    values: set[str] = set()
+    for grid in grids:
+        assert sum(1 for _ in grid.iter(f"{W}tbl")) == 1, "单张田字格表内不得再嵌表"
+        for cell in grid.iter(f"{W}tc"):
+            borders = cell_borders(cell)
+            values.update(value for value in borders.values() if value)
+    assert "single" in values, "田字格外框必须是 single 实线"
+    assert "dashed" in values, "田字格内十字必须是 dashed 虚线"
     assert b"tl2br" not in xml and b"tr2bl" not in xml, "田字格不得出现对角线"
 
 
