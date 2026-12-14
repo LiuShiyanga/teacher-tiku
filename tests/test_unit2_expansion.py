@@ -70,18 +70,21 @@ class TestUnit2Expansion:
         assert TEXT_LESSONS <= {question.lesson for question in questions}
         assert len([q for q in questions if q.lesson == "灯光"]) >= 2
 
-    def test_new_questions_are_midterm_and_final_drafts_with_traceable_prompt_version(self, repo):
+    def test_new_questions_are_midterm_and_final_approved_with_traceable_prompt_version(self, repo):
         for question in _unit2_questions(repo):
             assert question.paper_types == [PaperType.MIDTERM, PaperType.FINAL], (
                 f"{question.id} 只该进期中、期末卷"
             )
             assert question.source is QuestionSource.GENERATED
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-30 的批复回写为 approved"
+            )
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
-            assert question.reviewed_by is None, f"{question.id} 是生成题，不该有审定人"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_t7_answers_are_verbatim_substrings_of_the_dictation_library(self, repo):
         texts = [text for text in repo.dictation.texts if text.unit == 2]
