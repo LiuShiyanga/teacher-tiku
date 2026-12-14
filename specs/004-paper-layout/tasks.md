@@ -43,7 +43,7 @@
 - [x] T010 `pytest -q` 全绿、`ruff check .` 通过
 - [x] T011 真实题库：`build-paper --grade 6 --volume 1 --exam midterm ...` →
   `render-paper` → 附 `.docx`；贴材料 XML 片段、作文格结构断言、sha256、`degraded_questions`
-- [ ] T012 提 PR，CI 绿后停在 open，等产品主人在 Word/WPS 里验收
+- [x] T012 提 PR，CI 绿后停在 open，等产品主人在 Word/WPS 里验收
 
 ## Dependencies & Execution Order
 
