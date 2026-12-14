@@ -23,7 +23,8 @@
     </div>
     {% endif %}
 
-    <form id="paper-form" class="form" method="post" action="/paper">
+    <form id="paper-form" class="form" method="post" action="/paper"
+          data-loading-text="正在生成试卷，请稍候…">
       <div class="field-row">
         <label for="grade_volume">年级</label>
         <div class="field-body">
@@ -79,16 +80,38 @@
       {% endif %}
 
       <div class="form-actions">
-        <button type="submit" class="button primary">生成试卷</button>
+        <button type="submit" class="button primary" id="generate-button">生成试卷</button>
+        <span class="form-progress" id="generate-progress" role="status" aria-live="polite" hidden>正在生成试卷，请稍候…</span>
       </div>
     </form>
 
     <div class="sample">
       <p>题目还在陆续补：可以先看一份固定样例卷，数据不全时也能走通「生成、预览、下载」。</p>
-      <form method="post" action="/sample-paper">
+      <form method="post" action="/sample-paper" data-loading-text="正在生成试卷，请稍候…">
         <button type="submit" class="button ghost">生成示例卷</button>
       </form>
     </div>
   </div>
 </div>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form[data-loading-text]");
+  forms.forEach(function (form) {
+    form.addEventListener("submit", function () {
+      var button = form.querySelector('button[type="submit"]');
+      var loadingText = form.getAttribute("data-loading-text");
+      if (button) {
+        button.disabled = true;
+        button.textContent = loadingText;
+        button.setAttribute("aria-disabled", "true");
+      }
+      var progress = form.querySelector(".form-progress");
+      if (progress) {
+        progress.hidden = false;
+        progress.textContent = loadingText;
+      }
+    });
+  });
+})();
+</script>
 {% endblock %}

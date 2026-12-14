@@ -12,9 +12,11 @@ from __future__ import annotations
 import ast
 import io
 import json
+import logging
 import re
 import shutil
 import subprocess
+import threading
 import time
 import zipfile
 from datetime import date
@@ -25,10 +27,17 @@ import pytest
 import yaml
 from docx import Document
 
-from teacher_tiku.assembly.paper import read_paper_json
+from teacher_tiku.assembly.paper import read_paper_json, write_paper_json
 from teacher_tiku.cli.main import build_parser
 from teacher_tiku.data.sample import SampleDataError
 from teacher_tiku.models.enums import PaperType
+from teacher_tiku.models.paper import (
+    AnswerArea,
+    Paper,
+    PaperMaterial,
+    PaperSection,
+)
+from teacher_tiku.models.paper import Question as PaperQuestion
 from teacher_tiku.render.docx import UnsupportedAnswerAreaError, render_paper
 from teacher_tiku.selection import selector as selection_scope
 from teacher_tiku.web import app as web_app
@@ -1165,3 +1174,260 @@ def test_sample_paper_also_records_a_random_seed_each_time(client, out_dir: Path
     assert isinstance(first["seed"], int)
     assert isinstance(second["seed"], int)
     assert first["seed"] != second["seed"]
+
+
+# --------------------------------------------------------------------------
+# LSYE-45：等待要有反馈、简化预览补齐内容、PDF 就绪后自动替换
+# --------------------------------------------------------------------------
+
+
+class BlockingConverter:
+    """慢转换替身：卡在 Event 上，直到测试放行才产出（或失败）。"""
+
+    def __init__(self, *, succeed: bool = True) -> None:
+        self.succeed = succeed
+        self.release = threading.Event()
+        self.calls: list[tuple[Path, Path]] = []
+
+    def __call__(self, docx_path: Path, pdf_path: Path) -> bool:
+        self.calls.append((Path(docx_path), Path(pdf_path)))
+        self.release.wait(timeout=10)
+        if not self.succeed:
+            return False
+        Path(pdf_path).write_bytes(b"%PDF-1.4\n% fake preview\n")
+        return True
+
+
+def _wait_for_conversion_state(
+    client, paper_id: str, expected: set[str], timeout: float = 5.0
+) -> dict:
+    deadline = time.monotonic() + timeout
+    payload: dict | None = None
+    while time.monotonic() < deadline:
+        response = client.get(f"/paper/{paper_id}/status")
+        assert response.status_code == 200
+        payload = response.get_json()
+        assert payload is not None
+        if payload["status"] in expected:
+            return payload
+        time.sleep(0.05)
+    pytest.fail(f"等待状态 {sorted(expected)} 超时，最后状态：{payload}")
+
+
+def _preview_fixture_paper(out_dir: Path) -> str:
+    """一份带材料 / T2 拼音 / 三种作答区的夹具卷，用来验收简化预览的内容。"""
+    paper_id = "20261215-1200-abcd"
+    paper = Paper(
+        title="2026-2027学年第一学期六年级语文期中试卷",
+        grade="六年级上册",
+        unit="第1–4单元",
+        notice="测试用卷",
+        total_score=37,
+        seed=123,
+        exam="midterm",
+        academic_year="2026-2027",
+        sections=[
+            PaperSection(
+                number="一",
+                title="看拼音，写词语",
+                questions=[
+                    PaperQuestion(
+                        number=1,
+                        stem="读拼音，写词语。",
+                        answer="绿毯",
+                        question_type="看拼音写词语",
+                        answer_area=AnswerArea.TIANZIGE,
+                        score=3,
+                        type_code="T2",
+                        answer_blanks=["绿毯"],
+                        pinyin_hints=["lǜ tǎn"],
+                    )
+                ],
+            ),
+            PaperSection(
+                number="二",
+                title="阅读",
+                materials=[
+                    PaperMaterial(
+                        id="m-g6v1u1-001",
+                        title="草原",
+                        body="这次，我看到了草原。那里的天比别处的更可爱。",
+                    )
+                ],
+                questions=[
+                    PaperQuestion(
+                        number=2,
+                        stem="读短文，回答问题：作者看到了什么？",
+                        answer="示例答案",
+                        question_type="课内阅读",
+                        answer_area=AnswerArea.LINE,
+                        score=4,
+                        type_code="T13",
+                        material_id="m-g6v1u1-001",
+                    )
+                ],
+            ),
+            PaperSection(
+                number="三",
+                title="习作",
+                questions=[
+                    PaperQuestion(
+                        number=3,
+                        stem="习作：写一件小事。",
+                        answer="示例答案",
+                        question_type="习作",
+                        answer_area=AnswerArea.ESSAY_GRID,
+                        score=30,
+                        type_code="T16",
+                    )
+                ],
+            ),
+        ],
+    )
+    write_paper_json(paper, out_dir / "papers" / f"{paper_id}.json")
+    return paper_id
+
+
+def test_home_form_has_generating_loading_hook(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert "正在生成试卷，请稍候…" in html
+    assert 'id="generate-progress"' in html
+    assert 'data-loading-text="正在生成试卷，请稍候…"' in html
+    assert "disabled" in html
+
+
+def test_preview_returns_loading_page_quickly_while_pdf_converts(
+    data_copy: Path, out_dir: Path
+):
+    converter = BlockingConverter(succeed=True)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    try:
+        started = time.monotonic()
+        response = client.get(f"/paper/{paper_id}")
+        elapsed = time.monotonic() - started
+        html = response.get_data(as_text=True)
+
+        assert response.status_code == 200
+        assert elapsed < 2.0, elapsed
+        assert "正在转换" in html
+        assert 'http-equiv="refresh"' in html
+        assert SAMPLE_TITLE in html
+        assert "看拼音，写词语" in html
+        assert "田字格 ×2" in html
+        assert "作答横线 ×" in html
+        assert "转换 PDF 预览" in html
+        assert "<iframe" not in html
+        assert len(converter.calls) == 1
+
+        status = client.get(f"/paper/{paper_id}/status").get_json()
+        assert status["status"] == "converting"
+        assert status["pdf_ready"] is False
+        assert "转换 PDF 预览" in status["stage_label"]
+
+        converter.release.set()
+        ready = _wait_for_conversion_state(client, paper_id, {"ready"})
+        assert ready["pdf_ready"] is True
+        assert ready["status"] == "ready"
+
+        after = client.get(f"/paper/{paper_id}")
+        after_html = after.get_data(as_text=True)
+        assert after.status_code == 200
+        assert "<iframe" in after_html
+        assert f"/paper/{paper_id}/pdf" in after_html
+        assert "正在转换" not in after_html
+        assert len(converter.calls) == 1
+    finally:
+        converter.release.set()
+
+
+def test_preview_shows_fallback_on_next_request_after_slow_conversion_fails(
+    data_copy: Path, out_dir: Path, monkeypatch
+):
+    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
+    converter = BlockingConverter(succeed=False)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    try:
+        first = client.get(f"/paper/{paper_id}")
+    finally:
+        converter.release.set()
+
+    first_html = first.get_data(as_text=True)
+    assert first.status_code == 200
+    assert "正在转换" in first_html
+    assert "近似预览" not in first_html
+    assert SAMPLE_TITLE in first_html
+
+    failed = _wait_for_conversion_state(client, paper_id, {"failed"})
+    assert failed["pdf_ready"] is False
+
+    second = client.get(f"/paper/{paper_id}")
+    html = second.get_data(as_text=True)
+    assert second.status_code == 200
+    assert "正在转换" not in html
+    assert "近似预览，以 Word 文件为准" in html
+    assert "PDF 预览转换失败，已用简化预览代替" in html
+
+
+def test_fallback_preview_shows_materials_pinyin_answer_areas_and_disclaimer(
+    data_copy: Path, out_dir: Path, monkeypatch
+):
+    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
+    paper_id = _preview_fixture_paper(out_dir)
+    client = _app(
+        data_copy, out_dir, RecordingConverter(succeed=False)
+    ).test_client()
+
+    response = client.get(f"/paper/{paper_id}")
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "简化预览，不含格线/分页；请以下载的 Word 为准" in html
+    assert "PDF 预览转换失败，已用简化预览代替" in html
+    assert "没有可用的 PDF 转换工具" not in html
+    assert "这次，我看到了草原" in html
+    assert "草原" in html
+    assert "拼音提示" in html
+    assert "lǜ tǎn" in html
+    assert "田字格 ×2" in html
+    assert "作答横线 ×2" in html
+    assert "作文格 ×460 格" in html
+    assert "绿毯" not in html
+    assert "示例答案" not in html
+
+
+def test_fallback_says_no_tool_only_when_soffice_is_missing(
+    data_copy: Path, out_dir: Path, monkeypatch
+):
+    monkeypatch.setattr(web_app, "find_soffice", lambda: None)
+    client = _app(
+        data_copy, out_dir, RecordingConverter(succeed=False)
+    ).test_client()
+    paper_id = _generate_sample(client)
+
+    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    assert "没有可用的 PDF 转换工具" in html
+    assert "PDF 预览转换失败，已用简化预览代替" not in html
+    assert "简化预览，不含格线/分页；请以下载的 Word 为准" in html
+
+
+def test_pdf_conversion_failure_reason_is_logged(
+    data_copy: Path, out_dir: Path, monkeypatch, caplog
+):
+    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
+    converter = RecordingConverter(succeed=False)
+    client = _app(data_copy, out_dir, converter).test_client()
+    paper_id = _generate_sample(client)
+
+    with caplog.at_level(logging.WARNING, logger=web_app.logger.name):
+        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    assert "PDF 预览转换失败" in html
+    assert any(
+        "PDF 预览转换失败" in record.message for record in caplog.records
+    ), [record.message for record in caplog.records]

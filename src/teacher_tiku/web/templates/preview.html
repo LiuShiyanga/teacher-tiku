@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ paper.title }}｜小学语文出卷工具{% endblock %}
+{% block head %}{% if converting %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
 {% block content %}
 <div class="preview">
   <div class="paper-column">
@@ -13,39 +14,61 @@
       <iframe src="/paper/{{ paper_id }}/pdf" title="试卷预览"
               onload="this.closest('.paper-frame').classList.add('is-loaded')"></iframe>
     </div>
+    {% elif converting %}
+    <div class="notice notice-warn" role="status" aria-live="polite"
+         data-status-url="/paper/{{ paper_id }}/status">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="6"/>
+        <path d="M8 5.2v3.4M8 11v.1"/>
+      </svg>
+      <span><strong>正在转换 PDF 预览（约 25 秒）…</strong>下面是文字版题目清单，转换完成后页面会自动换成 PDF 预览；也可以先点右边「下载 Word 试卷」。</span>
+    </div>
+    <ol class="progress-stages" aria-label="生成进度">
+      {% for stage in stages %}
+      <li class="progress-stage is-{{ stage.state }}">
+        <span class="stage-no">{{ stage.no }}</span>
+        <span class="stage-label">{{ stage.label }}</span>
+        <span class="stage-note">{% if stage.state == "current" %}进行中…{% elif stage.state == "done" %}已完成{% elif stage.state == "failed" %}未成功{% else %}等待中{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% include "_paper_text.html" %}
+    <script>
+    (function () {
+      var statusUrl = "/paper/{{ paper_id }}/status";
+      function poll() {
+        fetch(statusUrl, { cache: "no-store" })
+          .then(function (response) { return response.json(); })
+          .then(function (data) {
+            if (data.pdf_ready || data.status === "failed") {
+              window.location.reload();
+              return;
+            }
+            window.setTimeout(poll, 2000);
+          })
+          .catch(function () { window.setTimeout(poll, 3000); });
+      }
+      window.setTimeout(poll, 2000);
+    })();
+    </script>
     {% else %}
-    {% if converting %}
     <div class="notice notice-warn" role="status" aria-live="polite">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
         <circle cx="8" cy="8" r="6"/>
         <path d="M8 5.2v3.4M8 11v.1"/>
       </svg>
-      <span><strong>PDF 正在转换。</strong>首次转换大约 30–60 秒，稍后刷新这一页就能看到；下载 Word 不受影响。</span>
+      <span><strong>近似预览，以 Word 文件为准。</strong>{% if no_tool %}这台电脑上没有可用的 PDF 转换工具，下面按题目内容近似显示卷面。{% else %}PDF 预览转换失败，已用简化预览代替。{% endif %}简化预览，不含格线/分页；请以下载的 Word 为准。</span>
     </div>
-    {% else %}
-    <div class="notice notice-warn" role="status" aria-live="polite">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
-        <circle cx="8" cy="8" r="6"/>
-        <path d="M8 5.2v3.4M8 11v.1"/>
-      </svg>
-      <span><strong>近似预览，以 Word 文件为准。</strong>这台电脑上没有可用的 PDF 转换工具，下面按题目内容近似显示卷面；排版细节（字距、格线、分页）请以下载的 Word 文件为准。</span>
-    </div>
-    {% endif %}
-    <div class="paper-sheet">
-      <h2>{{ paper.title }}</h2>
-      <p class="sheet-meta">{{ paper.grade }}　{{ paper.unit }}</p>
-      {% if paper.notice %}<p class="sheet-notice">{{ paper.notice }}</p>{% endif %}
-      {% for section in paper.sections %}
-      <h3>{{ section.number }}、{{ section.title }}</h3>
-      {% if section.instruction %}<p class="sheet-instruction">{{ section.instruction }}</p>{% endif %}
-      {% for question in section.questions %}
-      <div class="sheet-question">
-        <p class="stem">{{ question.number }}. {{ question.stem }}<span class="score">（{{ "%g"|format(question.score) }} 分）</span></p>
-        {% for option in question.options %}<p class="option">{{ option }}</p>{% endfor %}
-      </div>
+    <ol class="progress-stages" aria-label="生成进度">
+      {% for stage in stages %}
+      <li class="progress-stage is-{{ stage.state }}">
+        <span class="stage-no">{{ stage.no }}</span>
+        <span class="stage-label">{{ stage.label }}</span>
+        <span class="stage-note">{% if stage.state == "current" %}进行中…{% elif stage.state == "done" %}已完成{% elif stage.state == "failed" %}未成功{% else %}等待中{% endif %}</span>
+      </li>
       {% endfor %}
-      {% endfor %}
-    </div>
+    </ol>
+    {% include "_paper_text.html" %}
     {% endif %}
   </div>
 
