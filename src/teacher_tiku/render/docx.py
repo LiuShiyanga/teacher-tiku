@@ -572,92 +572,138 @@ def _write_question(
     _write_answer_area(document, question, layout, width_cm=layout.content_width_cm)
 
 
-# 田字格一行最多几个字（卷式规格 §7.2：一行最多 8 格）。
+# 词与词之间的空格列宽（卷式规格 §7.2「不同词语之间用 1 个空格位」，0.3cm）。
 _PINYIN_WORD_SPACER_CM = 0.3
 
 
-def _pinyin_grid_rows(question: Question, layout: Layout) -> list[list[tuple[str, str, int]]]:
-    """把「一个空 = 一个词」排成若干行；每行是 [(拼音提示, 词语, 字数), …]。"""
-    hints = list(question.pinyin_hints)
+def _pinyin_char_groups(question: Question) -> list[list[tuple[str, str]]]:
+    """把一个空拆成逐字的 `(音节, 汉字)`：`lǜ tǎn` + `绿毯` → `[(lǜ, 绿), (tǎn, 毯)]`。
+
+    LSYE-37：拼音必须写在自己那个字的田字格正上方，所以整词拼音串要按词内字符拆开，
+    一个音节 = 一个拼音格 = 一个田字格。数据层（`pinyin.hints-count` / `pinyin.mismatch`）
+    已保证音节数与字数一致；万一不一致，宁可让该格拼音留空，也不能把整串拼音塞进一格。
+    """
     words = list(question.answer_blanks) or [
         word for word in question.answer.split("；") if word.strip()
     ]
-    groups = list(zip(hints, words, strict=False))
-    per_row = max(1, layout.tianzi_max_per_row)
-    rows: list[list[tuple[str, str, int]]] = []
-    current: list[tuple[str, str, int]] = []
-    used = 0
-    for hint, word in groups:
-        chars = _text_length(word)
-        needed = chars + (1 if current else 0)
-        if current and used + needed > per_row:
+    groups: list[list[tuple[str, str]]] = []
+    for hint, word in zip(question.pinyin_hints, words, strict=False):
+        syllables = hint.split()
+        chars = list(word)
+        if len(syllables) != len(chars):
+            syllables = (syllables + [""] * len(chars))[: len(chars)]
+        groups.append(list(zip(syllables, chars, strict=True)))
+    return groups
+
+
+def _pinyin_row_groups(
+    question: Question, layout: Layout
+) -> list[list[list[tuple[str, str]]]]:
+    """按**版心宽度**把每一行能放下的词排出来；返回 `[[词(逐字), 词(逐字)], …]`。
+
+    换行规则（LSYE-37，写死在这里避免版式漂移）：
+
+    - 一个字 = 一个 1.5cm 田字格；一行最多 `⌊版心宽 ÷ 1.5cm⌋ = ⌊17.0 ÷ 1.5⌋ = 11` 格
+      （11 × 1.5 = 16.5 ≤ 17.0；12 × 1.5 = 18.0 已经超版心）。
+    - 词内不折行；词与词之间留 0.3cm 空格位（卷式规格 §7.2）。贪心装满：放不下下一个
+      词就换行，所以非末行的行尾最多只剩「不够再放一个词」的宽度，不会出现大段空白。
+    - 一个词本身比版心还宽（现有题库没有）时按整格切段续排，保证表格不超出版心。
+    """
+    box_cm = layout.tianzi_cell_cm * 2
+    capacity_cm = layout.content_width_cm
+    max_boxes = max(1, int(capacity_cm // box_cm))
+
+    rows: list[list[list[tuple[str, str]]]] = []
+    current: list[list[tuple[str, str]]] = []
+    used_cm = 0.0
+    pending = list(_pinyin_char_groups(question))
+    while pending:
+        group = pending.pop(0)
+        if len(group) > max_boxes:
+            pending.insert(0, group[max_boxes:])
+            group = group[:max_boxes]
+        width_cm = box_cm * len(group)
+        gap_cm = _PINYIN_WORD_SPACER_CM if current else 0.0
+        if current and used_cm + gap_cm + width_cm > capacity_cm:
             rows.append(current)
             current = []
-            used = 0
-            needed = chars
-        current.append((hint, word, chars))
-        used += needed
+            used_cm = 0.0
+            gap_cm = 0.0
+        current.append(group)
+        used_cm += gap_cm + width_cm
     if current:
         rows.append(current)
     return rows
 
 
 def _write_pinyin_words(document: object, question: Question, layout: Layout) -> None:
-    """每个空：拼音行逐音节对准下方的一个田字格（卷式规格 §4 T2 / §7.2）。
+    """「看拼音，写词语」：逐字「拼音 + 田字格」，按版心宽度自动排布（LSYE-37）。
 
-    表格两行：第 0 行是拼音（每字一格宽），第 1 行是 2×2 田字格；词与词之间用 0.3cm
-    空格列隔开（§7.2「不同词语之间用 1 个空格位」）。一行最多 8 个字格，超出换行。
+    每一行是一张两行表：第 0 行放拼音（一个音节一列、居中、12pt），第 1 行放**同一个
+    字**的田字格；两行的列宽都是 1.5cm，所以拼音天然落在自己那个格的正上方。词与词之间
+    插一个 0.3cm 的空列（卷式规格 §7.2）。
+
+    相邻两张表之间只夹一个 1pt 高的占位段落——Word/WPS/LibreOffice 会把紧挨着的两张表
+    合并、改写后一张的列宽，这个段落是防合并的最小代价，不用空行撑版面。
     """
+    rows = _pinyin_row_groups(question, layout)
+    for index, row in enumerate(rows):
+        _write_pinyin_grid_row(document, row, layout)
+        if index != len(rows) - 1:
+            spacer = document.add_paragraph()  # type: ignore[attr-defined]
+            _shrink_paragraph(spacer)
+            # 同一题的多行不许被分页切开：占位段落也 keepNext 到下一行的拼音行。
+            spacer.paragraph_format.keep_with_next = True
+
+
+def _write_pinyin_grid_row(
+    document: object, row_groups: list[list[tuple[str, str]]], layout: Layout
+) -> None:
+    """写一行「拼音 + 田字格」：拼音列与词间空格列 + 每字一列（列宽 1.5cm）。"""
     box_cm = layout.tianzi_cell_cm * 2
-    for row in _pinyin_grid_rows(question, layout):
-        widths: list[float] = []
-        for index, (_, _, chars) in enumerate(row):
-            if index:
-                widths.append(_PINYIN_WORD_SPACER_CM)
-            widths.append(box_cm * chars)
+    widths: list[float] = []
+    for index, group in enumerate(row_groups):
+        if index:
+            widths.append(_PINYIN_WORD_SPACER_CM)
+        widths.extend([box_cm] * len(group))
 
-        block = document.add_table(rows=2, cols=len(widths))  # type: ignore[attr-defined]
-        ooxml.set_fixed_table_layout(block, widths)
-        ooxml.set_table_zero_margins(block)
-        ooxml.set_table_borders(block, drawn=())
-        block.alignment = WD_TABLE_ALIGNMENT.LEFT
-        ooxml.set_row_exact_height(
-            block.rows[0], _pt_to_cm(layout.pinyin_line_pt), cant_split=True
-        )
-        ooxml.set_row_exact_height(block.rows[1], box_cm, cant_split=True)
+    block = document.add_table(rows=2, cols=len(widths))  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(block, widths)
+    ooxml.set_table_zero_margins(block)
+    ooxml.set_table_borders(block, drawn=())
+    block.alignment = WD_TABLE_ALIGNMENT.LEFT
+    ooxml.set_row_exact_height(
+        block.rows[0], _pt_to_cm(layout.pinyin_line_pt), cant_split=True
+    )
+    ooxml.set_row_exact_height(block.rows[1], box_cm, cant_split=True)
 
-        column = 0
-        for index, (hint, _, chars) in enumerate(row):
-            if index:
-                _empty_cell(block.cell(0, column))
-                _empty_cell(block.cell(1, column))
-                column += 1
-            # 一个空占一列：列宽 = 该词字数 × 1.5cm，拼音在上一行居中，下一行并排
-            # 该词的 `chars` 个田字格。不用合并单元格——LibreOffice 固定布局下会按
-            # 单列宽度折行，把 `qióng jiāng` 拆成两行裁掉后半截（LSYE-36 实测）。
+    column = 0
+    for index, group in enumerate(row_groups):
+        if index:
+            _empty_cell(block.cell(0, column))
+            _empty_cell(block.cell(1, column))
+            column += 1
+        for syllable, _char in group:
             paragraph = block.cell(0, column).paragraphs[0]
             paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
             paragraph.paragraph_format.space_before = Pt(0)
             paragraph.paragraph_format.space_after = Pt(0)
+            # 固定行高：把拼音字底压到田字格上框，同时给声调符号留出空间。
             paragraph.paragraph_format.line_spacing = Pt(layout.pinyin_line_pt)
+            ooxml.set_cell_no_wrap(block.cell(0, column))
             ooxml.add_run(
                 paragraph,
-                hint,
+                syllable,
                 east_asia=layout.font_pinyin,
                 latin=layout.font_pinyin_latin,
                 size_pt=layout.pinyin_size_pt,
             )
-            grid_cell = block.cell(1, column)
-            _clear_cell_paragraphs(grid_cell)
-            _add_tianzige(grid_cell, chars, layout)
-            _shrink_paragraph(grid_cell.paragraphs[-1])
+            _add_grid_in_cell(block.cell(1, column), layout)
             column += 1
-        # 拼音行不许和下方田字格分页（题干也 keepNext 到拼音行）。
-        for cell in block.rows[0].cells:
-            cell.paragraphs[0].paragraph_format.keep_with_next = True
-        # 相邻的两张表中间必须夹一个段落：Word/WPS/LibreOffice 会把紧挨着的两张表
-        # 合并成一张，后一张的列宽被前一张的 grid 改写，拼音就会被挤掉（LSYE-36 实测）。
-        _shrink_paragraph(document.add_paragraph())  # type: ignore[attr-defined]
+
+    # 拼音行不许和下方田字格分页（题干也 keepNext 到拼音行）。
+    for cell in block.rows[0].cells:
+        cell.paragraphs[0].paragraph_format.keep_with_next = True
 
 
 def _empty_cell(cell: object) -> None:

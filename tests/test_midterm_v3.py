@@ -95,7 +95,10 @@ def _nested_grids(row) -> list:
 
 
 def _grid_widths(block) -> list[int]:
-    return [int(column.get(f"{W}w", "0")) for column in block.findall(f"{W}tblGrid/{W}gridCol")]
+    return [
+        int(column.get(f"{W}w", "0"))
+        for column in block.findall(f"{W}tblGrid/{W}gridCol")
+    ]
 
 
 def _expected_rows(words: list[str]) -> list[list[str]]:
@@ -132,9 +135,9 @@ def _blocks_of_question(root, number: int) -> list:
         index
         for index, block in enumerate(blocks)
         if block.tag == f"{W}p"
-        and "".join(node.text or "" for node in block.iter(f"{W}t")).strip().startswith(
-            f"{number}. "
-        )
+        and "".join(node.text or "" for node in block.iter(f"{W}t"))
+        .strip()
+        .startswith(f"{number}. ")
     )
     tables = []
     for block in blocks[start + 1 :]:
@@ -148,7 +151,11 @@ def _blocks_of_question(root, number: int) -> list:
 
 
 def _t2_question(repo) -> Question:
-    return next(question for question in _midterm(repo).questions() if question.type_code == "T2")
+    return next(
+        question
+        for question in _midterm(repo).questions()
+        if question.type_code == "T2"
+    )
 
 
 # ---------------------------------------------------------------- 逐字对齐
@@ -182,10 +189,12 @@ def test_each_pinyin_cell_holds_one_syllable_and_one_grid_below(
             pairs.append((text, len(own)))
 
     expected = [syllable for hint in t2.pinyin_hints for syllable in hint.split()]
-    assert [text for text, _ in pairs] == expected, "音节顺序必须与题库拼音提示逐音节一致"
-    assert sum(grids for _, grids in pairs) == sum(len(word) for word in t2.answer_blanks), (
-        "音节数（= 拼音格数）必须等于田字格数，也等于答案字数"
+    assert [text for text, _ in pairs] == expected, (
+        "音节顺序必须与题库拼音提示逐音节一致"
     )
+    assert sum(grids for _, grids in pairs) == sum(
+        len(word) for word in t2.answer_blanks
+    ), "音节数（= 拼音格数）必须等于田字格数，也等于答案字数"
 
 
 def test_all_units_1_to_4_t2_questions_render_per_syllable(
@@ -218,7 +227,9 @@ def test_all_units_1_to_4_t2_questions_render_per_syllable(
         grade="六年级上册",
         unit="第1–4单元",
         total_score=sum(question.score for question in questions),
-        sections=[PaperSection(number="一", title="看拼音，写词语", questions=questions)],
+        sections=[
+            PaperSection(number="一", title="看拼音，写词语", questions=questions)
+        ],
     )
     root = _root(render_paper(paper, tmp_path / "t2.docx"))
 
@@ -229,12 +240,15 @@ def test_all_units_1_to_4_t2_questions_render_per_syllable(
         if _cell_text(cell)
     ]
     expected = [
-        syllable for question in t2s for hint in question.pinyin_hints for syllable in hint.split()
+        syllable
+        for question in t2s
+        for hint in question.pinyin_hints
+        for syllable in hint.split()
     ]
     assert rendered == expected
-    assert sum(len(_nested_grids(row=block.findall(f"{W}tr")[1])) for block in _t2_blocks(root)) == sum(
-        len(word) for question in t2s for word in question.answer_blanks
-    )
+    assert sum(
+        len(_nested_grids(row=block.findall(f"{W}tr")[1])) for block in _t2_blocks(root)
+    ) == sum(len(word) for question in t2s for word in question.answer_blanks)
 
 
 # ---------------------------------------------------------------- 字号
@@ -324,23 +338,25 @@ def test_adjacent_tables_are_not_merged_and_keep_next(repo, tmp_path: Path) -> N
     blocks = list(body)
 
     for index, block in enumerate(blocks[:-1]):
-        assert not (
-            block.tag == f"{W}tbl" and blocks[index + 1].tag == f"{W}tbl"
-        ), "相邻两张表会被 Word/WPS/LibreOffice 合并，中间必须夹一个段落"
+        assert not (block.tag == f"{W}tbl" and blocks[index + 1].tag == f"{W}tbl"), (
+            "相邻两张表会被 Word/WPS/LibreOffice 合并，中间必须夹一个段落"
+        )
 
     stem = next(
         paragraph
         for paragraph in root.iter(f"{W}p")
-        if "".join(node.text or "" for node in paragraph.iter(f"{W}t")).startswith("1. 看拼音")
+        if "".join(node.text or "" for node in paragraph.iter(f"{W}t")).startswith(
+            "1. 看拼音"
+        )
     )
     assert stem.find(f"{W}pPr/{W}keepNext") is not None, "T2 题干要 keepNext 到拼音行"
 
     for block in _t2_blocks(root):
         for cell in block.findall(f"{W}tr")[0].findall(f"{W}tc"):
             if _cell_text(cell):
-                assert (
-                    cell.find(f"{W}p/{W}pPr/{W}keepNext") is not None
-                ), "拼音行要 keepNext 到下方田字格"
+                assert cell.find(f"{W}p/{W}pPr/{W}keepNext") is not None, (
+                    "拼音行要 keepNext 到下方田字格"
+                )
 
 
 def test_two_midterm_renders_have_identical_sha256(repo, tmp_path: Path) -> None:
@@ -348,9 +364,10 @@ def test_two_midterm_renders_have_identical_sha256(repo, tmp_path: Path) -> None
     paper = _midterm(repo)
     first = render_paper(paper, tmp_path / "midterm-1.docx")
     second = render_paper(paper, tmp_path / "midterm-2.docx")
-    assert hashlib.sha256(first.read_bytes()).hexdigest() == hashlib.sha256(
-        second.read_bytes()
-    ).hexdigest()
+    assert (
+        hashlib.sha256(first.read_bytes()).hexdigest()
+        == hashlib.sha256(second.read_bytes()).hexdigest()
+    )
 
 
 def test_load_repository_smoke() -> None:

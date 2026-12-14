@@ -157,9 +157,9 @@ def test_t2_each_blank_has_pinyin_above_its_own_tianzige(repo, tmp_path: Path):
     expected = [syllable for hint in t2.pinyin_hints for syllable in hint.split()]
     assert [text for text, _ in pairs] == expected, "每个音节的顺序与内容必须逐字一致"
     assert all(grids == 1 for _, grids in pairs), "每个拼音格正下方必须正好一个田字格"
-    assert len(pairs) == sum(
-        len(word) for word in t2.answer_blanks
-    ), "每个字一个田字格，格数必须等于答案字数"
+    assert len(pairs) == sum(len(word) for word in t2.answer_blanks), (
+        "每个字一个田字格，格数必须等于答案字数"
+    )
 
 
 def test_all_bank_t2_questions_render_every_blank(repo, tmp_path: Path):
@@ -203,7 +203,10 @@ def test_all_bank_t2_questions_render_every_blank(repo, tmp_path: Path):
         if text
     ]
     expected = [
-        syllable for question in t2s for hint in question.pinyin_hints for syllable in hint.split()
+        syllable
+        for question in t2s
+        for hint in question.pinyin_hints
+        for syllable in hint.split()
     ]
     assert pinyin == expected
     assert sum(_nested_grids(table) for table in _t2_blocks(root)) == sum(

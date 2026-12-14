@@ -31,10 +31,10 @@ class Layout:
     question_size_pt: float = 12.0
     notice_size_pt: float = 9.0
     footer_size_pt: float = 9.0
-    # 拼音字号：卷式规格 §6 规定 10.5pt（五号）。LSYE-36 实测 12pt 时
-    # 「qióng / jiāng」这类 5 个字母的音节在 1.5cm 格宽里会折行、被固定行高裁掉，
-    # 所以回到规格值 10.5pt，保证一个音节正好落在一个田字格正上方。
-    pinyin_size_pt: float = 10.5
+    # 拼音字号：卷式规格 §6（LSYE-37 由 10.5pt 改为 12pt）。逐字一格后每个音节独占
+    # 1.5cm 的拼音格，实测最长音节 zhuāng/zhuàng 在 12pt 宋体下约 1.27cm < 1.5cm，
+    # 不再折行；LSYE-36 的「折行」是整词拼音挤在一列里的旧版式导致的。
+    pinyin_size_pt: float = 12.0
     # 拼音行固定行高：卷式规格 §6「拼音行不得小于 14pt」，再小会切掉声调/字身。
     pinyin_line_pt: float = 14.0
 
