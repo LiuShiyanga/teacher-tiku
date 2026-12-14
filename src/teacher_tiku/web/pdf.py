@@ -14,11 +14,20 @@ import os
 import shutil
 import subprocess
 import tempfile
+import uuid
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
 CONVERT_TIMEOUT_SECONDS = 180
+
+# LibreOffice 会在 profile 下生成很深的内部路径（user/uno_packages/cache/registry/...），
+# Windows 上 profile 目录过长会撞 MAX_PATH 260 让 soffice 直接崩溃（0xC0000409）。
+# 把 profile 的绝对路径控制在 90 字符以内，给内部路径留足余量。
+PROFILE_PATH_BUDGET = 90
+
+# 临时目录前缀尽量短：省下来的字符都留给 profile 内部路径。
+_TEMP_DIR_PREFIX = "tt-"
 
 # Windows 上 LibreOffice 的常见安装位置（PATH 里没有时兜底）。
 _LINUX_CANDIDATES = ("/usr/bin/soffice", "/usr/local/bin/soffice", "/opt/libreoffice/program/soffice")
@@ -78,7 +87,7 @@ def convert_to_pdf(docx_path: str | Path, pdf_path: str | Path) -> bool:
     """把 `docx_path` 转成 `pdf_path`；成功返回 True，失败/缺工具返回 False。
 
     用一次性的 `-env:UserInstallation` 用户目录，避免和老师自己开着的 LibreOffice
-    抢同一个配置目录；转换在临时目录（`out/.tmp/`，不落仓库根目录）里进行，
+    抢同一个配置目录；转换在短路径的系统/用户临时目录里进行（不落仓库根目录），
     成功后才把 PDF 落进 `out/papers/`。
 
     临时目录清理**尽力而为**：Windows 上 `soffice` 退出后 profile 里仍可能有句柄
@@ -141,20 +150,72 @@ def convert_to_pdf(docx_path: str | Path, pdf_path: str | Path) -> bool:
             _cleanup_workdir(workdir)
 
 
-def _make_workdir(target: Path) -> Path:
-    """临时目录优先落在产物目录旁的 `out/.tmp/`，不要在仓库根目录拉屎。
+def _temp_parent_candidates() -> list[Path]:
+    """系统/用户临时目录候选，按绝对路径长度从短到长去重排列。"""
+    candidates: list[Path] = []
+    seen: set[str] = set()
 
-    产物目录不可写时退回系统临时目录；两处都建不了才让转换失败（由调用方降级）。
+    def add(raw: str | None) -> None:
+        if not raw:
+            return
+        key = os.path.normcase(os.path.abspath(str(raw)))
+        if key in seen:
+            return
+        seen.add(key)
+        candidates.append(Path(raw))
+
+    add(tempfile.gettempdir())
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        add(str(Path(local_app_data) / "Temp"))
+        add(local_app_data)
+    candidates.sort(key=lambda path: len(str(path)))
+    return candidates
+
+
+def _create_temp_workdir(parent: Path) -> Path:
+    parent.mkdir(parents=True, exist_ok=True)
+    # Windows 上不可写目录会让 tempfile.mkdtemp 把 PermissionError 当成名字冲突，
+    # 重试 1 万次才失败；先用一次 os.mkdir 探一下，不可写就立刻换下一个候选。
+    probe = parent / f".tt-probe-{uuid.uuid4().hex[:8]}"
+    os.mkdir(probe)
+    try:
+        os.rmdir(probe)
+    except OSError:
+        pass
+    return Path(tempfile.mkdtemp(prefix=_TEMP_DIR_PREFIX, dir=str(parent)))
+
+
+def _make_workdir(target: Path) -> Path:
+    """临时目录按「路径越短越好」挑，优先系统/用户临时目录，不要在仓库根拉屎。
+
+    Windows 上 LibreOffice 的 profile 内部路径很深，profile 目录过长会直接崩；
+    所以选路径最短且可写的候选，并保证 profile 绝对路径留够余量。只有系统/用户
+    临时目录都建不了时，才退回产物目录旁的 `out/.tmp/`；全都失败才让转换降级。
     """
     out_root = target.parent.parent if target.parent.name == "papers" else target.parent
-    candidates = [out_root / ".tmp", Path(tempfile.gettempdir())]
     last_error: OSError | None = None
-    for parent in candidates:
+    shortest_long: Path | None = None
+    for parent in _temp_parent_candidates():
         try:
-            parent.mkdir(parents=True, exist_ok=True)
-            return Path(tempfile.mkdtemp(prefix="teacher-tiku-pdf-", dir=str(parent)))
+            workdir = _create_temp_workdir(parent)
         except OSError as exc:
             last_error = exc
+            continue
+        if len(str(workdir / "profile")) < PROFILE_PATH_BUDGET:
+            return workdir
+        # 候选已按路径长度排序：第一个可写目录就是系统临时目录里最短的。
+        if shortest_long is None:
+            shortest_long = workdir
+        else:
+            _cleanup_workdir(workdir)
+    if shortest_long is not None:
+        return shortest_long
+
+    try:
+        return _create_temp_workdir(out_root / ".tmp")
+    except OSError as exc:
+        last_error = exc
     raise OSError("无法创建 PDF 临时目录") from last_error
 
 
