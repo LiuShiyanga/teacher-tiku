@@ -174,7 +174,13 @@ def _seal_pdf(repo, tmp_path: Path) -> Path:
         pytest.skip("没有 LibreOffice / pdftotext：逐页检查只在有桌面工具的机器上验证")
     docx = render_paper(_midterm(repo), tmp_path / "midterm.docx")
     pdf = tmp_path / "midterm.pdf"
-    if not convert_to_pdf(docx.resolve(), pdf.resolve()):
+    try:
+        converted = convert_to_pdf(docx.resolve(), pdf.resolve())
+    except OSError:
+        # LibreOffice 退出后还会短暂占用临时 profile，`TemporaryDirectory` 清理偶发 OSError；
+        # 转换本身已经成功（PDF 已落到目标路径），不能因此把版式检查判红。
+        converted = pdf.is_file()
+    if not converted and not pdf.is_file():
         pytest.skip("LibreOffice 转换失败：逐页检查只在能转 PDF 的机器上验证")
     return pdf
 
