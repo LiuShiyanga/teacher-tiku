@@ -9,6 +9,7 @@ description = "小学语文自动出题工具：按范围出题、组卷、导�
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "flask>=3.0",
     "lxml>=5.0",
     "pydantic>=2.7",
     "pypinyin>=0.51",

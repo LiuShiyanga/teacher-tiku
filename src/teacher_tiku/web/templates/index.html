@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>选好范围，生成一份能打印的语文试卷</h1>
+  <p class="lede">选年级、卷型、学年和范围，点「生成试卷」；生成后可以先在页面上看一遍，再下载 Word 文件。</p>
+
+  {% if error %}
+  <div class="notice notice-error" role="alert">{{ error }}</div>
+  {% endif %}
+
+  <form id="paper-form" class="paper-form" method="post" action="/paper">
+    <div class="field">
+      <label for="grade_volume">年级</label>
+      <select id="grade_volume" name="grade_volume"
+              hx-get="/scope" hx-target="#units-field" hx-include="#paper-form" hx-trigger="change">
+        {% for value, label in volumes %}
+        <option value="{{ value }}"{% if form.grade_volume == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="exam">卷型</label>
+      <select id="exam" name="exam"
+              hx-get="/scope" hx-target="#units-field" hx-include="#paper-form" hx-trigger="change">
+        {% for value, label in exams %}
+        <option value="{{ value }}"{% if form.exam == value %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="academic_year">学年</label>
+      <input id="academic_year" name="academic_year" value="{{ form.academic_year }}"
+             placeholder="2025-2026" autocomplete="off">
+    </div>
+
+    <div class="field field-wide" id="units-field">
+      {% include "_units_field.html" %}
+    </div>
+
+    <div class="actions">
+      <button type="submit" class="primary">生成试卷</button>
+    </div>
+  </form>
+</section>
+
+<section class="card card-sample">
+  <h2>先看一份示例卷</h2>
+  <p class="lede">题目还在陆续补，示例卷用一份固定内容演示「生成 → 预览 → 下载 Word」这条路径，随时可以点。</p>
+  <form method="post" action="/sample-paper">
+    <button type="submit" class="secondary">生成示例卷</button>
+  </form>
+</section>
+{% endblock %}

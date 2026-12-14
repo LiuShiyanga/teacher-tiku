@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 小学语文出卷工具{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>{{ title }}</h1>
+  <p class="lede">{{ message }}</p>
+  <div class="actions">
+    <a class="button primary" href="/">返回首页</a>
+    <a class="button secondary" href="/papers">看历史试卷</a>
+  </div>
+</section>
+{% endblock %}

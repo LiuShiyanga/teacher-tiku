@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}这份试卷暂时出不了 · 小学语文出卷工具{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>这份试卷暂时出不了，还差一些题</h1>
+  <p class="lede">按「{{ scope_label }}」组卷时，下面这些题还不够，所以没有生成缺题的卷子。补齐后就能正常生成。</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>部分</th>
+        <th>题型</th>
+        <th>需要</th>
+        <th>命中</th>
+        <th>还差</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for gap in gaps %}
+      <tr>
+        <td>{{ gap.section_title }}</td>
+        <td>{{ gap.type_name }}（{{ gap.type_code }}）</td>
+        <td>{{ gap.needed }} 道</td>
+        <td>{{ gap.available }} 道</td>
+        <td class="gap-missing">还差 {{ gap.missing }} 道</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="hint">请联系维护者补题：把上面缺的题型补进对应单元，补齐后再生成；也可以先把范围改成题目已经齐的单元。</p>
+  <div class="actions" style="margin-top: 20px;">
+    <a class="button primary" href="{{ back_url }}">返回修改</a>
+  </div>
+</section>
+{% endblock %}

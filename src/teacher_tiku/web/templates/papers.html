@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}历史试卷 · 小学语文出卷工具{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>历史试卷</h1>
+  {% if entries %}
+  <p class="lede">按生成时间倒序排列；点试卷名可以再看一遍卷面，也可以直接重新下载 Word。</p>
+  <table>
+    <thead>
+      <tr>
+        <th>生成时间</th>
+        <th>试卷</th>
+        <th>题量</th>
+        <th>满分</th>
+        <th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for entry in entries %}
+      <tr>
+        <td>{{ entry.created_at }}</td>
+        <td><a href="/paper/{{ entry.id }}">{{ entry.title }}</a></td>
+        <td>{{ entry.count }} 题</td>
+        <td>{{ "%g"|format(entry.score) }} 分</td>
+        <td><a class="button secondary small" href="/paper/{{ entry.id }}/docx">下载 Word 试卷</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="lede">还没有生成过试卷。<a href="/">去出第一份卷子</a>。</p>
+  {% endif %}
+</section>
+{% endblock %}
