@@ -54,6 +54,30 @@ class Layout:
     # 答题横线：单行表格下边框，行高即答题间距（ADR 0001 §8.1 R6）
     answer_line_cm: float = 0.9
 
+    # 阅读材料（卷式规格 §6「阅读材料正文」「材料小标题」）：
+    # 宋体 12pt、两端对齐、首行缩进 2 字符、固定行距 22pt；标题加粗，段前 4pt / 段后 2pt。
+    material_body_size_pt: float = 12.0
+    material_title_size_pt: float = 12.0
+    material_line_pt: float = 22.0
+    material_title_space_before_pt: float = 4.0
+    material_title_space_after_pt: float = 2.0
+
+    # 作文格（卷式规格 §7.5）：单格 0.8cm、20 列、19 行/页、0.5pt 全边框；
+    # 格上方留 2 行（48pt）写题目。0.5pt = 4 eighth-pt。
+    essay_cell_cm: float = 0.8
+    essay_columns: int = 20
+    essay_rows: int = 19
+    essay_title_lines: int = 2
+    essay_title_line_pt: float = 24.0
+    essay_line_eighth_pt: int = 4
+
+    # 卷头得分框（卷式规格 §2 / §9）：期中、期末默认开；表格（题号/得分/阅卷人）。
+    show_score_box: bool = True
+    score_box_label_cm: float = 1.6
+    score_box_column_cm: float = 1.5
+    score_box_row_cm: float = 0.6
+    score_box_line_eighth_pt: int = 4
+
     # 一行并排放几道「小作答区」题（田字格 / 四线三格）。按 owner 2026-12-11 的排版要求：
     # 一行一题、整页空白不可接受；3 列是 A4 2cm 页边距下每格约 5.6cm 的暂定值。
     compact_columns: int = 3

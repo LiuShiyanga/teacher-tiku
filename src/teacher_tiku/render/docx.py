@@ -9,7 +9,9 @@ python-docx 与 lxml 组装 `w:*` 元素；其他业务代码只看到 `Paper` �
 
 from __future__ import annotations
 
+import io
 import unicodedata
+import zipfile
 from pathlib import Path
 
 from docx import Document
@@ -19,9 +21,18 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt
 
-from teacher_tiku.models.paper import AnswerArea, Paper, PaperSection, Question
+from teacher_tiku.models.paper import (
+    AnswerArea,
+    Paper,
+    PaperMaterial,
+    PaperSection,
+    Question,
+)
 from teacher_tiku.render import ooxml
 from teacher_tiku.render.layout import DEFAULT_LAYOUT, Layout
+
+# 卷头有得分框的卷型：期中/期末默认开（卷式规格 §9 / §11）；单元卷、专项卷、样例卷不开。
+_SCORE_BOX_EXAMS = frozenset({"midterm", "final"})
 
 # 卷头「班级：____ 姓名：____ 学号：____」的列宽（暂定）：标签 + 横线交替。
 _IDENTITY_WIDTHS_CM = (2.0, 3.2, 2.0, 3.2, 2.0, 3.2)
@@ -30,8 +41,7 @@ _IDENTITY_ROW_CM = 0.8
 # 田字格、四线三格、答题横线的线宽（eighth pt）：0.75pt，打印后可见且不糊。
 _GRID_LINE_EIGHTH_PT = 6
 
-# 本轮还没实现的作答区（卷式规格 §7.3 米字格、§7.5 作文格）。
-# 已实现：none / line / tianzige / pinyin-grid；作文格按答题横线**降级**并逐题提示。
+# 作答区在提示文案里的名字（`area_label` 用；与 `AnswerArea` 一一对应）。
 _AREA_LABELS: dict[AnswerArea, str] = {
     AnswerArea.NONE: "无作答区",
     AnswerArea.LINE: "答题横线",
@@ -41,12 +51,9 @@ _AREA_LABELS: dict[AnswerArea, str] = {
     AnswerArea.ESSAY_GRID: "作文格（essay-grid）",
 }
 
-_DEGRADED_AREAS: dict[AnswerArea, str] = {
-    AnswerArea.ESSAY_GRID: "作文格版式留待 feature 003，本轮按答题横线排版",
-}
-
-# 降级作文格画几行横线：够写一小段的占位值，不是版式规格（真版式见卷式规格 §7.5）。
-_DEGRADED_ESSAY_LINES = 8
+# 还没实现的作答区（卷式规格 §7.3 米字格）。作文格已在 feature 004 排好版；
+# 这张表只留「明确降级、逐题提示」的兜底，不把未实现的版式伪装成已支持。
+_DEGRADED_AREAS: dict[AnswerArea, str] = {}
 
 _SUPPORTED_AREAS = frozenset(
     {
@@ -54,6 +61,7 @@ _SUPPORTED_AREAS = frozenset(
         AnswerArea.LINE,
         AnswerArea.TIANZIGE,
         AnswerArea.PINYIN_GRID,
+        AnswerArea.ESSAY_GRID,
     }
 ) | frozenset(_DEGRADED_AREAS)
 
@@ -122,8 +130,32 @@ def render_paper(
 
     target = Path(out_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    document.save(target)
+    _save_deterministic(document, target)
     return target
+
+
+# 固定 zip 条目时间戳：同一份 `Paper` 两次渲染要逐字节一致（spec 硬约束）。
+_ZIP_FIXED_DATE_TIME = (1980, 1, 1, 0, 0, 0)
+
+
+def _save_deterministic(document: object, target: Path) -> None:
+    """把 `.docx` 写成字节可复现的 zip：每个条目的时间戳固定为 1980-01-01。
+
+    python-docx 的 `save()` 用当前时间做 zip 条目时间戳，同一份 `Paper` 两次渲染
+    sha256 会不同。正文/样式 XML 本身不含时间戳，重写 zip 头即可，不解压也不改内容。
+    """
+    buffer = io.BytesIO()
+    document.save(buffer)  # type: ignore[attr-defined]
+    buffer.seek(0)
+    with (
+        zipfile.ZipFile(buffer) as source,
+        zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as flat,
+    ):
+        for info in source.infolist():
+            entry = zipfile.ZipInfo(info.filename, date_time=_ZIP_FIXED_DATE_TIME)
+            entry.compress_type = zipfile.ZIP_DEFLATED
+            entry.external_attr = 0o600 << 16
+            flat.writestr(entry, source.read(info.filename))
 
 
 def _configure_document(document: object, layout: Layout) -> None:
@@ -193,6 +225,15 @@ def _write_header(document: object, paper: Paper, layout: Layout) -> None:
         size_pt=layout.subtitle_size_pt,
     )
 
+    if layout.show_score_box and paper.exam in _SCORE_BOX_EXAMS:
+        _write_score_box(document, paper, layout)
+        # 得分框与「班级/姓名/学号」都是表格：Word 会把相邻的两张表合并成一张，
+        # 中间必须留一个空段落把它们分开。
+        spacer = document.add_paragraph()  # type: ignore[attr-defined]
+        spacer.paragraph_format.space_before = Pt(0)
+        spacer.paragraph_format.space_after = Pt(0)
+        spacer.paragraph_format.line_spacing = Pt(8)
+
     _write_identity_row(document, layout)
 
     if paper.notice:
@@ -208,6 +249,52 @@ def _write_header(document: object, paper: Paper, layout: Layout) -> None:
             size_pt=layout.notice_size_pt,
             color="808080",
         )
+
+
+def _write_score_box(document: object, paper: Paper, layout: Layout) -> None:
+    """卷头得分框：题号 / 得分 / 阅卷人 三行表格，靠右（feature 004，§2 / §9）。
+
+    期中、期末默认开（`_SCORE_BOX_EXAMS`）；单元卷/专项卷/样例卷不排。
+    """
+    section_numbers = [section.number for section in paper.sections]
+    empty_cells = [""] * len(section_numbers)
+    rows_text = [
+        ["题号", *section_numbers, "总分"],
+        ["得分", *empty_cells, ""],
+        ["阅卷人", *empty_cells, ""],
+    ]
+    widths = [
+        layout.score_box_label_cm,
+        *([layout.score_box_column_cm] * len(section_numbers)),
+        layout.score_box_label_cm,
+    ]
+
+    table = document.add_table(rows=len(rows_text), cols=len(rows_text[0]))  # type: ignore[attr-defined]
+    ooxml.set_fixed_table_layout(table, widths)
+    ooxml.set_table_zero_margins(table)
+    ooxml.set_table_borders(table, size_eighth_pt=layout.score_box_line_eighth_pt)
+    table.alignment = WD_TABLE_ALIGNMENT.RIGHT
+
+    for row_index, texts in enumerate(rows_text):
+        row = table.rows[row_index]
+        ooxml.set_row_exact_height(row, layout.score_box_row_cm, cant_split=True)
+        for column_index, text in enumerate(texts):
+            cell = row.cells[column_index]
+            cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
+            paragraph = cell.paragraphs[0]
+            paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            paragraph.paragraph_format.space_before = Pt(0)
+            paragraph.paragraph_format.space_after = Pt(0)
+            if not text:
+                continue
+            ooxml.add_run(
+                paragraph,
+                text,
+                east_asia=layout.font_pinyin,
+                latin=layout.font_pinyin_latin,
+                size_pt=layout.instruction_size_pt,
+                bold=row_index == 0,
+            )
 
 
 def _write_identity_row(document: object, layout: Layout) -> None:
@@ -268,8 +355,19 @@ def _write_section(
         _write_compact_questions(document, paper_section.questions, layout)
         return
 
+    materials_by_id = {material.id: material for material in paper_section.materials}
+    printed_materials: set[str] = set()
     previous_has_area = False
     for question in paper_section.questions:
+        material_id = question.material_id
+        if material_id and material_id not in printed_materials:
+            material = materials_by_id.get(material_id)
+            if material is None:  # pragma: no cover - PaperSection 模型已拦住悬空 id
+                raise ValueError(
+                    f"第 {question.number} 题引用的材料 {material_id} 不在本部分 materials 里。"
+                )
+            _write_material(document, material, layout)
+            printed_materials.add(material_id)
         _write_question(
             document,
             question,
@@ -281,6 +379,50 @@ def _write_section(
             ),
         )
         previous_has_area = question.answer_area is not AnswerArea.NONE
+
+
+def _write_material(document: object, material: PaperMaterial, layout: Layout) -> None:
+    """阅读材料：标题加粗、正文首行缩进 2 字符（卷式规格 §6）。
+
+    材料正文与它的第一道小题**不得跨页分离**：这里每个材料段落都 `keepNext`，
+    下一段就是小题题干（题干本身也 `keepNext` 到作答区），形成一条不能被分页切开的链。
+    中文标点/生僻字靠 `w:rFonts/@w:eastAsia` 指定宋体，不用文本框、不改字符。
+    """
+    if material.title:
+        title = document.add_paragraph()  # type: ignore[attr-defined]
+        title.paragraph_format.space_before = Pt(layout.material_title_space_before_pt)
+        title.paragraph_format.space_after = Pt(layout.material_title_space_after_pt)
+        title.paragraph_format.line_spacing = Pt(layout.material_line_pt)
+        title.paragraph_format.keep_with_next = True
+        ooxml.add_run(
+            title,
+            material.title,
+            east_asia=layout.font_pinyin,
+            latin=layout.font_pinyin_latin,
+            size_pt=layout.material_title_size_pt,
+            bold=True,
+        )
+
+    for line in material.body.splitlines():
+        text = line.strip()
+        if not text:
+            continue
+        paragraph = document.add_paragraph()  # type: ignore[attr-defined]
+        paragraph.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+        paragraph.paragraph_format.space_before = Pt(0)
+        paragraph.paragraph_format.space_after = Pt(0)
+        paragraph.paragraph_format.line_spacing = Pt(layout.material_line_pt)
+        paragraph.paragraph_format.first_line_indent = Pt(
+            layout.material_body_size_pt * 2
+        )
+        paragraph.paragraph_format.keep_with_next = True
+        ooxml.add_run(
+            paragraph,
+            text,
+            east_asia=layout.font_pinyin,
+            latin=layout.font_pinyin_latin,
+            size_pt=layout.material_body_size_pt,
+        )
 
 
 # 作答区小的题型：一行可以并排放多题（配合 Layout.compact_columns）。
@@ -466,9 +608,7 @@ def _write_answer_area(
         )
         return
     if area is AnswerArea.ESSAY_GRID:
-        # 降级：真正的 20×19 作文格等 feature 003（卷式规格 §7.5）。
-        for _ in range(_DEGRADED_ESSAY_LINES):
-            _add_answer_line(container, layout)
+        _add_essay_grid(container, layout)
         return
     raise UnsupportedAnswerAreaError(
         f"第 {question.number} 题的作答区「{area_label(area)}」还没实现：本 feature 只渲染"
@@ -564,6 +704,40 @@ def _add_pinyin_grid(
     )
     for grid_row in grid.rows:
         ooxml.set_row_exact_height(grid_row, layout.pinyin_row_cm, cant_split=True)
+
+
+def _add_essay_grid(container: object, layout: Layout) -> None:
+    """作文格（卷式规格 §7.5）：20 列 × 19 行，0.8cm 单格，0.5pt 全边框，格内无十字。
+
+    整块不被分页切断：每行 `cantSplit`，且除最后一行外每个单元格段落都 `keepNext`，
+    让 Word/WPS 把整块（连同题干与题目留白）推到下一页，而不是从中间切开。
+    格上方留 2 行（48pt）写题目（§7.5「习作标题行」）。
+    """
+    for _ in range(layout.essay_title_lines):
+        blank = container.add_paragraph()  # type: ignore[attr-defined]
+        blank.paragraph_format.space_before = Pt(0)
+        blank.paragraph_format.space_after = Pt(0)
+        blank.paragraph_format.line_spacing = Pt(layout.essay_title_line_pt)
+        blank.paragraph_format.keep_with_next = True
+
+    grid = container.add_table(  # type: ignore[attr-defined]
+        rows=layout.essay_rows, cols=layout.essay_columns
+    )
+    ooxml.set_fixed_table_layout(grid, [layout.essay_cell_cm] * layout.essay_columns)
+    ooxml.set_table_zero_margins(grid)
+    # 全边框、格内无十字：每个 0.8cm 单元格就是一个格子，不需要田字格那种内部分线。
+    ooxml.set_table_borders(
+        grid, drawn=ooxml.BORDER_SIDES, size_eighth_pt=layout.essay_line_eighth_pt
+    )
+    grid.alignment = WD_TABLE_ALIGNMENT.CENTER
+
+    last_index = len(grid.rows) - 1
+    for index, row in enumerate(grid.rows):
+        ooxml.set_row_exact_height(row, layout.essay_cell_cm, cant_split=True)
+        if index == last_index:
+            continue
+        for cell in row.cells:
+            cell.paragraphs[0].paragraph_format.keep_with_next = True
 
 
 def _clear_cell_paragraphs(cell: object) -> None:

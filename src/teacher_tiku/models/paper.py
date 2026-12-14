@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from enum import StrEnum
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # 试卷结构版本；渲染器只认结构，不认业务规则（ADR 0001 §6 规则 3）。
 SCHEMA_VERSION = 1
@@ -27,7 +27,7 @@ class AnswerArea(StrEnum):
         "mizige"  # 米字格：田字格 + 两条整格对角线（本 feature 不渲染，结构留待后续）
     )
     PINYIN_GRID = "pinyin-grid"  # 四线三格：4 行等高、3 段等距
-    ESSAY_GRID = "essay-grid"  # 作文格（卷式规格 §7.5）：V1 未排版，渲染时降级并逐题提示
+    ESSAY_GRID = "essay-grid"  # 作文格（卷式规格 §7.5）：render/ 排 20 列 × 19 行
 
 
 class _StrictModel(BaseModel):
@@ -52,6 +52,13 @@ class Question(_StrictModel):
     source_id: str | None = Field(
         default=None,
         description="题库题目 id（组卷产出才有；样例卷没有）。用于溯源与查重，不参与排版",
+    )
+    material_id: str | None = Field(
+        default=None,
+        description=(
+            "阅读材料的 id（T12–T15 才有）：指向同一部分 `PaperSection.materials` 里的一条。"
+            "材料正文只存在材料对象里，小题只带 id，避免同一段正文重复、两份口径。"
+        ),
     )
 
 
@@ -85,13 +92,53 @@ class SamplePaper(_StrictModel):
         )
 
 
+class PaperMaterial(_StrictModel):
+    """卷面上的阅读材料（T12–T15）：正文只在本对象里存一份。
+
+    与题库的 `teacher_tiku.models.question.Material` 同构，但只保留排版需要的字段：
+    材料正文进卷面（feature 004），题库侧的出处/版权说明（`source_note`）不上卷面。
+    """
+
+    id: str = Field(min_length=1, description="材料 id，与题库一致，如 m-g6v1u2-001")
+    title: str | None = Field(default=None, description="材料标题（可空），卷面上加粗")
+    body: str = Field(min_length=1, description="材料正文（原样进卷面）")
+
+
 class PaperSection(_StrictModel):
     """可渲染的大题：序号已生成（「一」/「二」/「三」）。"""
 
     number: str = Field(min_length=1)
     title: str = Field(min_length=1)
     instruction: str = ""
+    materials: list[PaperMaterial] = Field(
+        default_factory=list,
+        description=(
+            "本部分的阅读材料，按首次引用顺序排列；正文只存一份。"
+            "同一材料下多道小题时，渲染器只输出一次，排在该材料第一道小题之前。"
+        ),
+    )
     questions: list[Question] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _check_materials(self) -> PaperSection:
+        """材料 id 不重复；小题引用的材料必须在本部分里（悬空即报错，不静默丢）。"""
+        ids = [material.id for material in self.materials]
+        duplicates = sorted({item for item in ids if ids.count(item) > 1})
+        if duplicates:
+            raise ValueError(f"同一部分里材料 id 重复：{'、'.join(duplicates)}")
+        known = set(ids)
+        dangling = sorted(
+            {
+                question.material_id
+                for question in self.questions
+                if question.material_id and question.material_id not in known
+            }
+        )
+        if dangling:
+            raise ValueError(
+                f"小题引用的材料不在本部分 materials 里：{'、'.join(dangling)}"
+            )
+        return self
 
 
 class Paper(_StrictModel):
