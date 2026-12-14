@@ -998,8 +998,84 @@ def test_convert_to_pdf_cleanup_failure_does_not_change_result(
     assert target.read_bytes().startswith(b"%PDF")
     assert created, "没有创建临时工作目录"
     for path in created:
-        assert Path(REPO_ROOT) not in path.parents
-        assert path.parent == tmp_path / "out" / ".tmp"
+        resolved = path.resolve()
+        assert not resolved.is_relative_to(REPO_ROOT.resolve())
+        assert len(str(resolved)) < 90
+        assert len(str((resolved / "profile").resolve())) < 90
+        # LSYE-44：临时目录必须落在短的系统/用户临时目录，不再优先用 out/.tmp。
+        assert path.parent != tmp_path / "out" / ".tmp"
+        assert not (tmp_path / "out" / ".tmp").exists()
+
+
+# --------------------------------------------------------------------------
+# LSYE-44：临时 profile 必须在短路径下，长路径会让 LibreOffice 在 Windows 崩溃
+# --------------------------------------------------------------------------
+
+
+def test_make_workdir_returns_short_system_temp_path_outside_repo(tmp_path: Path):
+    target = tmp_path / "out" / "papers" / "paper.pdf"
+
+    workdir = web_pdf._make_workdir(target)
+    try:
+        resolved = workdir.resolve()
+        assert not resolved.is_relative_to(REPO_ROOT.resolve())
+        assert resolved != REPO_ROOT.resolve()
+        assert len(str(resolved)) < 90
+        assert len(str((resolved / "profile").resolve())) < 90
+        assert resolved.parent != (tmp_path / "out" / ".tmp").resolve()
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def test_make_workdir_falls_back_to_out_tmp_only_when_system_temp_unwritable(
+    monkeypatch, tmp_path: Path
+):
+    target = tmp_path / "out" / "papers" / "paper.pdf"
+    fallback = tmp_path / "out" / ".tmp"
+    real_mkdtemp = web_pdf.tempfile.mkdtemp
+    calls: list[Path] = []
+
+    def fake_mkdtemp(*args, **kwargs):
+        directory = Path(kwargs["dir"])
+        calls.append(directory)
+        if directory != fallback:
+            raise OSError(13, "系统临时目录不可写")
+        return real_mkdtemp(*args, **kwargs)
+
+    monkeypatch.setattr(web_pdf.tempfile, "mkdtemp", fake_mkdtemp)
+
+    workdir = web_pdf._make_workdir(target)
+    try:
+        assert workdir.parent == fallback
+        assert any(directory != fallback for directory in calls)
+    finally:
+        shutil.rmtree(workdir, ignore_errors=True)
+
+
+def test_convert_to_pdf_real_libreoffice_smoke(tmp_path: Path):
+    """本机有 LibreOffice 时做一次真实转换；CI 没有 LO 就跳过（不假绿）。"""
+    if web_pdf.find_soffice() is None:
+        pytest.skip("本机没有 LibreOffice：真实转换冒烟只在装了 LO 的机器上跑（CI 不装）")
+
+    source = tmp_path / "smoke.docx"
+    document = Document()
+    document.add_paragraph("春眠不觉晓，处处闻啼鸟。")
+    document.save(source)
+
+    target = tmp_path / "smoke.pdf"
+    assert web_pdf.convert_to_pdf(source, target) is True
+    assert target.is_file()
+    assert target.stat().st_size > 0
+    assert target.read_bytes().startswith(b"%PDF")
+
+
+def test_find_soffice_returns_none_when_no_candidate_exists(monkeypatch):
+    """缺 LibreOffice 时必须老老实实返回 None，不能在 Linux 上抛 TypeError。"""
+    monkeypatch.setattr(web_pdf.shutil, "which", lambda name: None)
+    monkeypatch.setattr(web_pdf, "_windows_candidates", lambda: [])
+    monkeypatch.setattr(web_pdf, "_LINUX_CANDIDATES", ("/nonexistent/soffice",))
+
+    assert web_pdf.find_soffice() is None
 
 
 # --------------------------------------------------------------------------
