@@ -28,9 +28,10 @@ from tests.test_helpers import DATA_SRC
 from tests.tianzi_helpers import (
     W,
     cell_borders,
-    cell_text,
     docx_root,
+    pinyin_cell,
     pinyin_entries,
+    pinyin_tokens,
     row_cells_with_cols,
     tianzi_tables,
 )
@@ -230,15 +231,17 @@ def test_t2_pinyin_runs_are_twelve_point(repo, tmp_path: Path) -> None:
 
     sizes = set()
     for table in _t2_blocks(root):
-        rows = table.findall(f"{W}tr")
-        row0 = {col: cell for cell, col, _span in row_cells_with_cols(rows[0])}
-        for text, start_col, _span in pinyin_entries(table):
-            cell = row0[start_col]
-            assert cell_text(cell) == text
-            for run in cell.iter(f"{W}r"):
-                size = run.find(f"{W}rPr/{W}sz")
-                assert size is not None, f"拼音 run 没有显式字号：{text!r}"
-                sizes.add(size.get(f"{W}val"))
+        cell, _start_col = pinyin_cell(table)
+        syllables = [token for token in pinyin_tokens(cell) if token is not None]
+        assert syllables, "拼音段落里找不到音节文本"
+        for run in cell.iter(f"{W}r"):
+            text = "".join(node.text or "" for node in run.iter(f"{W}t"))
+            if not text:
+                continue
+            assert text in syllables, f"拼音 run 文本应是单个音节：{text!r}"
+            size = run.find(f"{W}rPr/{W}sz")
+            assert size is not None, f"拼音 run 没有显式字号：{text!r}"
+            sizes.add(size.get(f"{W}val"))
 
     assert sizes == {"24"}, f"T2 拼音字号应统一 12pt（w:val=24），实测 {sorted(sizes)}"
     assert DEFAULT_LAYOUT.pinyin_size_pt == 12.0

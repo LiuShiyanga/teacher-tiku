@@ -77,15 +77,88 @@ def tianzi_tables(root) -> list:
     return tables
 
 
-def pinyin_entries(table) -> list[tuple[str, int, int]]:
-    """拼音行里的非空单元格：`(音节文本, 起始列, gridSpan)`（词间空列不计）。"""
+def tianzi_grid_columns(table) -> list[int]:
+    """每个田字格小块的起始列（由第 1 行带边框的格子两两成对推出）。"""
     rows = table.findall(f"{W}tr")
-    entries: list[tuple[str, int, int]] = []
-    for cell, start_col, span in row_cells_with_cols(rows[0]):
-        text = cell_text(cell)
-        if text:
-            entries.append((text, start_col, span))
-    return entries
+    if len(rows) < 3:
+        return []
+    row1 = {col: cell for cell, col, _span in row_cells_with_cols(rows[1])}
+    bordered = [
+        col
+        for col in sorted(row1)
+        if any(
+            value not in (None, "none") for value in cell_borders(row1[col]).values()
+        )
+    ]
+    if len(bordered) % 2:
+        raise AssertionError(f"田字格列不成对：{bordered}")
+    grids: list[int] = []
+    for index in range(0, len(bordered), 2):
+        first, second = bordered[index], bordered[index + 1]
+        if second != first + 1:
+            raise AssertionError(f"田字格两列不相邻：{first}, {second}")
+        grids.append(first)
+    return grids
+
+
+def pinyin_cell(table) -> tuple[object, int]:
+    """拼音行里承载拼音段落的合并单元格，以及它对表格左边缘的起始列。"""
+    rows = table.findall(f"{W}tr")
+    for cell, start_col, _span in row_cells_with_cols(rows[0]):
+        if cell.find(f"{W}p/{W}pPr/{W}tabs") is not None:
+            return cell, start_col
+        if cell.find(f"{W}p/{W}r/{W}tab") is not None:
+            return cell, start_col
+    raise AssertionError(
+        "拼音行里找不到带制表位的拼音单元格（LSYE-42 应为同一段落 + 制表位）"
+    )
+
+
+def pinyin_tokens(cell) -> list[str | None]:
+    """拼音段落内按顺序拆出 `文本` 与 `None`（制表符 `w:tab`）。"""
+    paragraph = cell.find(f"{W}p")
+    tokens: list[str | None] = []
+    for run in paragraph.findall(f"{W}r"):
+        for node in run:
+            if node.tag == f"{W}t":
+                text = node.text or ""
+                if tokens and tokens[-1] is not None:
+                    tokens[-1] += text
+                else:
+                    tokens.append(text)
+            elif node.tag == f"{W}tab":
+                tokens.append(None)
+    return tokens
+
+
+def pinyin_tab_stops(cell) -> list[tuple[str | None, int]]:
+    """拼音段落的制表位定义：`(w:val, w:pos)` 列表。"""
+    tabs = cell.find(f"{W}p/{W}pPr/{W}tabs")
+    if tabs is None:
+        return []
+    return [
+        (tab.get(f"{W}val"), int(tab.get(f"{W}pos", "0")))
+        for tab in tabs.findall(f"{W}tab")
+    ]
+
+
+def pinyin_entries(table) -> list[tuple[str, int, int]]:
+    """逐音节对应：`(音节文本, 该音节正下方田字格的起始列, 2)`。
+
+    LSYE-42 起拼音行只有一个合并单元格 + 一个段落；音节在段落里的顺序与下方田字格
+    从左到右一一对应，所以这里按顺序配对，供各测试断言「逐字对应」与下方格线。
+    """
+    cell, _cell_start = pinyin_cell(table)
+    syllables = [token for token in pinyin_tokens(cell) if token is not None]
+    grids = tianzi_grid_columns(table)
+    if len(syllables) != len(grids):
+        raise AssertionError(
+            f"拼音音节数 {len(syllables)} 与下方田字格数 {len(grids)} 不一致"
+        )
+    return [
+        (syllable, start_col, 2)
+        for syllable, start_col in zip(syllables, grids, strict=True)
+    ]
 
 
 def nested_table_count(root) -> int:
