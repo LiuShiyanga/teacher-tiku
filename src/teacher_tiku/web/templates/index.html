@@ -74,6 +74,10 @@
         </div>
       </div>
 
+      {% if form.seed %}
+      <input type="hidden" name="seed" value="{{ form.seed }}">
+      {% endif %}
+
       <div class="form-actions">
         <button type="submit" class="button primary">生成试卷</button>
       </div>

@@ -9,11 +9,14 @@
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
 import tempfile
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 CONVERT_TIMEOUT_SECONDS = 180
 
@@ -75,7 +78,11 @@ def convert_to_pdf(docx_path: str | Path, pdf_path: str | Path) -> bool:
     """把 `docx_path` 转成 `pdf_path`；成功返回 True，失败/缺工具返回 False。
 
     用一次性的 `-env:UserInstallation` 用户目录，避免和老师自己开着的 LibreOffice
-    抢同一个配置目录；转换在临时目录里进行，成功后才把 PDF 落进 `out/papers/`。
+    抢同一个配置目录；转换在临时目录（`out/.tmp/`，不落仓库根目录）里进行，
+    成功后才把 PDF 落进 `out/papers/`。
+
+    临时目录清理**尽力而为**：Windows 上 `soffice` 退出后 profile 里仍可能有句柄
+    （WinError 145），清理失败不得改变转换结果，也不得把异常抛给界面层。
     """
     executable = find_soffice()
     if executable is None:
@@ -86,14 +93,18 @@ def convert_to_pdf(docx_path: str | Path, pdf_path: str | Path) -> bool:
     if not source.is_file():
         return False
 
-    target.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="teacher-tiku-pdf-") as raw:
-        workdir = Path(raw)
+    workdir: Path | None = None
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        workdir = _make_workdir(target)
+        profile = workdir / "profile"
+        if not _prepare_writable_dir(profile):
+            return False
         command = [
             executable,
             "--headless",
             "--norestore",
-            f"-env:UserInstallation={(workdir / 'profile').as_uri()}",
+            f"-env:UserInstallation={profile.as_uri()}",
             "--convert-to",
             "pdf",
             "--outdir",
@@ -122,4 +133,46 @@ def convert_to_pdf(docx_path: str | Path, pdf_path: str | Path) -> bool:
             shutil.move(str(produced), str(target))
         except OSError:
             return False
+        return True
+    except OSError:
+        return False
+    finally:
+        if workdir is not None:
+            _cleanup_workdir(workdir)
+
+
+def _make_workdir(target: Path) -> Path:
+    """临时目录优先落在产物目录旁的 `out/.tmp/`，不要在仓库根目录拉屎。
+
+    产物目录不可写时退回系统临时目录；两处都建不了才让转换失败（由调用方降级）。
+    """
+    out_root = target.parent.parent if target.parent.name == "papers" else target.parent
+    candidates = [out_root / ".tmp", Path(tempfile.gettempdir())]
+    last_error: OSError | None = None
+    for parent in candidates:
+        try:
+            parent.mkdir(parents=True, exist_ok=True)
+            return Path(tempfile.mkdtemp(prefix="teacher-tiku-pdf-", dir=str(parent)))
+        except OSError as exc:
+            last_error = exc
+    raise OSError("无法创建 PDF 临时目录") from last_error
+
+
+def _prepare_writable_dir(path: Path) -> bool:
+    """转换前确保独立 profile 目录存在且可写；建不了就老老实实降级。"""
+    try:
+        path.mkdir(parents=True, exist_ok=True)
+        probe = path / ".write-check"
+        probe.write_text("", encoding="utf-8")
+        probe.unlink()
+    except OSError:
+        return False
     return True
+
+
+def _cleanup_workdir(path: Path) -> None:
+    """尽力清理临时目录；任何清理异常都在这里吞掉，绝不改变转换结果。"""
+    try:
+        shutil.rmtree(path, ignore_errors=True)
+    except Exception:
+        logger.debug("清理 PDF 临时目录失败：%s", path, exc_info=True)

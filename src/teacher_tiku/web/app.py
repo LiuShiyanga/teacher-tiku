@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import logging
 import re
 import secrets
 import threading
@@ -49,6 +50,8 @@ from teacher_tiku.render.docx import (
 from teacher_tiku.selection import selector as selection_scope
 from teacher_tiku.selection.selector import ScopeNotSupported, SelectionDataGap
 from teacher_tiku.web.pdf import convert_to_pdf
+
+logger = logging.getLogger(__name__)
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
@@ -122,6 +125,7 @@ class _Form:
     exam: str
     academic_year: str
     units: str
+    seed: str = ""
 
 
 def create_app(
@@ -200,6 +204,7 @@ def create_app(
             exam=(raw.get("exam") or "").strip(),
             academic_year=(raw.get("academic_year") or "").strip(),
             units=(raw.get("units") or "").strip(),
+            seed=_seed_text(request),
         )
         grade, volume = _split_grade_volume(form.grade_volume)
         if grade is None:
@@ -234,6 +239,10 @@ def create_app(
                 "范围只填单元号，用逗号分隔（例如 1,2,3,4）；不填表示全册。", form
             )
 
+        seed, seed_error = _parse_seed(form.seed)
+        if seed_error is not None:
+            return _form_error(seed_error, form)
+
         scope_label = _scope_label(grade, volume, form.exam, units)
         try:
             paper = build_paper(
@@ -242,6 +251,7 @@ def create_app(
                 volume=volume,
                 exam=form.exam,
                 units=units,
+                seed=seed,
                 academic_year=year,
             )
         except InsufficientQuestionsError as exc:
@@ -288,12 +298,18 @@ def create_app(
     # ---- POST /sample-paper：固定样例卷，数据不全时也能点通 -----------
     @app.post("/sample-paper")
     def create_sample_paper():
+        seed, seed_error = _parse_seed(_seed_text(request))
+        if seed_error is not None:
+            return _page_error(seed_error, 400)
         try:
             paper = assemble_sample_paper(load_sample_paper())
         except SampleDataError:
             return _page_error(
                 "示例卷的数据读不出来，暂时看不了；这不影响用真实数据出卷。", 400
             )
+        # 示例卷内容是固定样例（顺序固定），但每次提交仍记录本次 seed；
+        # 显式给 seed 时原样保留，方便「再来一份同款」时追溯。
+        paper = paper.model_copy(update={"seed": seed})
         paper_id, error = _save_new_paper(out_root, paper)
         if error is not None:
             return _page_error(error, 400)
@@ -333,6 +349,9 @@ def create_app(
             exam_label=_exam_label(paper),
             academic_year=paper.academic_year or "—",
             created_at=_created_at_label(out_root, paper_id),
+            # 示例卷是固定样例：旧版页面硬规则要求示例预览不出现内部术语 seed；
+            # 真实组卷才展示本次 seed，方便老师「再来一套同款」时复现。
+            seed_display=paper.seed if paper.exam and paper.seed is not None else None,
         )
 
     # ---- GET /paper/<id>/docx：下载（中文文件名不乱码） ----------------
@@ -460,6 +479,25 @@ def _parse_units(text: str) -> list[int] | None:
     return units or None
 
 
+def _seed_text(request) -> str:
+    """显式 seed 可放在表单字段或查询参数里；都没给时返回空串（后面用随机 seed）。"""
+    value = request.form.get("seed")
+    if value is None or not value.strip():
+        value = request.args.get("seed")
+    return (value or "").strip()
+
+
+def _parse_seed(text: str) -> tuple[int | None, str | None]:
+    """解析 seed：空 → 随机 32 位；显式给出 → 必须整数（用于逐字节复现）。"""
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return secrets.randbits(32), None
+    try:
+        return int(cleaned, 10), None
+    except ValueError:
+        return None, "随机种子要填整数（例如 42）；不填则每次随机生成一套。"
+
+
 def _initial_form(repo: Repository, params, today: date | None = None) -> _Form:
     volumes = grade_volume_choices()
     exams = exam_choices()
@@ -484,6 +522,7 @@ def _initial_form(repo: Repository, params, today: date | None = None) -> _Form:
         exam=exam,
         academic_year=academic_year,
         units=(units or "").strip(),
+        seed=(params.get("seed") or "").strip(),
     )
 
 
@@ -508,11 +547,12 @@ def _scope_label(grade: int, volume: int, exam: str, units: list[int] | None) ->
 
 
 def _back_to_form_url(form: _Form) -> str:
+    seed_part = f"&seed={quote(form.seed)}" if form.seed else ""
     return (
         f"/?grade_volume={quote(form.grade_volume)}"
         f"&exam={quote(form.exam)}"
         f"&academic_year={quote(form.academic_year)}"
-        f"&units={quote(form.units)}"
+        f"&units={quote(form.units)}{seed_part}"
     )
 
 
@@ -538,15 +578,35 @@ def _page_error(message: str, status: int):
 def _convert_once(converter, docx_path: Path, pdf_path: Path) -> bool | None:
     """跑一次 PDF 转换：`True` 成功、`False` 失败、`None` = 已有转换在跑。
 
-    转换失败不等于出错：界面降级为近似预览。但两个请求同时进来时不该各起一个
-    `soffice`（一次 30–60 秒、还抢同一个输出文件），所以用进程内的非阻塞锁挡住。
+    转换失败不等于出错：界面降级为近似预览。converter 抛出的**任何异常**
+    （包括 soffice 退出后清理 profile 目录时的 WinError 145）都必须在这里
+    吃掉并当成 `False`，绝不能冒到 Flask 把预览页打成 500。转换失败时顺手
+    清掉目标位置可能留下的半成品 PDF，避免预览页误以为已有可用 PDF。
+
+    两个请求同时进来时不该各起一个 `soffice`（一次 30–60 秒、还抢同一个输出
+    文件），所以用进程内的非阻塞锁挡住。
     """
     if not _PDF_LOCK.acquire(blocking=False):
         return None
     try:
-        return bool(converter(docx_path, pdf_path))
+        try:
+            succeeded = bool(converter(docx_path, pdf_path))
+        except Exception:
+            logger.exception("PDF 转换抛出异常，降级为近似预览")
+            succeeded = False
+        if not succeeded:
+            _discard_pdf(pdf_path)
+        return succeeded
     finally:
         _PDF_LOCK.release()
+
+
+def _discard_pdf(path: Path) -> None:
+    """删掉转换失败可能留下的半成品 PDF；删不掉也不影响降级。"""
+    try:
+        Path(path).unlink(missing_ok=True)
+    except OSError:
+        pass
 
 
 # ---- 产物读写 -----------------------------------------------------------
