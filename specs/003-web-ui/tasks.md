@@ -1,0 +1,65 @@
+# Tasks: Web 出卷界面（003）
+
+**Input**: 设计文档 `specs/003-web-ui/`（spec.md、plan.md）
+
+**Prerequisites**: plan.md ✅、spec.md ✅
+
+**Tests**: MANDATORY — 本仓库执行 Test-First（constitution 原则 I）。两个用户故事的第一组任务都是「写失败的测试」，
+不得标为可选、不得跳过、不得后补。
+
+**Organization**: US1 = M0 选范围 → 生成 → 下载 Word；US2 = M1 预览 / 缺题提示 / 历史列表。
+Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，Phase 4 = 验收。
+
+## Phase 1：测试先行（RED）— MANDATORY
+
+- [x] T001 [P] [US1] 写 US1 的失败测试，in `tests/test_web.py`
+  - 产出：首页默认范围来自配比（改 `default_units` 跟着变）/ 示例卷 → 下载 `.docx`（python-docx 重开段落数 > 0）/
+    真实数据期中 → 中文缺题页点名 T13/T14/T16 / 单元卷与坏学年 → 中文提示、无堆栈 / 固定按钮文案 / 禁用词。
+  - 验证：`uv run pytest -q tests/test_web.py` → 全红，失败原因
+    `ModuleNotFoundError: No module named 'teacher_tiku.web'`。
+- [x] T002 [P] [US2] 写 US2 的失败测试，in `tests/test_web.py`
+  - 产出：注入假转换器 → 预览嵌入 `/paper/<id>/pdf` 且只转换一次 / 转换失败 → 「近似预览，以 Word 文件为准」/
+    历史倒序 + 重新下载 / 未知编号中文 404 / `filename*=UTF-8''` 中文文件名 / 本地 HTMX 静态文件可访问。
+- [x] T003 [P] [US1] 写页面硬规则的失败测试，in `tests/test_web.py`
+  - 产出：五类页面（首页 / 预览 / 缺题 / 历史 / 404）不得出现 `Paper JSON`、`seed`、`draft`、`题库`、
+    `profile`、`YAML`、`approved`、`rejected`、`pydantic`；不得出现本机绝对路径。
+- [x] T004 [US1] 跑一次红测试并记录输出（贴 PR / issue）；红的原因必须是「界面层还没实现」。
+
+> 没有这一步的 PR 视为未完成。
+
+## Phase 2：实现 US1（GREEN）— M0 闭环
+
+- [x] T005 [US1] `src/teacher_tiku/web/app.py`：`create_app()`、`GET /`（默认范围读 `paper-profiles.yaml`
+  的 `default_units`）、`POST /paper`（成功存 `out/papers/<id>.json` 并跳预览；缺题渲染中文缺题页）、`POST /sample-paper`
+- [x] T006 [US1] `GET /paper/<id>/docx`：按需渲染并缓存 `.docx`，`filename*=UTF-8''` 中文下载名
+- [x] T007 [US1] `src/teacher_tiku/web/templates/`：`base.html`（内联 CSS）、`index.html`、`missing.html`、`error.html`
+- [x] T008 [US1] `src/teacher_tiku/cli/main.py`：`web --host --port` 子命令（默认 `127.0.0.1:8000`）；`pyproject.toml` 加 `flask`
+- [x] T009 [US1] 表单与范围校验全部中文：单元卷 / 非六年级 / 坏学年 / 六下无数据 → 中文解释 + 下一步，不 500
+
+## Phase 3：实现 US2（GREEN）— M1 预览与历史
+
+- [x] T010 [US2] `src/teacher_tiku/web/pdf.py`：探测 `soffice`、`--headless --convert-to pdf`、超时/失败返回 False
+- [x] T011 [US2] `GET /paper/<id>`：有 PDF 嵌入 `/paper/<id>/pdf`，没有则 HTML 近似预览 + 「近似预览，以 Word 文件为准」；
+  `GET /paper/<id>/pdf` 返回缓存结果、不重复转换
+- [x] T012 [US2] `GET /papers` 历史列表（时间倒序、可重新下载）；未知编号中文 404
+- [x] T013 [US2] 本地 vendor `static/htmx.min.js`（不引 CDN），用于改卷型/册次时刷新默认范围（`GET /scope`）
+
+## Phase 4：验收
+
+- [x] T014 跑 `uv run pytest -q`（全绿）与 `uv run ruff check .`
+- [x] T015 实测：`uv run teacher-tiku web --port 8765` → `curl /` 200；示例卷下载 `.docx` 并断言结构
+- [x] T016 生成首页 / 预览页 / 缺题页自包含 HTML 快照，附到 issue；评论写清启动命令、端口、走过的页面、
+  哪些是近似预览
+- [ ] T017 人工：产品主人在评论里看过界面快照后确认合入；PR 停在 open 不自行合并
+
+## Dependencies & Execution Order
+
+- T001–T004（红）先做；T005 依赖 T004；T006/T007 依赖 T005；T008 依赖 T005；T009 与 T005 同批；
+  T010 独立；T011/T012 依赖 T005 与 T010；T013 独立；T014–T017 最后。
+
+## Notes
+
+- `[P]` = 不同文件、无依赖
+- 范围仍是 V1：只支持六年级上/下册 × 期中/期末；范围外给中文解释，不静默套参数
+- 删题/换题（M2）要 `selection` 新增「换一题」接口，不在本轮；答案版导出、部署同样不在本轮
+- 预览是近似：PDF 由 LibreOffice 转出，打印精度仍按 ADR 0001 §8.3 人工验收
