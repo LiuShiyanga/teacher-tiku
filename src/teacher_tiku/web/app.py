@@ -10,22 +10,23 @@
 学年**没有默认值**：表单给一个按当前日期推导的默认值并显示出来，老师可以改；
 提交时必须显式带上，服务端不会静默套用某个年份（`build_paper` 的契约同样如此）。
 
-产物落 `out/papers/`：`<id>.json` 是事实来源，`<id>.docx` / `<id>.pdf` 是可重建缓存。
+产物落 `out/papers/`：`<id>.json` 是事实来源，`<id>.docx` 是可重建缓存。
 先渲染成功再落 JSON：渲染失败时不留下「点进去就 400」的幽灵记录。
+
+预览是**文字版内容预览**：只读 `paper.json` 同步渲染，不依赖外部转换工具
+（PDF 预览已移除，LSYE-47：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准）。
 """
 
 from __future__ import annotations
 
-import logging
 import re
 import secrets
-import threading
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-from flask import Flask, abort, jsonify, redirect, render_template, request, send_file
+from flask import Flask, abort, redirect, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
 
 from teacher_tiku.assembly.numbering import chinese_number
@@ -53,9 +54,6 @@ from teacher_tiku.render.docx import (
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
 from teacher_tiku.selection import selector as selection_scope
 from teacher_tiku.selection.selector import ScopeNotSupported, SelectionDataGap
-from teacher_tiku.web.pdf import convert_to_pdf, find_soffice
-
-logger = logging.getLogger(__name__)
 
 DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
@@ -63,7 +61,6 @@ DEFAULT_PORT = 8000
 DOCX_MIMETYPE = (
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 )
-PDF_MIMETYPE = "application/pdf"
 
 # 界面文案（展示层）。**可选的卷型集合**来自 `selection_scope.V1_PAPER_TYPES`，
 # 这里只负责把卷型翻译成老师看得懂的中文；selector 增删卷型时界面自动跟上。
@@ -84,17 +81,6 @@ _GRADE_VOLUME_RE = re.compile(r"(\d{1,2})-(\d{1,2})")
 
 # 表单提交的同源校验：只接受本机页面的 POST（本机 Web 界面的 CSRF 兜底）。
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
-
-# LibreOffice 首次转换要 30–60 秒：进程内只跑一个，第二个请求不排队、不重复起进程。
-_PDF_LOCK = threading.Lock()
-
-# 预览请求最多等转换这么久：快转换（测试替身 / 缓存边角）当场出结果；
-# 真实 LibreOffice 首次约 25 秒，超过这个时间就先返回文字版预览页（≤2 秒响应）。
-_PREVIEW_WAIT_SECONDS = 0.5
-
-# 每份试卷的 PDF 转换状态（进程内）：running / failed / done；键是 PDF 的绝对路径。
-_CONVERSION_GUARD = threading.Lock()
-_CONVERSIONS: dict[str, dict] = {}
 
 
 def exam_choices() -> tuple[tuple[str, str], ...]:
@@ -144,21 +130,17 @@ def create_app(
     *,
     data_dir: str | Path | None = None,
     out_dir: str | Path | None = None,
-    pdf_converter=None,
     today: date | None = None,
 ) -> Flask:
     """建 Web 应用。
 
     :param data_dir: 题库数据根目录；不给则按 CLI 的规则从当前目录向上找 `data/`。
     :param out_dir: 产物目录；不给则用当前目录下的 `out/`。测试传临时目录。
-    :param pdf_converter: `(docx, pdf) -> bool` 的转换函数；测试可注入替身，
-        不依赖本机是否装 LibreOffice。
     :param today: 推导学年默认值用的「今天」；测试注入固定日期，生产用系统日期。
     """
     app = Flask(__name__)
     repo = load_repository(data_dir)
     out_root = Path(out_dir) if out_dir is not None else Path.cwd() / "out"
-    converter = pdf_converter or convert_to_pdf
     today = today or date.today()
 
     # ---- 本机界面的同源校验：POST 必须是本机页面发来的 -----------------
@@ -327,42 +309,10 @@ def create_app(
             return _page_error(error, 400)
         return redirect(f"/paper/{paper_id}", code=303)
 
-    # ---- GET /paper/<id>：预览（有 PDF 嵌 PDF；没准备好先给文字版 + 进度） ----
+    # ---- GET /paper/<id>：文字版内容预览（只读 paper.json，同步瞬时返回） ----
     @app.get("/paper/<paper_id>")
     def preview_paper(paper_id: str):
         paper = _load_paper(out_root, paper_id)
-        try:
-            docx_path = _ensure_docx(out_root, paper_id, paper)
-        except UnsupportedAnswerAreaError:
-            return _page_error(
-                "这份卷子里有题目的作答区还没有排版支持，暂时没有可预览的卷面。", 400
-            )
-        pdf_path = _papers_dir(out_root) / f"{paper_id}.pdf"
-        converting = False
-        conversion_failed = False
-        if not pdf_path.is_file():
-            key = _conversion_key(pdf_path)
-            previous = _conversion_entry(key)
-            previously_failed = previous is not None and previous["state"] == "failed"
-            if previous is None or previous["state"] != "running":
-                started = _start_conversion(converter, docx_path, pdf_path)
-                if started is not None:
-                    # 快转换当场收尾；真实 LibreOffice（约 25 秒）不等满，
-                    # 先返回「正在转换 + 文字版题目清单」的页面。
-                    started["done"].wait(timeout=_PREVIEW_WAIT_SECONDS)
-            if not pdf_path.is_file():
-                current = _conversion_entry(key)
-                if previously_failed:
-                    # 上一次已经失败：直接给简化预览，不把老师卡在 loading 页。
-                    conversion_failed = True
-                elif current is not None and current["state"] == "running":
-                    converting = True
-                elif current is None:
-                    # 另一个 PDF 正在转换（进程内锁被占）：提示正在转换。
-                    converting = True
-                else:
-                    conversion_failed = True
-        pdf_ready = pdf_path.is_file()
         degraded = [
             {
                 "number": question.number,
@@ -375,18 +325,7 @@ def create_app(
             "preview.html",
             paper=paper,
             paper_id=paper_id,
-            pdf_ready=pdf_ready,
-            converting=converting,
-            conversion_failed=conversion_failed,
-            no_tool=(not pdf_ready) and find_soffice() is None,
-            preview_sections=[] if pdf_ready else _preview_sections(paper),
-            stages=(
-                []
-                if pdf_ready
-                else _preview_stages(
-                    paper, converting=converting, conversion_failed=conversion_failed
-                )
-            ),
+            preview_sections=_preview_sections(paper),
             degraded=degraded,
             exam_label=_exam_label(paper),
             academic_year=paper.academic_year or "—",
@@ -394,40 +333,6 @@ def create_app(
             # 示例卷是固定样例：旧版页面硬规则要求示例预览不出现内部术语 seed；
             # 真实组卷才展示本次 seed，方便老师「再来一套同款」时复现。
             seed_display=paper.seed if paper.exam and paper.seed is not None else None,
-        )
-
-    # ---- GET /paper/<id>/status：轮询当前阶段（PDF 是否就绪） -------------
-    @app.get("/paper/<paper_id>/status")
-    def preview_status(paper_id: str):
-        _load_paper(out_root, paper_id)
-        pdf_path = _papers_dir(out_root) / f"{paper_id}.pdf"
-        ready = pdf_path.is_file()
-        entry = _conversion_entry(_conversion_key(pdf_path))
-        if ready:
-            state = "ready"
-        elif entry is not None and entry["state"] == "running":
-            state = "converting"
-        elif entry is not None and entry["state"] == "failed":
-            state = "failed"
-        else:
-            state = "idle"
-        if ready:
-            stage_label = "完成"
-        elif state == "converting":
-            stage_label = "转换 PDF 预览（约 25 秒）"
-        else:
-            stage_label = "转换 PDF 预览"
-        return jsonify(
-            {
-                "paper_id": paper_id,
-                "status": state,
-                "pdf_ready": ready,
-                "converting": state == "converting",
-                "stage": 5 if ready else 4,
-                "stage_label": stage_label,
-                "pdf_url": f"/paper/{paper_id}/pdf" if ready else None,
-                "preview_url": f"/paper/{paper_id}",
-            }
         )
 
     # ---- GET /paper/<id>/docx：下载（中文文件名不乱码） ----------------
@@ -452,25 +357,6 @@ def create_app(
             f'attachment; filename="{ascii_name}"; '
             f"filename*=UTF-8''{chinese_name}"
         )
-        return response
-
-    # ---- GET /paper/<id>/pdf：返回缓存 PDF，不重复转换 -----------------
-    @app.get("/paper/<paper_id>/pdf")
-    def preview_pdf(paper_id: str):
-        paper = _load_paper(out_root, paper_id)
-        pdf_path = _papers_dir(out_root) / f"{paper_id}.pdf"
-        if not pdf_path.is_file():
-            try:
-                docx_path = _ensure_docx(out_root, paper_id, paper)
-            except UnsupportedAnswerAreaError:
-                return _page_error(
-                    "这份卷子里有题目的作答区还没有排版支持，暂时生成不了 PDF 预览。", 400
-                )
-            if _convert_once(converter, docx_path, pdf_path) is not True:
-                # 失败或已有转换在跑：回预览页，那里会给出「近似预览」或「正在转换」的提示。
-                return redirect(f"/paper/{paper_id}")
-        response = send_file(pdf_path, mimetype=PDF_MIMETYPE)
-        response.headers["Content-Disposition"] = "inline"
         return response
 
     # ---- GET /papers：历史试卷，新的在前，可重新下载 -------------------
@@ -651,119 +537,7 @@ def _page_error(message: str, status: int):
     return render_template("error.html", title=title, message=message), status
 
 
-def _convert_once(converter, docx_path: Path, pdf_path: Path) -> bool | None:
-    """跑一次 PDF 转换：`True` 成功、`False` 失败、`None` = 已有转换在跑。
-
-    转换失败不等于出错：界面降级为简化预览。converter 抛出的**任何异常**
-    （包括 soffice 退出后清理 profile 目录时的 WinError 145）都必须在这里
-    吃掉并当成 `False`，绝不能冒到 Flask 把预览页打成 500。转换失败时顺手
-    清掉目标位置可能留下的半成品 PDF，避免预览页误以为已有可用 PDF。
-
-    两个请求同时进来时不该各起一个 `soffice`（一次 30–60 秒、还抢同一个输出
-    文件），所以用进程内的非阻塞锁挡住。
-    """
-    if not _PDF_LOCK.acquire(blocking=False):
-        return None
-    try:
-        try:
-            succeeded = bool(converter(docx_path, pdf_path))
-        except Exception:
-            logger.exception("PDF 转换抛出异常，降级为简化预览")
-            succeeded = False
-        if not succeeded:
-            _discard_pdf(pdf_path)
-            logger.warning("PDF 预览转换失败：%s", _conversion_failure_reason())
-        return succeeded
-    finally:
-        _PDF_LOCK.release()
-
-
-# ---- 预览转换的状态机与文字版预览模型 ----------------------------------
-
-
-def _conversion_key(pdf_path: Path) -> str:
-    try:
-        return str(pdf_path.resolve())
-    except OSError:  # pragma: no cover - 极端路径解析失败仍能按原样当键
-        return str(pdf_path)
-
-
-def _conversion_entry(pdf_path_key: str) -> dict | None:
-    with _CONVERSION_GUARD:
-        return _CONVERSIONS.get(pdf_path_key)
-
-
-def _start_conversion(converter, docx_path: Path, pdf_path: Path) -> dict | None:
-    """幂等地启动一次后台转换：同一份试卷已有转换在跑就复用；锁被占返回 None。"""
-    key = _conversion_key(pdf_path)
-    with _CONVERSION_GUARD:
-        entry = _CONVERSIONS.get(key)
-        if entry is not None and entry["state"] == "running":
-            return entry
-        if not _PDF_LOCK.acquire(blocking=False):
-            return None
-        entry = {
-            "state": "running",
-            "error": None,
-            "done": threading.Event(),
-            "thread": None,
-        }
-        _CONVERSIONS[key] = entry
-    thread = threading.Thread(
-        target=_run_conversion,
-        args=(converter, docx_path, pdf_path, entry),
-        name=f"pdf-preview-{pdf_path.stem}",
-        daemon=True,
-    )
-    entry["thread"] = thread
-    try:
-        thread.start()
-    except Exception as exc:  # pragma: no cover - 线程起不来时别把锁泄漏
-        with _CONVERSION_GUARD:
-            entry["state"] = "failed"
-            entry["error"] = f"{type(exc).__name__}: {exc}"
-        entry["done"].set()
-        _PDF_LOCK.release()
-        logger.exception("启动 PDF 预览转换线程失败")
-    return entry
-
-
-def _run_conversion(converter, docx_path: Path, pdf_path: Path, entry: dict) -> None:
-    """后台跑一次转换并把失败原因写进日志；无论成败最后都释放 `_PDF_LOCK`。"""
-    error: str | None = None
-    succeeded = False
-    try:
-        try:
-            succeeded = bool(converter(docx_path, pdf_path))
-        except Exception as exc:
-            logger.exception("PDF 预览转换抛出异常：%s", exc)
-            error = f"{type(exc).__name__}: {exc}"
-            succeeded = False
-        if succeeded and not Path(pdf_path).is_file():
-            error = "转换器返回成功但没有生成 PDF 文件"
-            succeeded = False
-        if not succeeded:
-            _discard_pdf(pdf_path)
-            error = error or _conversion_failure_reason()
-            logger.warning("PDF 预览转换失败：%s", error)
-    except Exception as exc:  # pragma: no cover - 兜底，状态机必须落定
-        logger.exception("记录 PDF 预览转换结果失败")
-        error = error or f"{type(exc).__name__}: {exc}"
-        succeeded = False
-        _discard_pdf(pdf_path)
-    finally:
-        with _CONVERSION_GUARD:
-            entry["state"] = "done" if succeeded else "failed"
-            entry["error"] = None if succeeded else error
-        entry["done"].set()
-        _PDF_LOCK.release()
-
-
-def _conversion_failure_reason() -> str:
-    """失败原因只有两种口径：真的没有工具，或有工具但转换失败。"""
-    if find_soffice() is None:
-        return "这台电脑上没有可用的 PDF 转换工具"
-    return "有 PDF 转换工具，但转换没有产出 PDF"
+# ---- 文字版预览模型 ----------------------------------------------------
 
 
 def _preview_sections(paper: Paper) -> list[dict]:
@@ -824,44 +598,6 @@ def _answer_area_hint(question: PaperQuestion) -> str:
         cells = DEFAULT_LAYOUT.essay_columns * DEFAULT_LAYOUT.essay_rows
         return f"作文格 ×{cells} 格"
     return area_label(area)
-
-
-def _preview_stages(
-    paper: Paper, *, converting: bool, conversion_failed: bool
-) -> list[dict]:
-    """一次生成拆成五个阶段；预览页据此显示「现在进行到哪一步」。"""
-    labels = [
-        "选择题（已随机抽取）",
-        f"组卷（{paper.question_count} 小题 / {paper.total_score:g} 分）",
-        "生成 Word",
-        "转换 PDF 预览（约 25 秒）",
-        "完成",
-    ]
-    numbers = ["①", "②", "③", "④", "⑤"]
-    stages: list[dict] = []
-    for index, (number, label) in enumerate(zip(numbers, labels, strict=True), start=1):
-        if index <= 3:
-            state = "done"
-        elif index == 4:
-            if conversion_failed:
-                state = "failed"
-                label = "转换 PDF 预览（未成功，已用简化预览代替）"
-            elif converting:
-                state = "current"
-            else:
-                state = "done"
-        else:
-            state = "pending" if converting else "done"
-        stages.append({"no": number, "label": label, "state": state})
-    return stages
-
-
-def _discard_pdf(path: Path) -> None:
-    """删掉转换失败可能留下的半成品 PDF；删不掉也不影响降级。"""
-    try:
-        Path(path).unlink(missing_ok=True)
-    except OSError:
-        pass
 
 
 # ---- 产物读写 -----------------------------------------------------------
