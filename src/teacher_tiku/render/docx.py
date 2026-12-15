@@ -52,6 +52,20 @@ _CELL_BORDER_SIDES: tuple[str, ...] = ("top", "left", "bottom", "right")
 # 否则 0.6cm/0.8cm 的表格行会被文字撑高、版式漂移。
 _TABLE_TEXT_LINE_PT = 16.0
 
+
+def _question_space_before_pt(layout: Layout, *, previous_has_area: bool) -> float:
+    """题与题之间的题干段前（pt）。
+
+    作答区是表格，OOXML 表格没有段落 `w:spacing w:after`；「作答区段后」实际落在
+    **下一题题干的 `w:before`** 上。上一题有作答区时把 `answer_space_after_pt` 叠加到
+    `question_space_before_pt`（LSYE-48：8 + 8 = 16pt）；否则只用题干段前 8pt。
+    """
+    space_before_pt = layout.question_space_before_pt
+    if previous_has_area:
+        space_before_pt += layout.answer_space_after_pt
+    return space_before_pt
+
+
 # 作答区在提示文案里的名字（`area_label` 用；与 `AnswerArea` 一一对应）。
 _AREA_LABELS: dict[AnswerArea, str] = {
     AnswerArea.NONE: "无作答区",
@@ -444,14 +458,15 @@ def _write_section(
                 )
             _write_material(document, material, layout)
             printed_materials.add(material_id)
+            # 新材料开启新的一段：材料小标题段前 / 正文后第一题各按自己的普通段前，
+            # 不把上一题作答区的段后带过整段材料（LSYE-48）。
+            previous_has_area = False
         _write_question(
             document,
             question,
             layout,
-            space_before_pt=(
-                layout.answer_space_after_pt
-                if previous_has_area
-                else layout.question_space_before_pt
+            space_before_pt=_question_space_before_pt(
+                layout, previous_has_area=previous_has_area
             ),
         )
         previous_has_area = question.answer_area is not AnswerArea.NONE
@@ -529,6 +544,7 @@ def _write_compact_questions(
     田字格题仍带「题号 + 逐字拼音 + 田字格」单层表，四线三格题走普通
     `_write_question`（4 行 × 1 列的表直接在文档流里，不再嵌套）。
     """
+    previous_has_area = False
     for question in questions:
         if question.answer_area is AnswerArea.TIANZIGE:
             _write_tianzi_question(document, question, layout)
@@ -537,8 +553,11 @@ def _write_compact_questions(
                 document,
                 question,
                 layout,
-                space_before_pt=layout.question_space_before_pt,
+                space_before_pt=_question_space_before_pt(
+                    layout, previous_has_area=previous_has_area
+                ),
             )
+        previous_has_area = question.answer_area is not AnswerArea.NONE
 
 
 def _write_tianzi_question(

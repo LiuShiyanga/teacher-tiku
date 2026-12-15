@@ -41,8 +41,12 @@ class Layout:
     # 大段间距（暂定）
     section_space_before_pt: float = 12.0
     section_space_after_pt: float = 6.0
-    question_space_before_pt: float = 3.0
-    answer_space_after_pt: float = 6.0
+    # LSYE-48（2026-12-15 产品主人要求）：题与题之间太挤，题干段前 3pt → 8pt、
+    # 作答区段后 6pt → 8pt。作答区是表格（表格没有段落 w:after），渲染时把「作答区段后」
+    # 叠加到下一题题干的 w:before 上：上一题有作答区时净间距 8 + 8 = 16pt（原实现只在
+    # 3pt / 6pt 里二选一作下一题段前，实距仅 6pt）；无作答区或材料后的第一题只用 8pt。
+    question_space_before_pt: float = 8.0
+    answer_space_after_pt: float = 8.0
 
     # 田字格：整格 1.5cm、2×2 分格（ADR 0001 §8.2 实测 14.94×15.08mm）
     tianzi_cell_cm: float = 0.75
@@ -61,7 +65,9 @@ class Layout:
     material_body_size_pt: float = 12.0
     material_title_size_pt: float = 12.0
     material_line_pt: float = 22.0
-    material_title_space_before_pt: float = 4.0
+    # 材料小标题段前 LSYE-48 由 4pt 调为 8pt（与题干段前一致，新材料前也留出呼吸感）；
+    # 段后与其他段距不动，避免全篇段距放大导致页数失控。
+    material_title_space_before_pt: float = 8.0
     material_title_space_after_pt: float = 2.0
 
     # 作文格（卷式规格 §7.5）：单格 0.8cm、20 列、0.5pt 全边框；
