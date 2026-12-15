@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 from teacher_tiku.data.checks import CheckContext, check_question
@@ -45,6 +46,7 @@ def validate_repository(repo: Repository) -> Report:
     report.extend(_check_paper_profiles(repo))
     report.extend(_check_lesson_mapping(repo))
     report.extend(_check_stem_duplicates(repo))
+    report.extend(_check_reading_prefix(repo))
 
     for item in repo.loaded:
         report.extend(_validate_one(repo, item))
@@ -110,6 +112,45 @@ def _check_stem_duplicates(repo: Repository) -> list:
                     "stem.duplicate",
                 )
             )
+    return issues
+
+
+_READING_PREFIX_RE = re.compile(r"^\s*阅读《")
+_REPEATED_MATERIAL_HINT_RE = re.compile(r"完成练习|阅读短文")
+
+
+def _check_reading_prefix(repo: Repository) -> list:
+    """带 `material_id` 的生成题不得在题干里重复材料提示（LSYE-46）。
+
+    材料标题和正文已经在卷面上单独印过一次，小题题干再写「阅读《…》节选，」
+    或「节选，完成练习」只是重复噪音，学生要读两遍同一个定位信息。
+
+    只约束 `source: generated`：第七单元 g6v1u7-020 / 021 是人工审定的
+    `source: own` 旧题（保留「（1）（2）」表单式题干），LSYE-46 的硬约束是
+    「不动第七单元数据、其他题目」，所以按 `stem.duplicate` 的前例不追溯既有题；
+    这条规则用来防止生成流程再把这些前缀加回来。
+    """
+    from teacher_tiku.report import Issue
+
+    issues: list[Issue] = []
+    for item in repo.loaded:
+        question = item.question
+        if question.source is not QuestionSource.GENERATED or not question.material_id:
+            continue
+        stem = question.stem
+        if not (
+            _READING_PREFIX_RE.search(stem) or _REPEATED_MATERIAL_HINT_RE.search(stem)
+        ):
+            continue
+        issues.append(
+            Issue(
+                Severity.ERROR,
+                f"{item.rel}#{question.id}",
+                "题干已挂 material_id，不得以「阅读《」开头或含「节选，完成练习」"
+                "这类重复材料提示（材料已在卷面单独出现）",
+                "stem.reading_prefix",
+            )
+        )
     return issues
 
 

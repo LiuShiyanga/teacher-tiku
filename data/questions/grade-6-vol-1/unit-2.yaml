@@ -935,7 +935,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u2-001
-    stem: 阅读《狼牙山五壮士》节选，五位壮士完成任务后，脸上为什么「露出了胜利的喜悦」？
+    stem: 五位壮士完成任务后，脸上为什么「露出了胜利的喜悦」？
     answer: 因为他们胜利完成了掩护群众和部队主力转移的任务，群众和主力已经安全转移，敌人被引上了绝路。
     explanation: 本题考提取信息：要答出「完成任务、群众和主力安全转移」两点，可得 3 分。
     difficulty: medium
@@ -959,7 +959,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u2-001
-    stem: 阅读《狼牙山五壮士》节选，用简洁的语言概括节选的主要内容。
+    stem: 用简洁的语言概括节选的主要内容。
     answer: 写五位壮士完成任务后，砸碎枪支、英勇跳崖的经过。
     explanation: 本题考概括：答出「跳崖」即可得 3 分。
     difficulty: medium
@@ -983,7 +983,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u2-001
-    stem: 阅读《狼牙山五壮士》节选，「屹立」一词在文中是什么意思？它表现了五位壮士怎样的形象？
+    stem: 「屹立」一词在文中是什么意思？它表现了五位壮士怎样的形象？
     answer: 「屹立」是高高地直立、毫不动摇的意思；表现了五位壮士顶天立地、英勇不屈的英雄形象。
     explanation: 本题考词句理解：要结合「屹立」的本义和人物形象作答，可得 3 分。
     difficulty: medium
@@ -1007,7 +1007,7 @@ questions:
     type_code: T13
     knowledge_points: [read-extract, read-infer, word-meaning]
     material_id: m-g6v1u2-001
-    stem: 阅读《狼牙山五壮士》节选，结尾说「这声音惊天动地，气壮山河」，表达了作者怎样的情感？
+    stem: 结尾说「这声音惊天动地，气壮山河」，表达了作者怎样的情感？
     answer: 表达了作者对五位壮士英勇壮举的崇敬和赞美，以及强烈的爱国情感。
     explanation: 本题考简单推断：答出崇敬、赞美、爱国即可得 3 分。
     difficulty: medium

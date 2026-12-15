@@ -70,6 +70,36 @@ def _assert_generated_approved(question) -> None:
     assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
 
+READING_STEMS = {
+    "g6v1u1-036": "作者初到草原时看到了哪些景物？请至少写出三种。",
+    "g6v1u1-037": "用一句话概括节选的主要内容。",
+    "g6v1u1-038": "「一碧千里，而并不茫茫」中的「茫茫」是什么意思？这句话写出了草原怎样的特点？",
+    "g6v1u1-039": "结尾写「连骏马和大牛都有时候静立不动，好像回味着草原的无限乐趣」，这样写表达了作者怎样的心情？",
+    "g6v1u2-036": "五位壮士完成任务后，脸上为什么「露出了胜利的喜悦」？",
+    "g6v1u2-038": "用简洁的语言概括节选的主要内容。",
+    "g6v1u2-039": "「屹立」一词在文中是什么意思？它表现了五位壮士怎样的形象？",
+    "g6v1u2-040": "结尾说「这声音惊天动地，气壮山河」，表达了作者怎样的情感？",
+    "g6v1u3-036": "第一自然段写了猫的哪些性格特点？请各举一个例子说明。",
+    "g6v1u3-037": "用简洁的语言概括第二自然段的主要内容。",
+    "g6v1u3-038": "「小梅花」在文中指什么？作者为什么把它叫作「小梅花」？",
+    "g6v1u3-039": "「它若是不高兴啊……连半个小梅花也不肯印在稿纸上」这句话，你体会到作者对猫怎样的感情？",
+}
+
+
+def test_reading_stems_drop_the_repeated_material_prefix(repo):
+    """LSYE-46：材料正文和标题已经在卷面上印过一次，12 道小题不再重复「阅读《…》节选，」。"""
+    assert set(READING_STEMS) == {*T13_IDS, *T14_IDS}
+    for question_id, expected_stem in READING_STEMS.items():
+        question = _question(repo, question_id)
+        assert question.stem == expected_stem, question_id
+        assert not question.stem.startswith("阅读《"), question_id
+        assert "节选，完成练习" not in question.stem, question_id
+        assert "（1）" not in question.stem, question_id
+        # 只改题干：其余字段与 approved 状态保持不动。
+        _assert_generated_approved(question)
+        assert question.material_id in repo.materials
+
+
 @pytest.mark.parametrize(
     ("material_id", "title", "source_keyword", "min_chars", "max_chars"),
     [

@@ -254,6 +254,51 @@ def test_wenyan_translation_uses_the_textbook_gloss(repo):
     assert "赞叹" in question.explanation
 
 
+def test_material_question_with_reading_prefix_is_an_error(data_copy):
+    """带 material_id 的题，题干不得再以「阅读《」开头重复材料来源（LSYE-46）。"""
+    mutate(
+        unit7_file(data_copy),
+        "    stem: 选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，那乐声仿佛还在耳边回响，真可谓「　　　　」。",
+        "    material_id: m-g6v1u7-001\n"
+        "    stem: 阅读《伯牙鼓琴》节选，作者看到了哪些景物？",
+    )
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.reading_prefix" in _rules(report)
+    assert any(
+        "g6v1u7-013" in location
+        for location in _locations(report, "stem.reading_prefix")
+    )
+
+
+def test_material_question_with_repeated_material_prompt_is_an_error(data_copy):
+    """即使不以「阅读《」开头，题干里塞「节选，完成练习」这类提示也算重复。"""
+    mutate(
+        unit7_file(data_copy),
+        "    stem: 选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，那乐声仿佛还在耳边回响，真可谓「　　　　」。",
+        "    material_id: m-g6v1u7-001\n"
+        "    stem: 作者看到了哪些景物？节选，完成练习。",
+    )
+    report = validate_repository(load_repository(data_copy))
+    assert "stem.reading_prefix" in _rules(report)
+    assert any(
+        "g6v1u7-013" in location
+        for location in _locations(report, "stem.reading_prefix")
+    )
+
+
+def test_repository_has_no_reading_prefix_errors(repo):
+    report = validate_repository(repo)
+    assert [
+        issue.location for issue in report.issues if issue.rule == "stem.reading_prefix"
+    ] == []
+    # 第七单元两道 own 历史题（020/021）按硬约束不改，规则不追溯人工审定旧题。
+    assert all(
+        "g6v1u7-020" not in issue.location and "g6v1u7-021" not in issue.location
+        for issue in report.issues
+        if issue.rule == "stem.reading_prefix"
+    )
+
+
 def test_existing_question_stems_are_unique_after_the_duplicate_fix(repo):
     """014/015 的同句提示已改成各自唯一（LSYE-19）：既有题不再有历史重复可追溯。
 
