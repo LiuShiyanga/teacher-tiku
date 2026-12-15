@@ -18,8 +18,10 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
   - 验证：`uv run pytest -q tests/test_web.py` → 全红，失败原因
     `ModuleNotFoundError: No module named 'teacher_tiku.web'`。
 - [x] T002 [P] [US2] 写 US2 的失败测试，in `tests/test_web.py`
-  - 产出：注入假转换器 → 预览嵌入 `/paper/<id>/pdf` 且只转换一次 / 转换失败 → 「近似预览，以 Word 文件为准」/
+  - 产出：预览页 200 且含材料正文、拼音提示、作答区提示与「这里是内容预览，不含格线/分页；排版请以下载的 Word 为准」/
+    `/paper/<id>/pdf` 与 `/paper/<id>/status` 返回 404 且 `web/app.py` 不再引用 pdf 模块/
     历史倒序 + 重新下载 / 未知编号中文 404 / `filename*=UTF-8''` 中文文件名 / 本地 HTMX 静态文件可访问。
+    PDF 预览相关断言已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准。
 - [x] T003 [P] [US1] 写页面硬规则的失败测试，in `tests/test_web.py`
   - 产出：五类页面（首页 / 预览 / 缺题 / 历史 / 404）不得出现 `Paper JSON`、`seed`、`draft`、`题库`、
     `profile`、`YAML`、`approved`、`rejected`、`pydantic`；不得出现本机绝对路径。
@@ -42,9 +44,9 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
 
 ## Phase 3：实现 US2（GREEN）— M1 预览与历史
 
-- [x] T010 [US2] `src/teacher_tiku/web/pdf.py`：探测 `soffice`、`--headless --convert-to pdf`、超时/失败返回 False
-- [x] T011 [US2] `GET /paper/<id>`：有 PDF 嵌入 `/paper/<id>/pdf`，没有则 HTML 近似预览 + 「近似预览，以 Word 文件为准」；
-  `GET /paper/<id>/pdf` 返回缓存结果、不重复转换
+- [x] T010 [US2] `src/teacher_tiku/web/pdf.py`：探测 `soffice`、`--headless --convert-to pdf`、超时/失败返回 False（PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准）
+- [x] T011 [US2] `GET /paper/<id>`：同步返回文字版内容预览 + 「这里是内容预览，不含格线/分页；排版请以下载的 Word 为准」；
+  PDF 预览与 `/paper/<id>/pdf`、`/paper/<id>/status` 路由已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准
 - [x] T012 [US2] `GET /papers` 历史列表（时间倒序、可重新下载）；未知编号中文 404
 - [x] T013 [US2] 本地 vendor `static/htmx.min.js`（不引 CDN），用于改卷型/册次时刷新默认范围（`GET /scope`）
 
@@ -87,7 +89,7 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
   `UnsupportedAnswerAreaError`、`SampleDataError` 各一条 / `web/` 不得 `import docx`、`lxml`
 - [x] T030 `docs/adr/0003-本机Web界面.md`：为什么 v1 要本机界面、Flask + Jinja2 + HTMX 的取舍与依赖账、边界（只绑 127.0.0.1 / 无鉴权 / 不联网）、与 ADR 0001 的关系
 - [x] T031 `web/app.py` 单主题：卷型/年级选项从 `selection.selector` 派生；学年不预填死年份（按日期推导、显示、可改、请求必须显式带上）；`_save_new_paper` 先渲染成功再落 JSON，失败删残留
-- [x] T032 本机形态补强：`--host` 非回环启动告警；表单 POST 同源（`Origin`）校验；`static/README.md` 记录 htmx 版本/来源/许可证；缺题页题型编码标注「维护者编号」；并发预览只跑一个 PDF 转换
+- [x] T032 本机形态补强：`--host` 非回环启动告警；表单 POST 同源（`Origin`）校验；`static/README.md` 记录 htmx 版本/来源/许可证；缺题页题型编码标注「维护者编号」；并发预览只跑一个 PDF 转换（已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准）
 - [x] T033 同步文档：`docs/需求基线.md` §4 / §7 / §10 / D3、`README.md` 形态行、`AGENTS.md`（`web/` 目录与硬规则 9、`web` 启动命令、版式改为 feature 004）、`spec.md` FR-002 + `plan.md` 依赖账与 Complexity Tracking
 
 ## Dependencies & Execution Order
@@ -100,4 +102,4 @@ Phase 1 = 测试先行（RED），Phase 2 = US1 实现，Phase 3 = US2 实现，
 - `[P]` = 不同文件、无依赖
 - 范围仍是 V1：只支持六年级上/下册 × 期中/期末；范围外给中文解释，不静默套参数
 - 删题/换题（M2）要 `selection` 新增「换一题」接口，不在本轮；答案版导出、部署同样不在本轮
-- 预览是近似：PDF 由 LibreOffice 转出，打印精度仍按 ADR 0001 §8.3 人工验收
+- 预览是文字版内容预览，不含格线/分页；排版以 Word 打开为准（已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准），打印精度仍按 ADR 0001 §8.3 人工验收

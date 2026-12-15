@@ -166,23 +166,7 @@ a:hover { color: var(--vermilion); }
   gap: var(--sp-7); align-items: start;
 }
 .paper-column { min-width: 0; }
-.paper-frame {
-  position: relative; background: var(--sheet);
-  border: 1px solid var(--rule); border-radius: var(--radius-sheet); overflow: hidden;
-}
-.paper-frame iframe {
-  display: block; width: 100%; height: min(76vh, 900px);
-  border: 0; background: var(--sheet);
-}
-.skeleton {
-  position: absolute; inset: 0; z-index: 2; display: grid; align-content: start;
-  gap: 14px; padding: var(--sp-7); background: var(--sheet);
-}
-.skeleton span { display: block; height: 12px; border-radius: 2px; background: #EFEDE8; }
-.skeleton span:nth-child(1) { width: 44%; height: 20px; }
-.skeleton span:nth-child(2) { width: 68%; }
-.skeleton span:nth-child(3) { width: 52%; }
-.paper-frame.is-loaded .skeleton { display: none; }
+.paper-column .notice { margin: 0 0 var(--sp-4); }
 .preview-rail {
   position: sticky; top: var(--sp-6);
   border-left: 1px solid var(--rule); padding-left: var(--sp-6);
@@ -204,27 +188,7 @@ a:hover { color: var(--vermilion); }
 }
 .degraded-note { margin-top: var(--sp-4); color: var(--graphite); font-size: 12.5px; }
 
-/* ---- 生成进度阶段（预览页：转换 PDF 期间显示进度并保留文字版题目） -------- */
-.progress-stages {
-  margin: var(--sp-4) 0 0; border-top: 1px solid var(--rule);
-  /* 固定 5 行高度：轮询只改阶段文案/颜色，不让下方文字版题目清单跳动。 */
-  height: calc(5 * 40px + 1px); overflow: hidden;
-}
-.progress-stage {
-  display: grid; grid-template-columns: 26px minmax(0, 1fr) 4.5em;
-  align-items: center; gap: var(--sp-2); height: 40px; padding: 0;
-  border-bottom: 1px solid var(--rule); color: var(--graphite); font-size: 13.5px;
-  line-height: 1.25;
-}
-.progress-stage .stage-no { font-family: var(--font-display); font-size: 17px; }
-.progress-stage .stage-label { overflow-wrap: anywhere; }
-.progress-stage .stage-note { font-size: 12.5px; white-space: nowrap; text-align: right; }
-.progress-stage.is-done { color: var(--ink); }
-.progress-stage.is-current { color: var(--vermilion); font-weight: 600; }
-.progress-stage.is-failed { color: var(--vermilion); }
-.progress-stage.is-pending { color: var(--graphite); }
-
-/* 降级：无 PDF 时的卷面（纸就是纸，保持白纸黑字） */
+/* 文字版内容预览的卷面（纸就是纸，保持白纸黑字；不含格线/分页） */
 .paper-sheet {
   background: var(--sheet); color: var(--sheet-ink);
   border: 1px solid var(--rule); border-radius: var(--radius-sheet);

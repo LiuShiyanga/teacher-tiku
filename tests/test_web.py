@@ -3,8 +3,8 @@
 TDD：本文件先于实现存在（`specs/003-web-ui/tasks.md` T001–T003）。实现前全红是**预期状态**，
 红的原因必须是「界面层还没实现」，不是数据问题；不要删测试或放宽断言。
 
-不碰仓库数据与仓库 `out/`：`data_copy` 复制到临时目录，产物目录也指到 `tmp_path`；
-PDF 转换用注入的替身，测试不依赖本机是否装 LibreOffice。
+不碰仓库数据与仓库 `out/`：`data_copy` 复制到临时目录，产物目录也指到 `tmp_path`。
+预览是文字版内容预览，不依赖 LibreOffice / PDF 转换（LSYE-47 已移除 PDF 预览）。
 """
 
 from __future__ import annotations
@@ -12,11 +12,7 @@ from __future__ import annotations
 import ast
 import io
 import json
-import logging
 import re
-import shutil
-import subprocess
-import threading
 import time
 import zipfile
 from datetime import date
@@ -42,7 +38,6 @@ from teacher_tiku.render.docx import UnsupportedAnswerAreaError, render_paper
 from teacher_tiku.selection import selector as selection_scope
 from teacher_tiku.web import app as web_app
 from teacher_tiku.web import create_app
-from teacher_tiku.web import pdf as web_pdf
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DATA_SRC = REPO_ROOT / "data"
@@ -73,27 +68,8 @@ MIDTERM_FORM = {
 }
 
 
-class RecordingConverter:
-    """注入的 PDF 转换替身：记下调用次数，可选地真的写一个假 PDF。"""
-
-    def __init__(self, *, succeed: bool = True) -> None:
-        self.succeed = succeed
-        self.calls: list[tuple[Path, Path]] = []
-
-    def __call__(self, docx_path: Path, pdf_path: Path) -> bool:
-        self.calls.append((Path(docx_path), Path(pdf_path)))
-        if not self.succeed:
-            return False
-        Path(pdf_path).write_bytes(b"%PDF-1.4\n% fake preview\n")
-        return True
-
-
-def _app(data_copy: Path, out_dir: Path, converter=None):
-    app = create_app(
-        data_dir=data_copy,
-        out_dir=out_dir,
-        pdf_converter=converter or RecordingConverter(succeed=False),
-    )
+def _app(data_copy: Path, out_dir: Path):
+    app = create_app(data_dir=data_copy, out_dir=out_dir)
     app.config.update(TESTING=True)
     return app
 
@@ -279,49 +255,35 @@ def test_unknown_paper_id_returns_chinese_404(client):
 
 
 # --------------------------------------------------------------------------
-# US2 / M1：预览、降级、缓存
+# US2 / M1：文字版内容预览（LSYE-47 已移除 PDF 预览）
 # --------------------------------------------------------------------------
 
 
-def test_preview_embeds_cached_pdf_and_only_converts_once(data_copy: Path, out_dir: Path):
-    converter = RecordingConverter(succeed=True)
-    client = _app(data_copy, out_dir, converter).test_client()
+def test_preview_is_text_only_and_has_disclaimer_and_download(client):
     paper_id = _generate_sample(client)
 
-    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    assert "<iframe" in html
-    assert f"/paper/{paper_id}/pdf" in html
+    response = client.get(f"/paper/{paper_id}")
+    html = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert "这里是内容预览，不含格线/分页；排版请以下载的 Word 为准" in html
     assert "下载 Word 试卷" in html
-    assert "近似预览" not in html
-    assert len(converter.calls) == 1
-
-    pdf = client.get(f"/paper/{paper_id}/pdf")
-    assert pdf.status_code == 200
-    assert pdf.headers["Content-Type"].startswith("application/pdf")
-    assert pdf.data.startswith(b"%PDF")
-    assert (out_dir / "papers" / f"{paper_id}.pdf").is_file()
-
-    client.get(f"/paper/{paper_id}")
-    client.get(f"/paper/{paper_id}/pdf")
-    assert len(converter.calls) == 1, converter.calls
-
-
-def test_preview_falls_back_to_marked_html_when_pdf_is_unavailable(client):
-    paper_id = _generate_sample(client)
-
-    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    assert "近似预览，以 Word 文件为准" in html
     assert "<iframe" not in html
-    assert "下载 Word 试卷" in html
-    # 降级预览也要看得见卷面结构，但不得泄露答案。
+    assert f"/paper/{paper_id}/pdf" not in html
+    assert f"/paper/{paper_id}/status" not in html
+    assert "data-status-url" not in html
+    assert 'http-equiv="refresh"' not in html
+    # 文字预览要看得见卷面结构，但不得泄露答案。
     assert SAMPLE_TITLE in html
     assert "看拼音，写词语" in html
     assert "chūn tiān" in html
     assert "春天" not in html
 
-    pdf = client.get(f"/paper/{paper_id}/pdf")
-    assert pdf.status_code == 302
-    assert pdf.headers["Location"].endswith(f"/paper/{paper_id}")
+
+def test_preview_never_produces_pdf_cache_file(client, out_dir: Path):
+    paper_id = _generate_sample(client)
+
+    client.get(f"/paper/{paper_id}")
+    assert not (out_dir / "papers" / f"{paper_id}.pdf").exists()
 
 
 def test_htmx_is_vendored_locally_not_from_cdn(client):
@@ -462,9 +424,37 @@ def test_create_app_registers_expected_routes(data_copy: Path, out_dir: Path):
         "/sample-paper",
         "/paper/<paper_id>",
         "/paper/<paper_id>/docx",
-        "/paper/<paper_id>/pdf",
         "/papers",
     } <= rules
+    assert "/paper/<paper_id>/pdf" not in rules
+    assert "/paper/<paper_id>/status" not in rules
+
+
+def test_pdf_and_status_routes_are_gone(client):
+    paper_id = _generate_sample(client)
+
+    pdf = client.get(f"/paper/{paper_id}/pdf")
+    assert pdf.status_code == 404
+    status = client.get(f"/paper/{paper_id}/status")
+    assert status.status_code == 404
+
+
+def test_web_app_no_longer_references_pdf_module(repo_root: Path):
+    web_dir = repo_root / "src" / "teacher_tiku" / "web"
+    assert not (web_dir / "pdf.py").exists()
+
+    source = (web_dir / "app.py").read_text(encoding="utf-8")
+    tree = ast.parse(source)
+    imported: list[str] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.extend(alias.name for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.append(node.module)
+    assert not any("pdf" in module.lower() for module in imported), imported
+    assert "web.pdf" not in source
+    assert "soffice" not in source.lower()
+    assert "libreoffice" not in source.lower()
 
 
 # --------------------------------------------------------------------------
@@ -679,12 +669,7 @@ def test_downloaded_docx_equals_direct_render_of_the_same_paper(
 def test_home_academic_year_default_derives_from_today(
     data_copy: Path, out_dir: Path, today: date, expected: str
 ):
-    app = create_app(
-        data_dir=data_copy,
-        out_dir=out_dir,
-        pdf_converter=RecordingConverter(succeed=False),
-        today=today,
-    )
+    app = create_app(data_dir=data_copy, out_dir=out_dir, today=today)
     html = app.test_client().get("/").get_data(as_text=True)
     assert f'value="{expected}"' in html
     assert "默认是当前学年" in html
@@ -878,215 +863,6 @@ def test_non_loopback_host_warns_about_exposure():
     assert "鉴权" in warning
 
 
-def test_busy_conversion_shows_hint_instead_of_starting_a_second_one(
-    data_copy: Path, out_dir: Path
-):
-    """soffice 转换要几十秒：已经有转换在跑时，第二次预览不排队、不重复起进程。"""
-    converter = RecordingConverter(succeed=True)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    assert web_app._PDF_LOCK.acquire(blocking=False)
-    try:
-        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-        pdf = client.get(f"/paper/{paper_id}/pdf")
-    finally:
-        web_app._PDF_LOCK.release()
-
-    assert "正在转换" in html
-    assert "下载 Word 试卷" in html
-    assert converter.calls == []
-    assert pdf.status_code == 302
-
-
-# --------------------------------------------------------------------------
-# LSYE-43：PDF 转换异常（含 cleanup 阶段）不得把预览页打成 500
-# --------------------------------------------------------------------------
-
-
-class RaisingConverter:
-    """模拟转换器抛异常：Windows 上 soffice 退出后清理 profile 时报 WinError 145。"""
-
-    def __init__(self, *, write_pdf_before_raising: bool = False) -> None:
-        self.write_pdf_before_raising = write_pdf_before_raising
-        self.calls: list[tuple[Path, Path]] = []
-
-    def __call__(self, docx_path: Path, pdf_path: Path) -> bool:
-        self.calls.append((Path(docx_path), Path(pdf_path)))
-        if self.write_pdf_before_raising:
-            Path(pdf_path).write_bytes(b"%PDF-1.4\n% partial\n")
-        raise OSError(145, "目录不是空的")
-
-
-def test_preview_stays_200_and_degrades_when_converter_raises(data_copy, out_dir):
-    converter = RaisingConverter()
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    response = client.get(f"/paper/{paper_id}")
-    html = response.get_data(as_text=True)
-    assert response.status_code == 200
-    assert "近似预览，以 Word 文件为准" in html
-    assert "<iframe" not in html
-    assert "下载 Word 试卷" in html
-    assert "Traceback" not in html
-    assert len(converter.calls) == 1
-
-    # 异常之后锁必须已经释放，下一次请求还能再次尝试转换。
-    again = client.get(f"/paper/{paper_id}")
-    assert again.status_code == 200
-    assert len(converter.calls) == 2
-
-    pdf = client.get(f"/paper/{paper_id}/pdf")
-    assert pdf.status_code == 302
-    assert pdf.headers["Location"].endswith(f"/paper/{paper_id}")
-
-
-def test_preview_degrades_even_when_converter_raises_after_writing_pdf(
-    data_copy, out_dir
-):
-    converter = RaisingConverter(write_pdf_before_raising=True)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    response = client.get(f"/paper/{paper_id}")
-    html = response.get_data(as_text=True)
-    assert response.status_code == 200
-    assert "近似预览，以 Word 文件为准" in html
-    assert "<iframe" not in html
-    assert not (out_dir / "papers" / f"{paper_id}.pdf").exists()
-
-
-def test_convert_to_pdf_cleanup_failure_does_not_change_result(
-    monkeypatch, tmp_path: Path
-):
-    source = tmp_path / "paper.docx"
-    source.write_bytes(b"docx")
-    target = tmp_path / "out" / "papers" / "paper.pdf"
-
-    created: list[Path] = []
-    real_mkdtemp = web_pdf.tempfile.mkdtemp
-
-    def recording_mkdtemp(*args, **kwargs):
-        path = Path(real_mkdtemp(*args, **kwargs))
-        created.append(path)
-        return str(path)
-
-    monkeypatch.setattr(web_pdf.tempfile, "mkdtemp", recording_mkdtemp)
-    monkeypatch.setattr(web_pdf, "find_soffice", lambda: "soffice")
-
-    def fake_run(command, **kwargs):
-        outdir = Path(command[command.index("--outdir") + 1])
-        profile_arg = next(
-            part for part in command if part.startswith("-env:UserInstallation=")
-        )
-        assert profile_arg.endswith("/profile")
-        profile = outdir / "profile"
-        assert profile.is_dir(), "转换前 profile 目录必须先建好"
-        probe = profile / "write-check.txt"
-        probe.write_text("ok", encoding="utf-8")
-        probe.unlink()
-        (outdir / "paper.pdf").write_bytes(b"%PDF-1.4\n% fake\n")
-        return subprocess.CompletedProcess(command, 0)
-
-    monkeypatch.setattr(web_pdf.subprocess, "run", fake_run)
-
-    real_rmtree = shutil.rmtree
-
-    def failing_rmtree(path, *args, **kwargs):
-        raise OSError(145, "目录不是空的")
-
-    monkeypatch.setattr(web_pdf.shutil, "rmtree", failing_rmtree)
-    try:
-        assert web_pdf.convert_to_pdf(source, target) is True
-    finally:
-        monkeypatch.undo()
-        for path in created:
-            real_rmtree(path, ignore_errors=True)
-
-    assert target.read_bytes().startswith(b"%PDF")
-    assert created, "没有创建临时工作目录"
-    for path in created:
-        resolved = path.resolve()
-        assert not resolved.is_relative_to(REPO_ROOT.resolve())
-        assert len(str(resolved)) < 90
-        assert len(str((resolved / "profile").resolve())) < 90
-        # LSYE-44：临时目录必须落在短的系统/用户临时目录，不再优先用 out/.tmp。
-        assert path.parent != tmp_path / "out" / ".tmp"
-        assert not (tmp_path / "out" / ".tmp").exists()
-
-
-# --------------------------------------------------------------------------
-# LSYE-44：临时 profile 必须在短路径下，长路径会让 LibreOffice 在 Windows 崩溃
-# --------------------------------------------------------------------------
-
-
-def test_make_workdir_returns_short_system_temp_path_outside_repo(tmp_path: Path):
-    target = tmp_path / "out" / "papers" / "paper.pdf"
-
-    workdir = web_pdf._make_workdir(target)
-    try:
-        resolved = workdir.resolve()
-        assert not resolved.is_relative_to(REPO_ROOT.resolve())
-        assert resolved != REPO_ROOT.resolve()
-        assert len(str(resolved)) < 90
-        assert len(str((resolved / "profile").resolve())) < 90
-        assert resolved.parent != (tmp_path / "out" / ".tmp").resolve()
-    finally:
-        shutil.rmtree(workdir, ignore_errors=True)
-
-
-def test_make_workdir_falls_back_to_out_tmp_only_when_system_temp_unwritable(
-    monkeypatch, tmp_path: Path
-):
-    target = tmp_path / "out" / "papers" / "paper.pdf"
-    fallback = tmp_path / "out" / ".tmp"
-    real_mkdtemp = web_pdf.tempfile.mkdtemp
-    calls: list[Path] = []
-
-    def fake_mkdtemp(*args, **kwargs):
-        directory = Path(kwargs["dir"])
-        calls.append(directory)
-        if directory != fallback:
-            raise OSError(13, "系统临时目录不可写")
-        return real_mkdtemp(*args, **kwargs)
-
-    monkeypatch.setattr(web_pdf.tempfile, "mkdtemp", fake_mkdtemp)
-
-    workdir = web_pdf._make_workdir(target)
-    try:
-        assert workdir.parent == fallback
-        assert any(directory != fallback for directory in calls)
-    finally:
-        shutil.rmtree(workdir, ignore_errors=True)
-
-
-def test_convert_to_pdf_real_libreoffice_smoke(tmp_path: Path):
-    """本机有 LibreOffice 时做一次真实转换；CI 没有 LO 就跳过（不假绿）。"""
-    if web_pdf.find_soffice() is None:
-        pytest.skip("本机没有 LibreOffice：真实转换冒烟只在装了 LO 的机器上跑（CI 不装）")
-
-    source = tmp_path / "smoke.docx"
-    document = Document()
-    document.add_paragraph("春眠不觉晓，处处闻啼鸟。")
-    document.save(source)
-
-    target = tmp_path / "smoke.pdf"
-    assert web_pdf.convert_to_pdf(source, target) is True
-    assert target.is_file()
-    assert target.stat().st_size > 0
-    assert target.read_bytes().startswith(b"%PDF")
-
-
-def test_find_soffice_returns_none_when_no_candidate_exists(monkeypatch):
-    """缺 LibreOffice 时必须老老实实返回 None，不能在 Linux 上抛 TypeError。"""
-    monkeypatch.setattr(web_pdf.shutil, "which", lambda name: None)
-    monkeypatch.setattr(web_pdf, "_windows_candidates", lambda: [])
-    monkeypatch.setattr(web_pdf, "_LINUX_CANDIDATES", ("/nonexistent/soffice",))
-
-    assert web_pdf.find_soffice() is None
-
-
 # --------------------------------------------------------------------------
 # LSYE-43：Web 每次生成默认随机 seed；显式 seed 可复现
 # --------------------------------------------------------------------------
@@ -1176,46 +952,14 @@ def test_sample_paper_also_records_a_random_seed_each_time(client, out_dir: Path
     assert first["seed"] != second["seed"]
 
 
+
 # --------------------------------------------------------------------------
-# LSYE-45：等待要有反馈、简化预览补齐内容、PDF 就绪后自动替换
+# LSYE-45 / LSYE-47：预览页是完整可用的文字版内容，同步返回，无轮询/降级形态
 # --------------------------------------------------------------------------
-
-
-class BlockingConverter:
-    """慢转换替身：卡在 Event 上，直到测试放行才产出（或失败）。"""
-
-    def __init__(self, *, succeed: bool = True) -> None:
-        self.succeed = succeed
-        self.release = threading.Event()
-        self.calls: list[tuple[Path, Path]] = []
-
-    def __call__(self, docx_path: Path, pdf_path: Path) -> bool:
-        self.calls.append((Path(docx_path), Path(pdf_path)))
-        self.release.wait(timeout=10)
-        if not self.succeed:
-            return False
-        Path(pdf_path).write_bytes(b"%PDF-1.4\n% fake preview\n")
-        return True
-
-
-def _wait_for_conversion_state(
-    client, paper_id: str, expected: set[str], timeout: float = 5.0
-) -> dict:
-    deadline = time.monotonic() + timeout
-    payload: dict | None = None
-    while time.monotonic() < deadline:
-        response = client.get(f"/paper/{paper_id}/status")
-        assert response.status_code == 200
-        payload = response.get_json()
-        assert payload is not None
-        if payload["status"] in expected:
-            return payload
-        time.sleep(0.05)
-    pytest.fail(f"等待状态 {sorted(expected)} 超时，最后状态：{payload}")
 
 
 def _preview_fixture_paper(out_dir: Path) -> str:
-    """一份带材料 / T2 拼音 / 三种作答区的夹具卷，用来验收简化预览的内容。"""
+    """一份带材料 / T2 拼音 / 三种作答区的夹具卷，用来验收文字版预览的内容。"""
     paper_id = "20261215-1200-abcd"
     paper = Paper(
         title="2026-2027学年第一学期六年级语文期中试卷",
@@ -1297,100 +1041,21 @@ def test_home_form_has_generating_loading_hook(client):
     assert "disabled" in html
 
 
-def test_preview_returns_loading_page_quickly_while_pdf_converts(
+def test_preview_shows_materials_pinyin_answer_areas_and_disclaimer(
     data_copy: Path, out_dir: Path
 ):
-    converter = BlockingConverter(succeed=True)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    try:
-        started = time.monotonic()
-        response = client.get(f"/paper/{paper_id}")
-        elapsed = time.monotonic() - started
-        html = response.get_data(as_text=True)
-
-        assert response.status_code == 200
-        assert elapsed < 2.0, elapsed
-        assert "正在转换" in html
-        assert 'http-equiv="refresh"' not in html
-        assert "location.reload" not in html
-        assert f'data-status-url="/paper/{paper_id}/status"' in html
-        assert SAMPLE_TITLE in html
-        assert "看拼音，写词语" in html
-        assert "田字格 ×2" in html
-        assert "作答横线 ×" in html
-        assert "转换 PDF 预览" in html
-        assert "<iframe" not in html
-        assert len(converter.calls) == 1
-
-        status = client.get(f"/paper/{paper_id}/status").get_json()
-        assert status["status"] == "converting"
-        assert status["pdf_ready"] is False
-        assert "转换 PDF 预览" in status["stage_label"]
-
-        converter.release.set()
-        ready = _wait_for_conversion_state(client, paper_id, {"ready"})
-        assert ready["pdf_ready"] is True
-        assert ready["status"] == "ready"
-
-        after = client.get(f"/paper/{paper_id}")
-        after_html = after.get_data(as_text=True)
-        assert after.status_code == 200
-        assert "<iframe" in after_html
-        assert f"/paper/{paper_id}/pdf" in after_html
-        assert "正在转换" not in after_html
-        assert len(converter.calls) == 1
-    finally:
-        converter.release.set()
-
-
-def test_preview_shows_fallback_on_next_request_after_slow_conversion_fails(
-    data_copy: Path, out_dir: Path, monkeypatch
-):
-    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
-    converter = BlockingConverter(succeed=False)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    try:
-        first = client.get(f"/paper/{paper_id}")
-    finally:
-        converter.release.set()
-
-    first_html = first.get_data(as_text=True)
-    assert first.status_code == 200
-    assert "正在转换" in first_html
-    assert "近似预览" not in first_html
-    assert SAMPLE_TITLE in first_html
-
-    failed = _wait_for_conversion_state(client, paper_id, {"failed"})
-    assert failed["pdf_ready"] is False
-
-    second = client.get(f"/paper/{paper_id}")
-    html = second.get_data(as_text=True)
-    assert second.status_code == 200
-    assert "正在转换" not in html
-    assert "近似预览，以 Word 文件为准" in html
-    assert "PDF 预览转换失败，已用简化预览代替" in html
-
-
-def test_fallback_preview_shows_materials_pinyin_answer_areas_and_disclaimer(
-    data_copy: Path, out_dir: Path, monkeypatch
-):
-    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
     paper_id = _preview_fixture_paper(out_dir)
-    client = _app(
-        data_copy, out_dir, RecordingConverter(succeed=False)
-    ).test_client()
+    client = _app(data_copy, out_dir).test_client()
 
+    started = time.monotonic()
     response = client.get(f"/paper/{paper_id}")
+    elapsed = time.monotonic() - started
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "简化预览，不含格线/分页；请以下载的 Word 为准" in html
-    assert "PDF 预览转换失败，已用简化预览代替" in html
-    assert "没有可用的 PDF 转换工具" not in html
+    assert elapsed < 2.0, elapsed
+    assert "这里是内容预览，不含格线/分页；排版请以下载的 Word 为准" in html
+    assert "下载 Word 试卷" in html
     assert "这次，我看到了草原" in html
     assert "草原" in html
     assert "拼音提示" in html
@@ -1400,135 +1065,15 @@ def test_fallback_preview_shows_materials_pinyin_answer_areas_and_disclaimer(
     assert "作文格 ×460 格" in html
     assert "绿毯" not in html
     assert "示例答案" not in html
-
-
-def test_fallback_says_no_tool_only_when_soffice_is_missing(
-    data_copy: Path, out_dir: Path, monkeypatch
-):
-    monkeypatch.setattr(web_app, "find_soffice", lambda: None)
-    client = _app(
-        data_copy, out_dir, RecordingConverter(succeed=False)
-    ).test_client()
-    paper_id = _generate_sample(client)
-
-    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-
-    assert "没有可用的 PDF 转换工具" in html
-    assert "PDF 预览转换失败，已用简化预览代替" not in html
-    assert "简化预览，不含格线/分页；请以下载的 Word 为准" in html
-
-
-def test_pdf_conversion_failure_reason_is_logged(
-    data_copy: Path, out_dir: Path, monkeypatch, caplog
-):
-    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
-    converter = RecordingConverter(succeed=False)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    with caplog.at_level(logging.WARNING, logger=web_app.logger.name):
-        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-
-    assert "PDF 预览转换失败" in html
-    assert any(
-        "PDF 预览转换失败" in record.message for record in caplog.records
-    ), [record.message for record in caplog.records]
-
-
-# --------------------------------------------------------------------------
-# LSYE-46：预览页局部轮询（去掉 meta refresh 整页闪动）
-# --------------------------------------------------------------------------
-
-
-def test_preview_loading_page_polls_status_in_place_without_meta_refresh(
-    data_copy: Path, out_dir: Path
-):
-    converter = BlockingConverter(succeed=True)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    try:
-        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    finally:
-        converter.release.set()
-
-    assert 'http-equiv="refresh"' not in html
-    assert "http-equiv" not in html
-    assert f'data-status-url="/paper/{paper_id}/status"' in html
-    assert f'data-pdf-url="/paper/{paper_id}/pdf"' in html
-    assert "fetch(" in html
-    assert "location.reload" not in html
-    assert 'createElement("iframe")' in html
-    # 只更新进度块：文字版题目清单仍在 loading 页上，等 PDF 就绪再换成 iframe。
-    assert SAMPLE_TITLE in html
-    assert "看拼音，写词语" in html
     assert "<iframe" not in html
+    assert f"/paper/{paper_id}/pdf" not in html
+    assert f"/paper/{paper_id}/status" not in html
+    assert "data-status-url" not in html
+    assert "progress-stages" not in html
+    assert "正在转换" not in html
+    # 预览只读 paper.json，不顺手生成 Word；Word 由下载入口按需渲染。
+    assert not (out_dir / "papers" / f"{paper_id}.docx").exists()
 
-
-def test_preview_loading_progress_block_has_fixed_height(data_copy: Path, out_dir: Path):
-    converter = BlockingConverter(succeed=True)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    try:
-        html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    finally:
-        converter.release.set()
-
-    assert html.count('class="progress-stage ') == 5
-    css = STYLESHEET.read_text(encoding="utf-8")
-    match = re.search(r"\.progress-stages\s*\{([^}]*)\}", css)
-    assert match is not None, "缺少 .progress-stages 样式"
-    assert re.search(r"\b(min-)?height\s*:", match.group(1)), (
-        "进度块要有固定高度，避免轮询更新时下方文字清单跳动"
-    )
-
-
-def test_preview_polling_stops_and_shows_degraded_state_after_conversion_failure(
-    data_copy: Path, out_dir: Path, monkeypatch
-):
-    monkeypatch.setattr(web_app, "find_soffice", lambda: "soffice")
-    converter = BlockingConverter(succeed=False)
-    client = _app(data_copy, out_dir, converter).test_client()
-    paper_id = _generate_sample(client)
-
-    try:
-        loading = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    finally:
-        converter.release.set()
-
-    assert 'http-equiv="refresh"' not in loading
-    assert "location.reload" not in loading
-    script = loading.split("<script>", 1)[1].split("</script>", 1)[0]
-    failed_branch = re.search(
-        r'if \(data\.status === "failed"\)\s*\{([^}]*)\}', script
-    )
-    assert failed_branch is not None, "轮询脚本要单独处理转换失败"
-    assert "showDegraded" in failed_branch.group(1)
-    assert "scheduleNext" not in failed_branch.group(1), "失败后不能再排下一次轮询"
-    assert "showProgress" not in failed_branch.group(1), "失败后不能继续转圈"
-
-    failed = _wait_for_conversion_state(client, paper_id, {"failed"})
-    assert failed["pdf_ready"] is False
-
-    degraded = client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    assert "近似预览，以 Word 文件为准" in degraded
-    assert "PDF 预览转换失败，已用简化预览代替" in degraded
-    assert "data-status-url" not in degraded
-    assert "fetch(" not in degraded
-    assert 'http-equiv="refresh"' not in degraded
-
-
-def test_preview_polling_retries_silently_with_backoff_on_status_errors():
-    template = (TEMPLATES / "preview.html").read_text(encoding="utf-8")
-    assert "alert(" not in template
-
-    catch_match = re.search(
-        r"\.catch\(function\s*\(\)\s*\{([^}]*)\}", template, re.DOTALL
-    )
-    assert catch_match is not None, "轮询要有失败重试分支"
-    catch_body = catch_match.group(1)
-    assert "scheduleNext" in catch_body, "请求失败要静默安排下一次重试"
-    assert "delay * 2" in catch_body and "MAX_DELAY" in catch_body, (
-        "请求失败要退避重试，不能立即死循环"
-    )
+    download = client.get(f"/paper/{paper_id}/docx")
+    assert download.status_code == 200
+    assert "wordprocessingml" in download.headers["Content-Type"]

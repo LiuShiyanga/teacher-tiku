@@ -28,14 +28,14 @@
 
 ### User Story 2 - 生成后先在页面看卷面，缺题/降级说清楚，历史卷子可重下（M1，Priority: P1）
 
-老师生成后先看预览：有 PDF 转换工具就嵌入 PDF，没有就显示近似预览并**显著标注**「近似预览，以 Word 文件为准」；缺题以中文清单呈现；历史页按时间倒序列出已生成的卷子，可重新下载。
+老师生成后先看文字版内容预览：页面直接显示题目清单（含阅读材料正文、拼音提示与作答区提示），顶部明确提示「这里是内容预览，不含格线/分页；排版请以下载的 Word 为准」；缺题以中文清单呈现；历史页按时间倒序列出已生成的卷子，可重新下载。PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准。
 
-**Independent Test**: 注入假的 PDF 转换器（不依赖本机是否装 LibreOffice）验证预览页嵌入 `/paper/<id>/pdf`、转换只做一次；注入失败转换器验证降级文案；连生成两份，历史页新的在前且都能下载。
+**Independent Test**: 打开预览页验证 200 且含材料正文、拼音提示、作答区提示与提示语；`/paper/<id>/pdf` 与 `/paper/<id>/status` 返回 404；连生成两份，历史页新的在前且都能下载。
 
 **Acceptance Scenarios**:
 
-1. **Given** 已生成一份卷，**When** 打开预览页，**Then** 页面有「下载 Word 试卷」，且有 PDF 时嵌入 `/paper/<id>/pdf`；同一份卷重复打开不重复转换。
-2. **Given** 本机没有可用的 PDF 转换工具，**When** 打开预览页，**Then** 显示 HTML 近似预览、显著标注「近似预览，以 Word 文件为准」，下载 Word 的入口仍在。
+1. **Given** 已生成一份卷，**When** 打开预览页，**Then** 页面有「下载 Word 试卷」与文字版内容预览，并显示「这里是内容预览，不含格线/分页；排版请以下载的 Word 为准」。
+2. **Given** 预览页，**When** 访问 `/paper/<id>/pdf` 或 `/paper/<id>/status`，**Then** 返回 404（PDF 预览已移除，LSYE-47：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准）。
 3. **Given** 已生成两份卷，**When** 打开历史页，**Then** 按生成时间倒序，每份都能重新下载。
 4. **Given** 一个不存在的试卷编号，**When** 访问预览，**Then** 中文 404 页并给返回首页的入口。
 
@@ -43,17 +43,17 @@
 
 - 题量不足（真实数据下期中必然发生）→ 列出全部缺题条目后停下，不静默减分、不生成半张卷。
 - 六下 / 单元卷 / 非六年级 → 中文说明「当前只支持六年级上册/下册的期中、期末」，不套用别的参数。
-- PDF 转换超时或失败 → 不 500，退回近似预览并提示下载 Word。
+- PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准；预览同步返回，不再有转换超时/失败/轮询。
 - 文件名里有中文 → 下载名不乱码（RFC 5987 `filename*=UTF-8''`）。
 - 页面 HTML 不得出现内部术语：`Paper JSON`、`seed`、`draft`、`题库`、`profile`、`YAML`、`approved`、`rejected`、`pydantic`。
 
 ## Requirements *(mandatory)*
 
 - **FR-001**: 新增 `src/teacher_tiku/web/app.py` 的 `create_app()`；Flask + Jinja2 服务端渲染，单进程，不引前端构建链。
-- **FR-002**: 路由 `GET /`（表单，范围默认值读配比文件的 `default_units`）、`GET /scope`（HTMX 片段：改卷型/册次时只刷新「范围」默认值）、`POST /paper`（组卷成功跳预览 / 缺题渲染中文缺题页）、`GET /paper/<id>`（预览）、`GET /paper/<id>/docx`（下载）、`GET /paper/<id>/pdf`（PDF，缓存不重复转）、`GET /papers`（历史倒序）、`POST /sample-paper`（固定样例卷，数据不全时也能点通）。
+- **FR-002**: 路由 `GET /`（表单，范围默认值读配比文件的 `default_units`）、`GET /scope`（HTMX 片段：改卷型/册次时只刷新「范围」默认值）、`POST /paper`（组卷成功跳预览 / 缺题渲染中文缺题页）、`GET /paper/<id>`（文字版内容预览，同步返回）、`GET /paper/<id>/docx`（下载）、`GET /papers`（历史倒序）、`POST /sample-paper`（固定样例卷，数据不全时也能点通）；`GET /paper/<id>/pdf` 与 `GET /paper/<id>/status` 已移除（LSYE-47：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准），访问返回 404。
 - **FR-003**: 组卷与渲染**只调用**现有 `selection` / `assembly` / `render`；界面层不重写渲染、不复制第二套卷面逻辑；`render/` 与 `data/` 零改动。
-- **FR-004**: 试卷编号为「时间戳 + 短随机」（如 `20261214-1030-a1b2`）；产物落 `out/papers/<id>.json|.docx|.pdf`。
-- **FR-005**: 预览优先用本机 LibreOffice（`soffice --headless --convert-to pdf`）转 PDF 并缓存；探测不到或转换失败时降级 HTML 近似预览，并显著标注「近似预览，以 Word 文件为准」。
+- **FR-004**: 试卷编号为「时间戳 + 短随机」（如 `20261214-1030-a1b2`）；产物落 `out/papers/<id>.json|.docx`（`.docx` 为可重建缓存）。
+- **FR-005**: 预览是文字版内容预览：只读 `paper.json` 同步渲染（含阅读材料正文、T2/T3 拼音提示、作答区提示），不依赖 LibreOffice / soffice；页面顶部显著提示「这里是内容预览，不含格线/分页；排版请以下载的 Word 为准」。PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准。
 - **FR-006**: 所有错误信息为中文并说清下一步；页面 HTML 不得出现「文案硬规则」里的内部术语，也不得出现本机绝对路径。
 - **FR-007**: 按钮文案固定为 `生成试卷`、`下载 Word 试卷`、`返回修改`。
 - **FR-008**: 下载响应带 `Content-Disposition: attachment; filename*=UTF-8''…`，中文文件名不乱码。
@@ -63,7 +63,7 @@
 
 ## Key Entities
 
-- **Paper 产物**：`out/papers/<id>.json`（既有 `Paper` 结构）+ 同名 `.docx` / `.pdf` 缓存。
+- **Paper 产物**：`out/papers/<id>.json`（既有 `Paper` 结构）+ 同名 `.docx` 缓存（PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准）。
 - **Paper id**：`YYYYMMDD-HHMM-<4 hex>`，同时是 URL 段与文件名前缀。
 - **缺题条目**：复用 `assembly.paper.QuestionGap`（部分 / 题型 / 缺几题 / 每题分值），界面只做中文呈现。
 
@@ -78,5 +78,5 @@
 
 - 本轮不做：删题/换题（M2，需 `selection` 提供换一题接口）、部署与口令（M3）、答案版导出、手机适配、账号体系。
 - 六下暂无教材目录与题，选了给中文数据缺口提示，不是本轮缺陷。
-- 预览的 PDF 由 LibreOffice 转换，属**近似**版式；打印精度仍以 Word/WPS 打开与实纸验收为准（constitution 原则 II）。
+- 预览是文字版内容预览，不含格线/分页；PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准；打印精度仍以 Word/WPS 打开与实纸验收为准（constitution 原则 II）。
 - 只读 `data/`：不为演示去改审核状态或配比（LSYE-29 / LSYE-30 的范围）。
