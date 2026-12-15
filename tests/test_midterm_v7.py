@@ -275,10 +275,13 @@ def test_material_title_gets_8pt_before_and_first_question_keeps_8pt(
     assert _spacing(body).get("before") in {None, "0"}, "材料正文段前仍为 0"
     assert _spacing(body).get("after") in {None, "0"}, "材料正文段后仍为 0"
     assert _spacing(first).get("before") == str(NEW_QUESTION_BEFORE_TWIPS), (
-        f"材料正文后第一题题干段前应为 8pt（160 twips），实测 {_spacing(first)}"
+        f"大题后第 1 题题干段前应为 8pt（160 twips），实测 {_spacing(first)}"
     )
-    assert _spacing(second).get("before") == str(NEW_AFTER_AREA_BEFORE_TWIPS), (
-        f"上一题作答区后题干段前应为 16pt（320 twips），实测 {_spacing(second)}"
+    assert _spacing(second).get("before") == str(NEW_QUESTION_BEFORE_TWIPS), (
+        f"材料正文后第一题应恢复为普通题干段前 8pt（160 twips），实测 {_spacing(second)}"
+    )
+    assert _spacing(second).get("before") != str(NEW_AFTER_AREA_BEFORE_TWIPS), (
+        "材料把上一题作答区隔开了，材料后第一题不应再叠加 16pt"
     )
 
 
