@@ -590,9 +590,14 @@ def _pinyin_syllables(stem: str) -> list[str]:
 def _write_question(
     document: object, question: Question, layout: Layout, *, space_before_pt: float
 ) -> None:
-    """一道小题：题号 + 题干，选项逐条成行，紧跟作答区；题干与作答区不分页（keepNext）。"""
+    """一道小题：题号 + 题干，选项逐条成行，紧跟作答区；题干与作答区不分页（keepNext）。
+
+    题干固定行距 20pt（LSYE-49）：不再继承 Normal 的 1.5 倍行距，收紧题干与本题作答区
+    之间的空隙；只改题干段落，选项/材料/卷头/大题标题保持各自原参数。
+    """
     paragraph = document.add_paragraph()  # type: ignore[attr-defined]
     paragraph.paragraph_format.space_before = Pt(space_before_pt)
+    paragraph.paragraph_format.line_spacing = Pt(layout.question_line_pt)
     paragraph.paragraph_format.keep_with_next = True
     ooxml.add_run(
         paragraph,
