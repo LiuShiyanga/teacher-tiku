@@ -47,6 +47,10 @@ class Layout:
     # 3pt / 6pt 里二选一作下一题段前，实距仅 6pt）；无作答区或材料后的第一题只用 8pt。
     question_space_before_pt: float = 8.0
     answer_space_after_pt: float = 8.0
+    # LSYE-49（2026-12-15 产品主人要求）：每题的题干与作答区之间空隙稍微小一点。
+    # 题干段落固定行距 20pt（w:line="400" w:lineRule="exact"），不再继承 Normal 的
+    # 1.5 倍行距（约 23.4pt）：行盒收紧约 3.4pt（≈1.2mm）。只改题干，选项/材料/卷头不动。
+    question_line_pt: float = 20.0
 
     # 田字格：整格 1.5cm、2×2 分格（ADR 0001 §8.2 实测 14.94×15.08mm）
     tianzi_cell_cm: float = 0.75
