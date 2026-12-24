@@ -746,8 +746,8 @@ questions:
     type_code: T4
     knowledge_points: [wenyan-meaning, word-meaning]
     stem: 「尾搐入两股间」的意思是（　　）。
-    options: [尾巴抽缩着夹在两条大腿中间, 尾巴翘起来，两条腿分开, 尾巴垂到地上，两条腿并拢, 尾巴用力甩动，抽打两条腿]
-    answer: A
+    options: [尾巴翘起来，两条腿分开, 尾巴抽缩着夹在两条大腿中间, 尾巴垂到地上，两条腿并拢, 尾巴用力甩动，抽打两条腿]
+    answer: B
     explanation: 「搐」是抽缩，「股」是大腿，「两股间」指两条大腿中间。牛相斗时力气用在角上，尾巴夹在两腿之间，所以牧童说戴嵩画的牛「掉尾而斗」是错的。
     difficulty: hard
     score: 2
@@ -768,8 +768,8 @@ questions:
     type_code: T4
     knowledge_points: [read-infer]
     stem: 《月光曲》中，贝多芬弹完一曲后又弹了一曲，原因是（　　）。
-    options: [他被盲姑娘的懂事和对音乐的渴望打动了, 兄妹俩请他再弹一首, 他想多挣一些钱, 他想试试这架旧钢琴的音色]
-    answer: A
+    options: [兄妹俩请他再弹一首, 他想多挣一些钱, 他被盲姑娘的懂事和对音乐的渴望打动了, 他想试试这架旧钢琴的音色]
+    answer: C
     explanation: 盲姑娘听出弹琴的人就是贝多芬，却没有提任何要求；贝多芬被她的懂事和对音乐的渴望打动，主动说「我再给您弹一首吧」。所以不是兄妹俩请求，也不是为了挣钱或试琴。
     difficulty: easy
     score: 2
@@ -790,8 +790,8 @@ questions:
     type_code: T4
     knowledge_points: [read-extract]
     stem: 《京剧趣谈》中，演员只拿一根马鞭，观众就能看出人物在骑马飞奔，这是因为京剧（　　）。
-    options: [道具是虚拟的，讲究以虚代实, 道具做得特别逼真, 演员真的会骑马, 舞台上不允许出现真马]
-    answer: A
+    options: [道具做得特别逼真, 演员真的会骑马, 舞台上不允许出现真马, 道具是虚拟的，讲究以虚代实]
+    answer: D
     explanation: 京剧舞台上的马鞭是虚拟的道具：一根马鞭加上演员的动作，就能表现人物骑马飞奔。这正是京剧「以虚代实」的特点，不是靠道具逼真，也不是真的把马牵上台。
     difficulty: medium
     score: 2
@@ -812,8 +812,8 @@ questions:
     type_code: T4
     knowledge_points: [idiom-usage]
     stem: 「高山流水」这个成语出自（　　）。
-    options: [伯牙与锺子期的故事, 苏轼与牧童的故事, 贝多芬与盲姑娘的故事, 梅兰芳学戏的故事]
-    answer: A
+    options: [苏轼与牧童的故事, 伯牙与锺子期的故事, 贝多芬与盲姑娘的故事, 梅兰芳学戏的故事]
+    answer: B
     explanation: 「高山流水」出自《伯牙鼓琴》：伯牙志在太山、流水，锺子期都能听出来。后来用「高山流水」比喻知音难觅或乐曲高妙。
     difficulty: easy
     score: 2
@@ -856,8 +856,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「锺子期」中「锺」的读音是（　　）。
-    options: [zhōng, zhǒng, chōng, zhòng]
-    answer: A
+    options: [zhǒng, chōng, zhòng, zhōng]
+    answer: D
     explanation: 「锺」读 zhōng，是「钟」的异体写法，《伯牙鼓琴》里写「锺子期」。不要受「种」「重」等字影响读成 zhǒng、zhòng。
     difficulty: easy
     score: 2
@@ -900,8 +900,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「恬静」中「恬」的读音是（　　）。
-    options: [tián, guā, kuò, tiǎn]
-    answer: A
+    options: [guā, tián, kuò, tiǎn]
+    answer: B
     explanation: 「恬」读 tián，是竖心旁，表示安静、安然，如「恬静」「恬淡」。不要因为右边是「舌」就读成 guā 或 kuò。
     difficulty: easy
     score: 2
@@ -922,8 +922,8 @@ questions:
     type_code: T5
     knowledge_points: [word-meaning]
     stem: 「戛然而止」中「戛然」的意思是（　　）。
-    options: [声音突然停止的样子, 慢慢消失的样子, 十分响亮的样子, 断断续续的样子]
-    answer: A
+    options: [慢慢消失的样子, 十分响亮的样子, 声音突然停止的样子, 断断续续的样子]
+    answer: C
     explanation: 「戛然」形容声音突然中止，「戛然而止」就是声音突然停下来。「戛」读 jiá，不要读成 gā。
     difficulty: medium
     score: 2
