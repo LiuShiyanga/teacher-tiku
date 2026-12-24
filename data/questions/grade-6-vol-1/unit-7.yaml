@@ -127,11 +127,11 @@ questions:
     knowledge_points: [word-meaning, wenyan-meaning]
     stem: 「巍巍乎若太山」中「若」的意思是（　　）。
     options:
-      - 好像
       - 如果
       - 你
       - 比得上
-    answer: A
+      - 好像
+    answer: D
     explanation: 「巍巍乎若太山」意思是「（琴声）像巍巍的泰山一样高峻」，「若」是「好像」。「若」在文言文中还有「如果」「你」等义，要结合语境判断。
     difficulty: easy
     score: 2
@@ -199,11 +199,11 @@ questions:
     knowledge_points: [wenyan-meaning, read-extract]
     stem: 《书戴嵩画牛》中，牧童认为画错了的原因是（　　）。
     options:
-      - 画上的牛翘着尾巴相斗，而牛相斗时尾巴是夹在两条腿之间的
       - 画上的牛少了一条腿
       - 画上的牛没有画角
       - 画上的牛颜色不对
-    answer: A
+      - 画上的牛翘着尾巴相斗，而牛相斗时尾巴是夹在两条腿之间的
+    answer: D
     explanation: 原文说「牛斗，力在角，尾搐入两股间，今乃掉尾而斗，谬矣」——牛相斗时力气用在角上，尾巴夹在两腿之间，画上的牛却翘着尾巴相斗。
     difficulty: easy
     score: 2
@@ -246,9 +246,9 @@ questions:
     knowledge_points: [pinyin-duoyin]
     stem: 「一日曝书画」中「曝」的读音是（　　）。
     options:
-      - pù
       - bào
-    answer: A
+      - pù
+    answer: B
     explanation: 「曝」在这里是「晒」的意思，读 pù；「曝光」的「曝」读 bào。同一个字两个读音，要看词义。
     difficulty: medium
     score: 2
@@ -268,10 +268,10 @@ questions:
     knowledge_points: [pinyin-duoyin]
     stem: 「尾搐入两股间」中「搐」的读音是（　　）。
     options:
-      - chù
       - xù
       - chǔ
-    answer: A
+      - chù
+    answer: C
     explanation: 「搐」读 chù，指肌肉抽缩；「尾搐入两股间」是说牛的尾巴抽缩着夹在两条腿中间。
     difficulty: medium
     score: 2

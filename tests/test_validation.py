@@ -94,8 +94,8 @@ def test_choice_answer_must_hit_an_option(data_copy):
 def test_duplicate_options_are_an_error(data_copy):
     mutate(
         unit7_file(data_copy),
-        "      - 好像\n      - 如果",
-        "      - 好像\n      - 好像",
+        "      - 如果\n      - 你",
+        "      - 如果\n      - 如果",
     )
     report = validate_repository(load_repository(data_copy))
     assert "choice.duplicate" in _rules(report)

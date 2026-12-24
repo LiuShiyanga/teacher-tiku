@@ -150,6 +150,23 @@ class TestUnit7Expansion:
             f"答案字母最大最小差应 ≤ 1：{dict(counts)}"
         )
 
+    def test_approved_choice_answer_letters_are_spread_evenly(self, repo):
+        """已审选择题答案字母要均匀：8 道按 A2/B2/C2/D2（LSYE-58）。"""
+        answers = [
+            question.answer.strip()
+            for question in repo.questions()
+            if (question.grade, question.volume, question.unit) == (6, 1, 7)
+            and question.options
+            and question.answer.strip() in {"A", "B", "C", "D"}
+            and question.review_status is ReviewStatus.APPROVED
+        ]
+        counts = Counter(answers)
+        distribution = {letter: counts.get(letter, 0) for letter in "ABCD"}
+        assert len(answers) == 8, f"第七单元已审选择题应有 8 道，实际 {len(answers)} 道"
+        assert distribution == {"A": 2, "B": 2, "C": 2, "D": 2}, (
+            f"答案字母应各 2 道：{distribution}"
+        )
+
     def test_all_five_lessons_are_covered_and_wenyan_has_enough(self, repo):
         questions = [question for question in repo.questions() if question.id in UNIT7_IDS]
         assert {question.lesson for question in questions} == LESSONS
