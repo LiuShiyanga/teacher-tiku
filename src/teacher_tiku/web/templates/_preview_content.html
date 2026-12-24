@@ -1,16 +1,22 @@
 <div id="preview-content">
   {% if edit_error or edit_notice %}
-  <div class="edit-toast" role="status" aria-live="polite" aria-atomic="true">
-    {% if edit_error %}
-    <div class="notice notice-error">
-      <span><strong>{{ edit_error }}</strong></span>
+  <div class="edit-toast" role="status" aria-live="polite" aria-atomic="true"
+       data-dismiss-ms="{{ 5200 if edit_error else 3200 }}">
+    <div class="toast-card {{ 'is-error' if edit_error else 'is-success' }}">
+      <span class="toast-icon" aria-hidden="true">
+        {% if edit_error %}
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="8" cy="8" r="6"/>
+          <path d="M8 4.8v3.7M8 10.9v.2"/>
+        </svg>
+        {% else %}
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3.2 8.4l3.1 3.1 6.5-6.8"/>
+        </svg>
+        {% endif %}
+      </span>
+      <span class="toast-text">{% if edit_error %}<strong>{{ edit_error }}</strong>{% else %}{{ edit_notice }}{% endif %}</span>
     </div>
-    {% endif %}
-    {% if edit_notice %}
-    <div class="notice">
-      <span>{{ edit_notice }}</span>
-    </div>
-    {% endif %}
   </div>
   {% endif %}
   <div class="preview">

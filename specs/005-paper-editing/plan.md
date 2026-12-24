@@ -61,6 +61,14 @@
      固定浮层，不占文档流、不造成内容位移；`preview.html` 监听 `htmx:beforeSwap` / `htmx:afterSwap`
      保存并恢复 `window.scrollX/scrollY`。
 
+6. **提示浮层自动淡出与样式（LSYE-50 追加，不新增依赖）**：
+   - `_preview_content.html` 的 `.edit-toast` 带 `data-dismiss-ms`（成功 3200ms、错误 5200ms），内部
+     `.toast-card.is-success/.is-error` + `.toast-icon`（内联 SVG 对勾/感叹号）+ `.toast-text`。
+   - `preview.html` 脚本在首次加载与 `htmx:afterSwap` 后调用 `scheduleToastDismiss()`：到点加
+     `.is-leaving` 触发 650ms `toast-out` 淡出，随后从 DOM 移除；`prefers-reduced-motion: reduce`
+     下关闭动画但仍按时移除。
+   - `.edit-toast` 固定底部居中、`pointer-events: none`、圆角纸张卡片 + 左侧强调线 + 柔和阴影。
+
 ## Constitution Check
 
 | 原则 | 本 feature 如何满足 |
@@ -108,6 +116,10 @@ uv run teacher-tiku validate
 | `test_htmx_replace_returns_fragment_with_new_question` | HTMX 换题返回 200 局部片段、新题干在片段内且旧题干消失 | US4 |
 | `test_htmx_edit_failure_returns_fragment_and_keeps_paper_unchanged` | HTMX 失败（无候选/删空大题）返回 200 局部片段 + 中文错误、原卷与 `.docx` 不变 | US4 |
 | `test_non_htmx_edit_keeps_redirect_fallback` | 非 HTMX 请求仍 303 重定向（无脚本回退） | US4 |
+| `test_preview_without_edit_message_has_no_toast` | 无编辑消息时不渲染提示浮层 | US4 |
+| `test_success_toast_has_auto_dismiss_and_polished_card` | 成功提示带 `data-dismiss-ms="3200"`、`toast-card is-success`、图标 | US4 |
+| `test_error_toast_stays_longer_and_uses_error_style` | 错误提示带 `data-dismiss-ms="5200"`、`toast-card is-error`、图标 | US4 |
+| `test_preview_scripts_and_css_dismiss_toast_with_slow_fade` | 页面含自动淡出脚本（`is-leaving`/`setTimeout`），CSS 含卡片样式、进出场动画与 reduced-motion | US4 |
 
 ## Project Structure
 
