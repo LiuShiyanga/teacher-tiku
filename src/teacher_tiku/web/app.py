@@ -699,7 +699,6 @@ def _page_error(message: str, status: int):
 
 
 _CHOICE_ANSWER_RE = re.compile(r"^[A-Ha-h]$")
-_BLANK_PAREN_RE = re.compile(r"（[\s\u3000]*）")
 
 
 def _preview_pinyin_pairs(question: PaperQuestion) -> list[dict]:
@@ -756,17 +755,9 @@ def _preview_sections(paper: Paper) -> list[dict]:
 
 def _preview_question(question: PaperQuestion) -> dict:
     answer = question.answer.strip()
-    stem_display = question.stem
     correct_option = None
     if question.options and _CHOICE_ANSWER_RE.fullmatch(answer):
         letter = answer.upper()
-        match = _BLANK_PAREN_RE.search(stem_display)
-        if match:
-            stem_display = (
-                stem_display[: match.start()]
-                + f"（ {letter} ）"
-                + stem_display[match.end() :]
-            )
         for option in question.options:
             prefix = option.strip().upper()
             if prefix.startswith((f"{letter}.", f"{letter}、", f"{letter} ")):
@@ -776,7 +767,7 @@ def _preview_question(question: PaperQuestion) -> dict:
     return {
         "number": question.number,
         "stem": question.stem,
-        "stem_display": stem_display,
+        "stem_display": question.stem,
         "score_text": f"{question.score:g}",
         "options": list(question.options),
         "correct_option": correct_option,

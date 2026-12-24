@@ -216,6 +216,12 @@ def _flat_payload_questions(payload: dict) -> list[dict]:
     ]
 
 
+def _pinyin_pair_regions(html_text: str) -> list[str]:
+    return re.findall(
+        r'<div class="sheet-pinyin-pairs">.*?</div>', html_text, re.DOTALL
+    )
+
+
 def _paper_question_from_bank(repo, bank, number: int) -> PaperQuestion:
     spec = repo.question_types.get(bank.type_code)
     assert spec is not None
@@ -845,13 +851,20 @@ def test_preview_shows_answers_at_corresponding_positions(
     assert 'class="option option-correct"' in html_text
     assert 'class="pinyin-pair"' in html_text
 
-    # 选择题 T4：答案字母填进题干括号 + 高亮正确选项。
-    assert "3. 下列词语中，读音全部正确的一项是（ B ）。" in html_text
+    # 选择题 T4：题干保留原空白括号，不再填入答案字母；正确选项仍高亮。
+    assert "3. 下列词语中，读音全部正确的一项是（　　）。" in html_text
+    assert "（ B ）" not in html_text
+    assert "（ A ）" not in html_text
     assert (
         'class="option option-correct">B.乙选项'
         '<span class="option-answer">（正确答案）</span>'
     ) in html_text
     assert 'class="option option-correct">A.甲选项' not in html_text
+    # 题下答案块保持不变。
+    assert (
+        '<p class="preview-answer"><span class="answer-tag">答案</span>'
+        '<span class="answer-text">B</span></p>'
+    ) in html_text
     # T5 题干没有空括号：保持原题干，但答案块与正确选项仍清楚标出。
     assert "4. 请选出加点字的正确读音。" in html_text
     assert (
@@ -859,20 +872,36 @@ def test_preview_shows_answers_at_corresponding_positions(
         '<span class="option-answer">（正确答案）</span>'
     ) in html_text
     assert 'class="option option-correct">B.错误读音' not in html_text
+    assert (
+        '<p class="preview-answer"><span class="answer-tag">答案</span>'
+        '<span class="answer-text">A</span></p>'
+    ) in html_text
 
-    # T2/T3：拼音提示与多空答案按顺序一一对应。
+    # T2/T3：拼音提示与多空答案按顺序一一对应；拼音答案旁不再有「答案」标签。
+    pinyin_regions = _pinyin_pair_regions(html_text)
+    assert len(pinyin_regions) == 2
+    for region in pinyin_regions:
+        assert '<span class="answer-tag">答案</span>' not in region
+        assert 'class="answer-tag"' not in region
+        assert "拼音提示与答案：" in region
+    first_pinyin, second_pinyin = pinyin_regions
     assert (
-        html_text.index("lǜ tǎn")
-        < html_text.index("绿毯")
-        < html_text.index("xuàn rǎn")
-        < html_text.index("渲染")
+        first_pinyin.index("lǜ tǎn")
+        < first_pinyin.index("绿毯")
+        < first_pinyin.index("xuàn rǎn")
+        < first_pinyin.index("渲染")
     )
     assert (
-        html_text.index("yōu yǎ")
-        < html_text.index("幽雅")
-        < html_text.index("huā lěi")
-        < html_text.index("花蕾")
+        second_pinyin.index("yōu yǎ")
+        < second_pinyin.index("幽雅")
+        < second_pinyin.index("huā lěi")
+        < second_pinyin.index("花蕾")
     )
+    # 其它题型的「答案」标签块保持原样（T6 一例）。
+    assert (
+        '<p class="preview-answer"><span class="answer-tag">答案</span>'
+        '<span class="answer-text">拘束</span></p>'
+    ) in html_text
 
     # T6/T7/T8/T9/T10/T11/T12/T13/T14/T15/T16：答案块按卷面顺序出现，不遗漏不重复。
     with_answer_blocks = [
@@ -928,16 +957,22 @@ def test_preview_real_midterm_and_sample_show_answers_and_notice(
     assert "当前预览含答案；下载的空白试卷不含答案" in html_text
 
     blank_paren = re.compile(r"（[\s\u3000]*）")
+    pinyin_regions = _pinyin_pair_regions(html_text)
+    for region in pinyin_regions:
+        assert '<span class="answer-tag">答案</span>' not in region
+        assert 'class="answer-tag"' not in region
     for question in _flat_payload_questions(payload):
         answer = str(question["answer"]).strip()
         options = list(question["options"])
         if options and re.fullmatch(r"[A-Ha-h]", answer):
             letter = answer.upper()
+            # 题干保留原空白括号，不填入答案字母。
+            assert f"{question['number']}. {question['stem']}" in html_text
             if blank_paren.search(question["stem"]):
-                expected_stem = blank_paren.sub(
+                filled_stem = blank_paren.sub(
                     f"（ {letter} ）", question["stem"], count=1
                 )
-                assert f"{question['number']}. {expected_stem}" in html_text
+                assert f"{question['number']}. {filled_stem}" not in html_text
             correct = next(
                 (
                     option
@@ -956,9 +991,15 @@ def test_preview_real_midterm_and_sample_show_answers_and_notice(
             blanks = list(question["answer_blanks"]) or [
                 word.strip() for word in answer.split("；") if word.strip()
             ]
-            for hint, blank_answer in zip(
-                question["pinyin_hints"], blanks, strict=False
-            ):
+            pairs = list(zip(question["pinyin_hints"], blanks, strict=False))
+            assert any(
+                all(
+                    hint in region and blank_answer in region
+                    for hint, blank_answer in pairs
+                )
+                for region in pinyin_regions
+            )
+            for hint, blank_answer in pairs:
                 assert hint in html_text
                 assert blank_answer in html_text
         else:
@@ -1037,6 +1078,93 @@ def test_preview_answers_sync_after_delete_and_replace_htmx(
     full_preview = _response_html(client.get(f"/paper/{paper_id}"))
     assert new_answer in full_preview
     assert "当前预览含答案；下载的空白试卷不含答案" in full_preview
+
+
+def test_preview_htmx_replace_keeps_blank_paren_and_drops_pinyin_answer_tag(
+    data_copy: Path, out_dir: Path
+):
+    client = _website_client(data_copy, out_dir)
+    paper_id = _generate_midterm(client)
+    blank_paren = re.compile(r"（[\s\u3000]*）")
+    payload = _stored_payload(out_dir, paper_id)
+    choice = next(
+        question
+        for question in _flat_payload_questions(payload)
+        if question["options"]
+        and blank_paren.search(question["stem"])
+        and re.fullmatch(r"[A-Ha-h]", str(question["answer"]).strip())
+    )
+
+    replaced_choice = client.post(
+        f"/paper/{paper_id}/question/{choice['number']}/replace",
+        headers={"HX-Request": "true"},
+    )
+    assert replaced_choice.status_code == 200
+    choice_fragment = _response_html(replaced_choice)
+    after_choice = _stored_payload(out_dir, paper_id)
+    new_choice = next(
+        question
+        for question in _flat_payload_questions(after_choice)
+        if question["number"] == choice["number"]
+    )
+    assert f"{new_choice['number']}. {new_choice['stem']}" in choice_fragment
+    choice_letter = str(new_choice["answer"]).strip().upper()
+    if blank_paren.search(new_choice["stem"]):
+        filled_stem = blank_paren.sub(
+            f"（ {choice_letter} ）", new_choice["stem"], count=1
+        )
+        assert f"{new_choice['number']}. {filled_stem}" not in choice_fragment
+    correct_option = next(
+        option
+        for option in new_choice["options"]
+        if option.strip()
+        .upper()
+        .startswith((f"{choice_letter}.", f"{choice_letter}、", f"{choice_letter} "))
+    )
+    assert (
+        f'{correct_option}<span class="option-answer">（正确答案）</span>'
+        in choice_fragment
+    )
+    assert (
+        '<p class="preview-answer"><span class="answer-tag">答案</span>'
+        f'<span class="answer-text">{choice_letter}</span></p>'
+    ) in choice_fragment
+
+    pinyin_question = next(
+        question
+        for question in _flat_payload_questions(after_choice)
+        if question["pinyin_hints"]
+    )
+    replaced_pinyin = client.post(
+        f"/paper/{paper_id}/question/{pinyin_question['number']}/replace",
+        headers={"HX-Request": "true"},
+    )
+    assert replaced_pinyin.status_code == 200
+    pinyin_fragment = _response_html(replaced_pinyin)
+    after_pinyin = _stored_payload(out_dir, paper_id)
+    new_pinyin = next(
+        question
+        for question in _flat_payload_questions(after_pinyin)
+        if question["number"] == pinyin_question["number"]
+    )
+    assert new_pinyin["pinyin_hints"]
+    regions = _pinyin_pair_regions(pinyin_fragment)
+    assert regions
+    for region in regions:
+        assert '<span class="answer-tag">答案</span>' not in region
+        assert 'class="answer-tag"' not in region
+        assert "拼音提示与答案：" in region
+    blanks = list(new_pinyin["answer_blanks"]) or [
+        word.strip() for word in str(new_pinyin["answer"]).split("；") if word.strip()
+    ]
+    pairs = list(zip(new_pinyin["pinyin_hints"], blanks, strict=False))
+    assert any(
+        all(hint in region and blank_answer in region for hint, blank_answer in pairs)
+        for region in regions
+    )
+    for hint, blank_answer in pairs:
+        assert hint in pinyin_fragment
+        assert blank_answer in pinyin_fragment
 
 
 # ---------------------------------------------------------------- US3 Web 入口
