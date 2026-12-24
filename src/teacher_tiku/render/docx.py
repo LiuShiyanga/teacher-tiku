@@ -138,7 +138,8 @@ def render_paper(
 
     - 输出目录不存在会自动创建；同名文件直接覆盖（spec Edge Cases）。
     - 任何一个题的作答区没有实现就**先报错再写文件**，并列出全部未排版的题号。
-    - 答案解析版不在本 feature 范围内；同一份 `Paper` 后续可复用本入口。
+    - 本函数只渲染**学生卷**（不含答案/解析/答案页）；独立答案文件由
+      `render_answer_key` 用同一份 `Paper` 另行渲染（feature 006）。
     """
     unsupported = unsupported_questions(paper)
     if unsupported:
@@ -160,6 +161,116 @@ def render_paper(
     target.parent.mkdir(parents=True, exist_ok=True)
     _save_deterministic(document, target)
     return target
+
+
+# ---------------------------------------------------------------- 独立答案文件（feature 006）
+
+_ANSWER_KEY_TITLE = "参考答案与解析"
+
+
+def render_answer_key(
+    paper: Paper,
+    out_path: Path | str,
+    layout: Layout = DEFAULT_LAYOUT,
+) -> Path:
+    """把同一份 `Paper` 渲染成独立的「参考答案与解析」`.docx`，返回产物路径。
+
+    纯函数：只由 `Paper` + `Layout` 决定，不读题库、不写时间戳，两次渲染逐字节一致。
+    答案文件只用段落：不排密封线、得分框、身份栏、作文格/作答区、表格与浮动对象；
+    版式复用 `Layout` 既有参数，不新增打印尺寸。
+    """
+    document = Document()
+    _configure_document(document, layout)
+    _write_answer_key_body(document, paper, layout)
+    _write_answer_footer(document, layout)
+    _shrink_paragraph(document.add_paragraph())
+
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _save_deterministic(document, target)
+    return target
+
+
+def _write_answer_key_body(document: object, paper: Paper, layout: Layout) -> None:
+    """标题「参考答案与解析」+ 各大题小标题 + 按当前卷面题号逐题输出答案与解析。"""
+    title = document.add_paragraph()  # type: ignore[attr-defined]
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_before = Pt(0)
+    title.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+    title.paragraph_format.keep_with_next = True
+    ooxml.add_run(
+        title,
+        _ANSWER_KEY_TITLE,
+        east_asia=layout.font_title,
+        latin=layout.font_title_latin,
+        size_pt=layout.title_size_pt,
+        bold=True,
+    )
+
+    for paper_section in paper.sections:
+        heading = document.add_paragraph()  # type: ignore[attr-defined]
+        heading.paragraph_format.space_before = Pt(layout.section_space_before_pt)
+        heading.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+        heading.paragraph_format.keep_with_next = True
+        ooxml.add_run(
+            heading,
+            f"{paper_section.number}、{paper_section.title}",
+            east_asia=layout.font_title,
+            latin=layout.font_title_latin,
+            size_pt=layout.section_size_pt,
+            bold=True,
+        )
+        for question in paper_section.questions:
+            _write_answer_entry(document, question, layout)
+
+
+def _write_answer_entry(document: object, question: Question, layout: Layout) -> None:
+    """一道小题的答案行与可选解析行；解析为空只输出答案行，不丢题。"""
+    explanation = question.explanation.strip()
+    answer = document.add_paragraph()  # type: ignore[attr-defined]
+    answer.paragraph_format.space_before = Pt(layout.question_space_before_pt)
+    answer.paragraph_format.line_spacing = Pt(layout.question_line_pt)
+    if explanation:
+        answer.paragraph_format.keep_with_next = True
+    ooxml.add_run(
+        answer,
+        f"第 {question.number} 题　答案：{question.answer}",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+    if not explanation:
+        return
+    detail = document.add_paragraph()  # type: ignore[attr-defined]
+    detail.paragraph_format.space_before = Pt(0)
+    detail.paragraph_format.line_spacing = Pt(layout.question_line_pt)
+    ooxml.add_run(
+        detail,
+        f"解析：{explanation}",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+
+
+def _write_answer_footer(document: object, layout: Layout) -> None:
+    """答案文件页脚居中「答案 第 X 页」（PAGE 域，不写 NUMPAGES）。"""
+    page_section = document.sections[0]  # type: ignore[attr-defined]
+    footer = page_section.footer
+    footer.is_linked_to_previous = False
+    paragraph = footer.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+
+    font = {
+        "east_asia": layout.font_pinyin,
+        "latin": layout.font_pinyin_latin,
+        "size_pt": layout.footer_size_pt,
+    }
+    ooxml.add_run(paragraph, "答案 第 ", **font)
+    ooxml.add_field(paragraph, "PAGE", **font)
+    ooxml.add_run(paragraph, " 页", **font)
 
 
 # 固定 zip 条目时间戳：同一份 `Paper` 两次渲染要逐字节一致（spec 硬约束）。

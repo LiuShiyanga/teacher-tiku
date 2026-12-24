@@ -42,6 +42,13 @@ class Question(_StrictModel):
     number: int = Field(ge=1, description="题号，卷面顺序号")
     stem: str = Field(min_length=1, description="题干（卷面显示的内容）")
     answer: str = Field(min_length=1, description="答案，只有答案版会渲染")
+    explanation: str = Field(
+        default="",
+        description=(
+            "解析（独立答案文件渲染，feature 006 起由组卷/换题从题库带出）；"
+            "旧 Paper JSON 没有该字段时为空串，答案文件只显示答案、不丢题"
+        ),
+    )
     question_type: str = Field(min_length=1, description="题型，例如「看拼音写词语」")
     answer_area: AnswerArea = AnswerArea.NONE
     score: float = Field(ge=0, description="本题分值")
