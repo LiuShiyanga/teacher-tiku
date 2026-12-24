@@ -1,11 +1,12 @@
 """LSYE-59 待审题库质检后的数据修正回归测试。
 
-钉住第 5/6/7 单元 draft 题在质检报告「必须修正 / 建议核对」中确认要改的口径：
+钉住第 5/6/7 单元题目（原 draft 质检范围）在质检报告「必须修正 / 建议核对」中确认要改的口径：
 - 解析汉字结构 / 课文引文 / 词表出处；
 - T10 缺 answer_blanks、T11 称呼问候、T6 选词与括号、T2 词语出处；
 - 「掉尾」释义与教材注释、同单元 023 解析保持一致。
 
-这些断言在数据修正前应当失败（红），修正后转绿。
+这些断言在数据修正前应当失败（红），修正后转绿。数据内容断言不绑定审核状态
+（页面审校流程可把题目从 draft 推进到 approved；LSYE-60 已统一 approve 第 5–8 单元）。
 """
 
 from __future__ import annotations
@@ -17,7 +18,6 @@ def _question(repo, question_id: str):
 
 def test_unit5_003_explanation_fixes_zhe_component(repo):
     question = _question(repo, "g6v1u5-003")
-    assert question.review_status.value == "draft"
     assert "禾木旁加「甘」" not in question.explanation
     assert "草字头" in question.explanation
     assert "庶" in question.explanation
