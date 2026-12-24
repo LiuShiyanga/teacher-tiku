@@ -239,7 +239,14 @@ def test_midterm_question_stems_use_new_spacing_values(repo, tmp_path: Path) -> 
 def test_material_title_gets_8pt_before_and_first_question_keeps_8pt(
     tmp_path: Path,
 ) -> None:
-    """材料小标题段前同步 4pt → 8pt；材料正文后第一题恢复为普通题干段前 8pt。"""
+    """材料正文后第一题恢复为普通题干段前 8pt（LSYE-48）。
+
+    本夹具里材料紧跟默认 `AnswerArea.LINE` 的第 1 题之后：按 LSYE-61（2026-12-24
+    产品主人反馈）材料小标题段前在上一题有作答区时应叠加作答区段后 8pt，即
+    8 + 8 = 16pt（320 twips）。原断言 160 twips 是旧口径（材料标题只取基础 8pt），
+    这里按新口径同步；首篇材料（前面无题）仍为 8pt，由
+    `tests/test_reading_material_spacing.py` 覆盖。
+    """
     paper = _paper(
         [
             PaperSection(
@@ -266,8 +273,9 @@ def test_material_title_gets_8pt_before_and_first_question_keeps_8pt(
     first = _paragraph_by_text(root, "1. 阅读第一题。")
     second = _paragraph_by_text(root, "2. 阅读第二题。")
 
-    assert _spacing(title).get("before") == str(NEW_MATERIAL_TITLE_BEFORE_TWIPS), (
-        f"材料标题段前应为 8pt（160 twips），实测 {_spacing(title)}"
+    assert _spacing(title).get("before") == str(NEW_AFTER_AREA_BEFORE_TWIPS), (
+        "上一题有作答区（LINE）→ 材料标题段前应为 16pt（320 twips = 8pt 材料标题"
+        f"+ 8pt 作答区段后，LSYE-61），实测 {_spacing(title)}"
     )
     assert _spacing(title).get("before") not in {
         str(OLD_MATERIAL_TITLE_BEFORE_TWIPS)

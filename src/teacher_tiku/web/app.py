@@ -55,6 +55,7 @@ from teacher_tiku.render.docx import (
     _text_chars,
     area_label,
     degraded_questions,
+    render_answer_key,
     render_paper,
 )
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
@@ -456,7 +457,30 @@ def create_app(
             as_attachment=True,
             download_name=ascii_name,
         )
-        chinese_name = quote(f"{paper.title}.docx", safe="")
+        chinese_name = quote(f"{paper.title}-空白试卷.docx", safe="")
+        response.headers["Content-Disposition"] = (
+            f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{chinese_name}"
+        )
+        return response
+
+    # ---- GET /paper/<id>/answer-docx：下载独立的参考答案与解析文件 ----
+    @app.get("/paper/<paper_id>/answer-docx")
+    def download_answer_docx(paper_id: str):
+        paper = _load_paper(out_root, paper_id)
+        try:
+            docx_path = _ensure_answer_docx(out_root, paper_id, paper)
+        except OSError:
+            return _page_error(
+                "参考答案文件没能保存，请检查 out/ 目录是否可写后重试。", 500
+            )
+        ascii_name = f"paper-{paper_id}-answer.docx"
+        response = send_file(
+            docx_path,
+            mimetype=DOCX_MIMETYPE,
+            as_attachment=True,
+            download_name=ascii_name,
+        )
+        chinese_name = quote(f"{paper.title}-参考答案与解析.docx", safe="")
         response.headers["Content-Disposition"] = (
             f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{chinese_name}"
         )
@@ -674,8 +698,32 @@ def _page_error(message: str, status: int):
 # ---- 文字版预览模型 ----------------------------------------------------
 
 
+_CHOICE_ANSWER_RE = re.compile(r"^[A-Ha-h]$")
+_BLANK_PAREN_RE = re.compile(r"（[\s\u3000]*）")
+
+
+def _preview_pinyin_pairs(question: PaperQuestion) -> list[dict]:
+    """把拼音提示与多空答案按顺序配对；缺 blanks 时按答案里的「；」切分兜底。"""
+    hints = list(question.pinyin_hints)
+    if not hints:
+        return []
+    blanks = list(question.answer_blanks)
+    if not blanks:
+        blanks = [word.strip() for word in question.answer.split("；") if word.strip()]
+    if not blanks:
+        blanks = [question.answer]
+    count = max(len(hints), len(blanks))
+    return [
+        {
+            "hint": hints[index] if index < len(hints) else "",
+            "answer": blanks[index] if index < len(blanks) else "",
+        }
+        for index in range(count)
+    ]
+
+
 def _preview_sections(paper: Paper) -> list[dict]:
-    """文字版预览的渲染模型：按卷面顺序插入材料与小题，不泄露答案。"""
+    """文字版预览的渲染模型：按卷面顺序插入材料与小题，并在对应位置显示答案。"""
     sections: list[dict] = []
     for section in paper.sections:
         materials = {material.id: material for material in section.materials}
@@ -707,12 +755,35 @@ def _preview_sections(paper: Paper) -> list[dict]:
 
 
 def _preview_question(question: PaperQuestion) -> dict:
+    answer = question.answer.strip()
+    stem_display = question.stem
+    correct_option = None
+    if question.options and _CHOICE_ANSWER_RE.fullmatch(answer):
+        letter = answer.upper()
+        match = _BLANK_PAREN_RE.search(stem_display)
+        if match:
+            stem_display = (
+                stem_display[: match.start()]
+                + f"（ {letter} ）"
+                + stem_display[match.end() :]
+            )
+        for option in question.options:
+            prefix = option.strip().upper()
+            if prefix.startswith((f"{letter}.", f"{letter}、", f"{letter} ")):
+                correct_option = option
+                break
+    pinyin_pairs = _preview_pinyin_pairs(question)
     return {
         "number": question.number,
         "stem": question.stem,
+        "stem_display": stem_display,
         "score_text": f"{question.score:g}",
         "options": list(question.options),
+        "correct_option": correct_option,
         "pinyin_hints": list(question.pinyin_hints),
+        "pinyin_pairs": pinyin_pairs,
+        "answer": answer or "（无答案）",
+        "answer_is_empty": not answer,
         "answer_area_hint": _answer_area_hint(question),
     }
 
@@ -752,30 +823,34 @@ def _allocate_paper_id(out_root: Path) -> str:
 
 
 def _save_new_paper(out_root: Path, paper: Paper) -> tuple[str | None, str | None]:
-    """先渲染 `.docx`，成功后再落 JSON；失败不留任何残留文件。
+    """先渲染学生卷与独立答案文件，成功后再落 JSON；失败不留任何残留文件。
 
     `out/papers/<id>.json` 是历史页的事实来源：如果先写 JSON 再渲染，
     渲染失败（例如作答区没实现）就会在历史里留下一条点进去就 400 的幽灵记录。
-    所以顺序反过来：渲染成功才算这份卷生成成功；失败时连 `.docx` 半成品一起删掉。
+    所以顺序反过来：两份 `.docx` 渲染成功才算这份卷生成成功；失败时把 `.json`
+    与两份 `.docx` 半成品一起删掉。
     """
     paper_id = _allocate_paper_id(out_root)
     directory = _papers_dir(out_root)
     json_path = directory / f"{paper_id}.json"
     docx_path = directory / f"{paper_id}.docx"
+    answer_path = _answer_docx_path(out_root, paper_id)
     try:
         render_paper(paper, docx_path)
+        render_answer_key(paper, answer_path)
         write_paper_json(paper, json_path)
         _sync_docx_mtime(docx_path, json_path)
+        _sync_docx_mtime(answer_path, json_path)
     except UnsupportedAnswerAreaError:
-        _discard_outputs(json_path, docx_path)
+        _discard_outputs(json_path, docx_path, answer_path)
         return None, (
             "这份卷子里有题目的作答区还没有排版支持，为避免卷面错位，没有生成 Word 文件。"
         )
     except PaperFileError:
-        _discard_outputs(json_path, docx_path)
+        _discard_outputs(json_path, docx_path, answer_path)
         return None, "试卷文件没能保存，请检查 out/ 目录是否可写后重试。"
     except OSError:
-        _discard_outputs(json_path, docx_path)
+        _discard_outputs(json_path, docx_path, answer_path)
         return None, "试卷文件没能保存，请检查 out/ 目录是否可写后重试。"
     return paper_id, None
 
@@ -799,15 +874,16 @@ def _sync_docx_mtime(docx_path: Path, json_path: Path) -> None:
 
 
 def _save_edited_paper(out_root: Path, paper_id: str, paper: Paper) -> str | None:
-    """改卷落盘：先写 JSON（事实来源），再删 `.docx` 缓存；失败返回中文原因。"""
+    """改卷落盘：先写 JSON（事实来源），再删学生卷与答案文件两份缓存。"""
     directory = _papers_dir(out_root)
     json_path = directory / f"{paper_id}.json"
     docx_path = directory / f"{paper_id}.docx"
+    answer_path = _answer_docx_path(out_root, paper_id)
     try:
         write_paper_json(paper, json_path)
     except (PaperFileError, OSError):
         return "试卷改动没能保存，请检查 out/ 目录是否可写后重试。"
-    _discard_outputs(docx_path)
+    _discard_outputs(docx_path, answer_path)
     return None
 
 
@@ -823,20 +899,35 @@ def _load_paper(out_root: Path, paper_id: str) -> Paper:
         abort(404, description="这份试卷的文件读不出来，请重新生成一份。")
 
 
+def _answer_docx_path(out_root: Path, paper_id: str) -> Path:
+    """独立答案文件的缓存路径；与学生卷 `<id>.docx` 分开，互不串缓存。"""
+    return _papers_dir(out_root) / f"{paper_id}-answer.docx"
+
+
+def _cache_is_stale(path: Path, json_path: Path) -> bool:
+    if not path.is_file():
+        return True
+    try:
+        return json_path.is_file() and (
+            path.stat().st_mtime_ns < json_path.stat().st_mtime_ns
+        )
+    except OSError:
+        return True
+
+
 def _ensure_docx(out_root: Path, paper_id: str, paper: Paper) -> Path:
     path = _papers_dir(out_root) / f"{paper_id}.docx"
     json_path = _papers_dir(out_root) / f"{paper_id}.json"
-    stale = False
-    if path.is_file():
-        try:
-            stale = (
-                json_path.is_file()
-                and path.stat().st_mtime_ns < json_path.stat().st_mtime_ns
-            )
-        except OSError:
-            stale = True
-    if not path.is_file() or stale:
+    if _cache_is_stale(path, json_path):
         render_paper(paper, path)
+    return path
+
+
+def _ensure_answer_docx(out_root: Path, paper_id: str, paper: Paper) -> Path:
+    path = _answer_docx_path(out_root, paper_id)
+    json_path = _papers_dir(out_root) / f"{paper_id}.json"
+    if _cache_is_stale(path, json_path):
+        render_answer_key(paper, path)
     return path
 
 

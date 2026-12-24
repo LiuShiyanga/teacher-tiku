@@ -66,6 +66,22 @@ def _question_space_before_pt(layout: Layout, *, previous_has_area: bool) -> flo
     return space_before_pt
 
 
+def _material_title_space_before_pt(
+    layout: Layout, *, previous_has_area: bool
+) -> float:
+    """阅读材料小标题段前（pt）。
+
+    基础段前为 `material_title_space_before_pt`（8pt，LSYE-48）；材料紧跟**有作答区的
+    上一题**时，作答区是表格、没有段落 `w:after`，把 `answer_space_after_pt` 叠加到材料
+    小标题段前（8 + 8 = 16pt，LSYE-61，与题与题净间距一致）。大题标题/指导语后的首篇
+    材料、上一题无作答区时仍只用基础段前 8pt。
+    """
+    space_before_pt = layout.material_title_space_before_pt
+    if previous_has_area:
+        space_before_pt += layout.answer_space_after_pt
+    return space_before_pt
+
+
 # 作答区在提示文案里的名字（`area_label` 用；与 `AnswerArea` 一一对应）。
 _AREA_LABELS: dict[AnswerArea, str] = {
     AnswerArea.NONE: "无作答区",
@@ -138,7 +154,8 @@ def render_paper(
 
     - 输出目录不存在会自动创建；同名文件直接覆盖（spec Edge Cases）。
     - 任何一个题的作答区没有实现就**先报错再写文件**，并列出全部未排版的题号。
-    - 答案解析版不在本 feature 范围内；同一份 `Paper` 后续可复用本入口。
+    - 本函数只渲染**学生卷**（不含答案/解析/答案页）；独立答案文件由
+      `render_answer_key` 用同一份 `Paper` 另行渲染（feature 006）。
     """
     unsupported = unsupported_questions(paper)
     if unsupported:
@@ -160,6 +177,116 @@ def render_paper(
     target.parent.mkdir(parents=True, exist_ok=True)
     _save_deterministic(document, target)
     return target
+
+
+# ---------------------------------------------------------------- 独立答案文件（feature 006）
+
+_ANSWER_KEY_TITLE = "参考答案与解析"
+
+
+def render_answer_key(
+    paper: Paper,
+    out_path: Path | str,
+    layout: Layout = DEFAULT_LAYOUT,
+) -> Path:
+    """把同一份 `Paper` 渲染成独立的「参考答案与解析」`.docx`，返回产物路径。
+
+    纯函数：只由 `Paper` + `Layout` 决定，不读题库、不写时间戳，两次渲染逐字节一致。
+    答案文件只用段落：不排密封线、得分框、身份栏、作文格/作答区、表格与浮动对象；
+    版式复用 `Layout` 既有参数，不新增打印尺寸。
+    """
+    document = Document()
+    _configure_document(document, layout)
+    _write_answer_key_body(document, paper, layout)
+    _write_answer_footer(document, layout)
+    _shrink_paragraph(document.add_paragraph())
+
+    target = Path(out_path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    _save_deterministic(document, target)
+    return target
+
+
+def _write_answer_key_body(document: object, paper: Paper, layout: Layout) -> None:
+    """标题「参考答案与解析」+ 各大题小标题 + 按当前卷面题号逐题输出答案与解析。"""
+    title = document.add_paragraph()  # type: ignore[attr-defined]
+    title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    title.paragraph_format.space_before = Pt(0)
+    title.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+    title.paragraph_format.keep_with_next = True
+    ooxml.add_run(
+        title,
+        _ANSWER_KEY_TITLE,
+        east_asia=layout.font_title,
+        latin=layout.font_title_latin,
+        size_pt=layout.title_size_pt,
+        bold=True,
+    )
+
+    for paper_section in paper.sections:
+        heading = document.add_paragraph()  # type: ignore[attr-defined]
+        heading.paragraph_format.space_before = Pt(layout.section_space_before_pt)
+        heading.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+        heading.paragraph_format.keep_with_next = True
+        ooxml.add_run(
+            heading,
+            f"{paper_section.number}、{paper_section.title}",
+            east_asia=layout.font_title,
+            latin=layout.font_title_latin,
+            size_pt=layout.section_size_pt,
+            bold=True,
+        )
+        for question in paper_section.questions:
+            _write_answer_entry(document, question, layout)
+
+
+def _write_answer_entry(document: object, question: Question, layout: Layout) -> None:
+    """一道小题的答案行与可选解析行；解析为空只输出答案行，不丢题。"""
+    explanation = question.explanation.strip()
+    answer = document.add_paragraph()  # type: ignore[attr-defined]
+    answer.paragraph_format.space_before = Pt(layout.question_space_before_pt)
+    answer.paragraph_format.line_spacing = Pt(layout.question_line_pt)
+    if explanation:
+        answer.paragraph_format.keep_with_next = True
+    ooxml.add_run(
+        answer,
+        f"第 {question.number} 题　答案：{question.answer}",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+    if not explanation:
+        return
+    detail = document.add_paragraph()  # type: ignore[attr-defined]
+    detail.paragraph_format.space_before = Pt(0)
+    detail.paragraph_format.line_spacing = Pt(layout.question_line_pt)
+    ooxml.add_run(
+        detail,
+        f"解析：{explanation}",
+        east_asia=layout.font_body,
+        latin=layout.font_body_latin,
+        size_pt=layout.question_size_pt,
+    )
+
+
+def _write_answer_footer(document: object, layout: Layout) -> None:
+    """答案文件页脚居中「答案 第 X 页」（PAGE 域，不写 NUMPAGES）。"""
+    page_section = document.sections[0]  # type: ignore[attr-defined]
+    footer = page_section.footer
+    footer.is_linked_to_previous = False
+    paragraph = footer.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+
+    font = {
+        "east_asia": layout.font_pinyin,
+        "latin": layout.font_pinyin_latin,
+        "size_pt": layout.footer_size_pt,
+    }
+    ooxml.add_run(paragraph, "答案 第 ", **font)
+    ooxml.add_field(paragraph, "PAGE", **font)
+    ooxml.add_run(paragraph, " 页", **font)
 
 
 # 固定 zip 条目时间戳：同一份 `Paper` 两次渲染要逐字节一致（spec 硬约束）。
@@ -456,10 +583,16 @@ def _write_section(
                 raise ValueError(
                     f"第 {question.number} 题引用的材料 {material_id} 不在本部分 materials 里。"
                 )
-            _write_material(document, material, layout)
+            _write_material(
+                document,
+                material,
+                layout,
+                previous_has_area=previous_has_area,
+            )
             printed_materials.add(material_id)
-            # 新材料开启新的一段：材料小标题段前 / 正文后第一题各按自己的普通段前，
-            # 不把上一题作答区的段后带过整段材料（LSYE-48）。
+            # 新材料开启新的一段：材料小标题段前在上一题有作答区时叠加作答区段后
+            # （LSYE-61）；正文后第一题恢复为普通题干段前，不把上一题作答区段后带过
+            # 整段材料（LSYE-48）。
             previous_has_area = False
         _write_question(
             document,
@@ -472,16 +605,25 @@ def _write_section(
         previous_has_area = question.answer_area is not AnswerArea.NONE
 
 
-def _write_material(document: object, material: PaperMaterial, layout: Layout) -> None:
+def _write_material(
+    document: object,
+    material: PaperMaterial,
+    layout: Layout,
+    *,
+    previous_has_area: bool = False,
+) -> None:
     """阅读材料：标题加粗、正文首行缩进 2 字符（卷式规格 §6）。
 
     材料正文与它的第一道小题**不得跨页分离**：这里每个材料段落都 `keepNext`，
     下一段就是小题题干（题干本身也 `keepNext` 到作答区），形成一条不能被分页切开的链。
     中文标点/生僻字靠 `w:rFonts/@w:eastAsia` 指定宋体，不用文本框、不改字符。
+    材料小标题段前在上一题有作答区时叠加作答区段后（LSYE-61）。
     """
     if material.title:
         title = document.add_paragraph()  # type: ignore[attr-defined]
-        title.paragraph_format.space_before = Pt(layout.material_title_space_before_pt)
+        title.paragraph_format.space_before = Pt(
+            _material_title_space_before_pt(layout, previous_has_area=previous_has_area)
+        )
         title.paragraph_format.space_after = Pt(layout.material_title_space_after_pt)
         title.paragraph_format.line_spacing = Pt(layout.material_line_pt)
         title.paragraph_format.keep_with_next = True

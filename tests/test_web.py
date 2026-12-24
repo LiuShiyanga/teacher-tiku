@@ -272,11 +272,12 @@ def test_preview_is_text_only_and_has_disclaimer_and_download(client):
     assert f"/paper/{paper_id}/status" not in html
     assert "data-status-url" not in html
     assert 'http-equiv="refresh"' not in html
-    # 文字预览要看得见卷面结构，但不得泄露答案。
+    # 2026-12-24 新口径：预览页在对应位置显示答案（默认可见）；下载的空白试卷不含答案。
     assert SAMPLE_TITLE in html
     assert "看拼音，写词语" in html
     assert "chūn tiān" in html
-    assert "春天" not in html
+    assert "春天" in html
+    assert "当前预览含答案；下载的空白试卷不含答案" in html
 
 
 def test_preview_never_produces_pdf_cache_file(client, out_dir: Path):
@@ -1063,8 +1064,8 @@ def test_preview_shows_materials_pinyin_answer_areas_and_disclaimer(
     assert "田字格 ×2" in html
     assert "作答横线 ×2" in html
     assert "作文格 ×460 格" in html
-    assert "绿毯" not in html
-    assert "示例答案" not in html
+    assert "绿毯" in html
+    assert "示例答案" in html
     assert "<iframe" not in html
     assert f"/paper/{paper_id}/pdf" not in html
     assert f"/paper/{paper_id}/status" not in html

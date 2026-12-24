@@ -844,9 +844,11 @@ def test_unit_7_questions_are_final_only():
             f"{question['id']} 的 paper_types 应为 [final]，实际 {question['paper_types']}"
         )
 
-    # 只改卷型元数据：18 道人工审过的题必须保持 approved。
+    # 只改卷型元数据：18 道人工审过的题必须保持 approved；
+    # LSYE-60 又把 003/013 两道 draft 按批复 approve，故既有 21 题中 approved 20、rejected 1。
     legacy = [question for question in questions if question["id"] in legacy_ids]
-    assert sum(1 for question in legacy if question["review_status"] == "approved") == 18
+    assert sum(1 for question in legacy if question["review_status"] == "approved") == 20
+    assert [q["id"] for q in legacy if q["review_status"] == "rejected"] == ["g6v1u7-019"]
 
 
 def test_midterm_cli_prints_default_scope(data_copy, tmp_path):

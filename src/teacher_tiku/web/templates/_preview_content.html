@@ -28,13 +28,21 @@
         </svg>
         <span><strong>这里是内容预览，不含格线/分页；排版请以下载的 Word 为准。</strong></span>
       </div>
+      <div class="notice notice-answer" role="status" aria-live="polite">
+        <span><strong>当前预览含答案；下载的空白试卷不含答案。</strong></span>
+      </div>
       {% include "_paper_text.html" %}
     </div>
 
     <aside class="preview-rail" aria-label="试卷操作">
       <h1 class="preview-title">{{ paper.title }}</h1>
       <div class="preview-actions">
-        <a class="button primary" href="/paper/{{ paper_id }}/docx">下载 Word 试卷</a>
+        <a class="button primary" href="/paper/{{ paper_id }}/docx"
+           data-download-both data-blank-url="/paper/{{ paper_id }}/docx"
+           data-answer-url="/paper/{{ paper_id }}/answer-docx">下载 Word 试卷</a>
+        <p class="action-hint">点击一次将下载空白试卷与参考答案两份 Word 文件。</p>
+        <a class="button ghost small" href="/paper/{{ paper_id }}/docx">单独下载空白试卷</a>
+        <a class="button ghost small" href="/paper/{{ paper_id }}/answer-docx">单独下载参考答案</a>
         <a class="button ghost" href="/">返回修改</a>
       </div>
       <dl class="meta">

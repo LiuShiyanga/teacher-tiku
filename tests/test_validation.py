@@ -145,8 +145,8 @@ def test_whitelisted_heteronym_passes(data_copy):
 def test_generated_question_without_provenance_is_an_error(data_copy):
     mutate(
         unit7_file(data_copy),
-        "    source: generated\n    review_status: draft\n    generated_by:\n      model: deepseek-v4\n      prompt_version: qbank-v1\n    generated_at: 2026-12-11T09:30:00",
-        "    source: generated\n    review_status: draft\n    generated_at: 2026-12-11T09:30:00",
+        "    source: generated\n    review_status: approved\n    generated_by:\n      model: deepseek-v4\n      prompt_version: qbank-v1\n    generated_at: 2026-12-11T09:30:00",
+        "    source: generated\n    review_status: approved\n    generated_at: 2026-12-11T09:30:00",
     )
     report = validate_repository(load_repository(data_copy))
     assert "source.generated-by-missing" in _rules(report)
