@@ -40,6 +40,7 @@ uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx --answ
 uv run teacher-tiku web --host 127.0.0.1 --port 8000             # 浏览器界面（只绑本机）
 uv run teacher-tiku review stats                                    # 各单元 草稿/已审/驳回 计数
 uv run teacher-tiku check-docs                                      # ADR 0002 字段清单 ↔ schema
+uv run teacher-tiku audit --grade 6 --volume 1 --unit 5,6,7,8 --all --out out/audit.md  # 只读质检（默认 draft；不改 data/）
 ```
 
 完整命令与退出码见 `AGENTS.md`「如何运行」。没有 `uv` 时：`python -m venv .venv` + `pip install -e .`，Windows 下设 `PYTHONUTF8=1`。

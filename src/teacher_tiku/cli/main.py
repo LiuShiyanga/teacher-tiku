@@ -22,6 +22,7 @@ from teacher_tiku.assembly.paper import (
     write_paper_json,
 )
 from teacher_tiku.assembly.sample import assemble_sample_paper
+from teacher_tiku.audit import audit_repository, render_json, render_markdown
 from teacher_tiku.data.repository import load_repository
 from teacher_tiku.data.sample import SampleDataError, load_sample_paper
 from teacher_tiku.data.validator import validate_repository
@@ -220,6 +221,50 @@ def build_parser() -> argparse.ArgumentParser:
         help="产物目录（默认当前目录下的 out/；试卷存到 out/papers/）",
     )
 
+    audit_cmd = subparsers.add_parser(
+        "audit",
+        help="只读质检：按范围审计题库（不改 data/）",
+        description=(
+            "只读质检：读取指定年级/册次/单元范围内题目，输出 Markdown 或 JSON 审计报告。"
+            "默认审计 draft；不修改、新增或删除 data/ 下任何文件，也不 approve/reject。"
+        ),
+    )
+    audit_cmd.add_argument("--grade", type=int, required=True, help="年级（如 6）")
+    audit_cmd.add_argument("--volume", type=int, required=True, help="1 上册 / 2 下册")
+    audit_cmd.add_argument(
+        "--unit",
+        default=None,
+        help="单元号，逗号分隔（如 5,6,7,8）；不给则审计该册全部已有单元",
+    )
+    audit_scope = audit_cmd.add_mutually_exclusive_group()
+    audit_scope.add_argument(
+        "--include-approved",
+        action="store_true",
+        help="连同 approved 一起审计（默认只审计 draft）",
+    )
+    audit_scope.add_argument(
+        "--all",
+        action="store_true",
+        help="审计全部状态（draft/approved/rejected）",
+    )
+    audit_cmd.add_argument(
+        "--format",
+        choices=["markdown", "json"],
+        default="markdown",
+        help="报告格式（默认 markdown；json 便于测试/下游）",
+    )
+    audit_cmd.add_argument(
+        "--out",
+        default=None,
+        help="报告输出路径（默认写 stdout；给了 --out 则只写该路径并打印摘要行）",
+    )
+    audit_cmd.add_argument(
+        "--near-threshold",
+        type=float,
+        default=0.80,
+        help="近似重复相似度阈值 (0, 1]，默认 0.80",
+    )
+
     return parser
 
 
@@ -262,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_select(repo, args)
     if args.command == "build-paper":
         return _cmd_build_paper(repo, args)
+    if args.command == "audit":
+        return _cmd_audit(repo, args)
     parser.error(f"未知命令 {args.command}")
     return EXIT_ERROR
 
@@ -560,6 +607,55 @@ def _cmd_build_paper(repo, args) -> int:
             f"  {section.number}、{section.title}：{len(section.questions)} 题 / {subtotal:g} 分"
         )
     print(f"下一步渲染：teacher-tiku render-paper --in {target} --out out/paper.docx")
+    return EXIT_OK
+
+
+def _cmd_audit(repo, args) -> int:
+    """只读质检入口（feature 007）：只打印或写用户显式指定的 --out，不触碰 data/。"""
+    try:
+        units = _parse_units(args.unit)
+        if args.unit is not None and args.unit.strip() and units is None:
+            raise ValueError("--unit 不能为空列表")
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    if args.all:
+        statuses: tuple[str, ...] = ("draft", "approved", "rejected")
+    elif args.include_approved:
+        statuses = ("draft", "approved")
+    else:
+        statuses = ("draft",)
+
+    try:
+        report = audit_repository(
+            repo,
+            grade=args.grade,
+            volume=args.volume,
+            units=units,
+            statuses=statuses,
+            near_threshold=args.near_threshold,
+        )
+    except ValueError as exc:
+        print(f"错误：{exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    content = render_json(report) if args.format == "json" else render_markdown(report)
+    if args.out:
+        out_path = Path(args.out)
+        try:
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            out_path.write_text(content, encoding="utf-8", newline="\n")
+        except OSError as exc:
+            print(f"错误：写不了审计报告 {out_path}（{exc}）", file=sys.stderr)
+            return EXIT_ERROR
+        print(
+            f"已生成审计报告：{out_path}"
+            f"（{report.total} 题，必须修正 {len(report.hard_errors)}，"
+            f"建议核对 {len(report.suggestions)}）"
+        )
+    else:
+        sys.stdout.write(content)
     return EXIT_OK
 
 

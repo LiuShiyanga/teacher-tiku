@@ -126,6 +126,9 @@ uv run teacher-tiku web --host 127.0.0.1 --port 8000
 
 # 6) 文档与 schema 是否同步
 uv run teacher-tiku check-docs
+
+# 7) 只读质检（默认只审计 draft；--include-approved / --all；只写 --out 或 stdout，不改 data/）
+uv run teacher-tiku audit --grade 6 --volume 1 --unit 5,6,7,8 --all --out out/audit.md
 ```
 
 退出码：`0` 成功、`1` 校验/数据错误（含题量不足、试卷 JSON 不合法、作答区未实现）、`2` 超出 V1 范围（非六年级，或单元卷/专项卷）。
