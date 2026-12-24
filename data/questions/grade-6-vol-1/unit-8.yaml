@@ -1,0 +1,933 @@
+# 六年级上册第八单元 题库（LSYE-54，期末卷铺量·第八单元）。
+#
+# 覆盖 9 种题型 / 35 道常规题：T2×8、T3×2、T4×9、T5×5、T6×4、T8×4、T9×1、T10×1、T11×1。
+# 第八单元不在期中范围，故 paper_types 一律 [final]；本单元没有固定默写文本，T7 为 0。
+# 只铺 T1–T11；T12–T17 不在本轮生成范围内。
+# 另有 T15 整本书阅读 2 道（m-g6v1u8-001 + g6v1u8-036、m-g6v1u8-002 + g6v1u8-037），
+# 人工录入、机器校验，每道 6 分，不进 qbank 生成流水线。
+# 全部题目保持 draft，不 approve 任何题。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 8
+
+materials:
+  # ---------------- T15 整本书阅读材料 ----------------
+  - id: m-g6v1u8-001
+    title: 《童年》书籍信息与片段
+    body: |-
+      书名：《童年》
+      作者：高尔基（苏联）
+      译者：刘辽逸
+      出版社：人民文学出版社
+      内容简介：小说讲述了阿廖沙三岁到十岁这一时期的童年生活。他随母亲来到外祖父家，在充满争吵和自私的环境里，外祖母的慈爱像一盏灯照亮了他的心，使他始终保持着对生活的勇气和信心。
+      目录（节选）：
+      第一章　外祖父家的争吵
+      第二章　外祖母的故事
+      第三章　小茨冈
+      片段：
+      有一天，外祖父又因为一点小事大发脾气。阿廖沙吓得躲在角落里，外祖母却把他搂在怀里，轻轻拍着他的背，用温和的声音给他讲好听的故事。她的眼睛亮亮的，好像什么困难都压不倒她。阿廖沙想：只要外祖母在身边，再暗的屋子也会亮起来。
+    source_note: 依据统编版六年级上册「快乐读书吧」推荐书目《童年》自拟的书籍信息与片段，供整本书阅读练习使用。
+
+  - id: m-g6v1u8-002
+    title: 《小英雄雨来》书籍信息与片段
+    body: |-
+      书名：《小英雄雨来》
+      作者：管桦
+      出版社：人民教育出版社
+      内容简介：抗日战争时期，晋察冀边区芦花村的少年雨来，机智勇敢地掩护交通员李大叔，同日本鬼子作斗争，被人们称为「小英雄」。
+      目录（节选）：
+      一　雨来游泳本领高
+      二　上夜校读书
+      三　掩护李大叔
+      四　智斗日本鬼子
+      片段：
+      鬼子把雨来拉到河沿上，逼他说出李大叔藏在哪里。雨来咬着牙，什么也不肯说。鬼子军官气极了，下令把雨来枪毙。芦花村的乡亲们听见枪声，都难过地哭了。可是，河水哗啦哗啦地响了一阵，雨来从水底钻出来，原来他趁鬼子不注意，一头扎进河里，凭着一身好水性游走了。
+    source_note: 依据统编版六年级上册「快乐读书吧」推荐书目《小英雄雨来》自拟的书籍信息与片段，供整本书阅读练习使用。
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u8-001
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《少年闰土》）
+    pinyin_hints: [zhèng zhòng, líng lì, cháo xùn, zhú biǎn, bǐ gǔ, yí wàng wú jì]
+    answer_blanks: [郑重, 伶俐, 潮汛, 竹匾, 秕谷, 一望无际]
+    answer: 郑重；伶俐；潮汛；竹匾；秕谷；一望无际
+    explanation: 六个词都出自《少年闰土》。「郑重」写闰土父亲对祭祀的重视，「伶俐」写猹的灵活，「潮汛」指海水定期涨潮，「竹匾」「秕谷」是雪地捕鸟用的工具和诱饵。注意「匾」是半包围结构，「秕」是禾木旁，「一望无际」的「际」不要写成「绩」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-002
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《少年闰土》，注意笔画较多的字）
+    pinyin_hints: [jì sì, zhí nián, bó gū, huān zhū, kuà xià, jiā jǐng]
+    answer_blanks: [祭祀, 值年, 鹁鸪, 獾猪, 胯下, 家景]
+    answer: 祭祀；值年；鹁鸪；獾猪；胯下；家景
+    explanation: 六个词都出自《少年闰土》。「祭祀」是旧时祭神祭祖的典礼，「值年」指轮到某户主持祭祀，「鹁鸪」「獾猪」是课文里写到的鸟兽，「胯下」指两腿之间，「家景」指家庭境况。注意「鹁鸪」都是鸟字旁，「獾」是反犬旁，「胯」是月字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-003
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《好的故事》，注意词语的书写）
+    pinyin_hints: [yōu yǎ, yún jǐn, dàng yàng, cēn cī, shòu xuē, líng luàn]
+    answer_blanks: [幽雅, 云锦, 荡漾, 参差, 瘦削, 凌乱]
+    answer: 幽雅；云锦；荡漾；参差；瘦削；凌乱
+    explanation: 六个词都出自《好的故事》。「幽雅」写故事美丽而雅致，「云锦」比喻许多美的人和美事交织成的美景，「荡漾」写水中倒影轻轻摇动，「参差」写边缘长短不齐，「瘦削」写一丈红细瘦，「凌乱」写云锦被惊醒后散开。注意「幽雅」的「幽」不要写成「优」，「荡漾」都是三点水。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-004
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《好的故事》，注意生僻字的偏旁）
+    pinyin_hints: [xī kē, wū jiù, zhòu cù, pō là, hóng ní, biān bào]
+    answer_blanks: [膝髁, 乌桕, 皱蹙, 泼剌, 虹霓, 鞭爆]
+    answer: 膝髁；乌桕；皱蹙；泼剌；虹霓；鞭爆
+    explanation: 六个词都出自《好的故事》。「膝髁」指膝盖，「乌桕」是河边的树，「皱蹙」写云锦被揉皱，「泼剌」是拟声词，「虹霓」指彩虹，「鞭爆」指爆竹声。注意「髁」是骨字旁，「桕」是木字旁，「霓」是雨字头。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-005
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《我的伯父鲁迅先生》，注意词语的书写）
+    pinyin_hints: [zhuī dào, diào yàn, ài fǔ, shēn ào, kū shòu, nǚ yōng]
+    answer_blanks: [追悼, 吊唁, 爱抚, 深奥, 枯瘦, 女佣]
+    answer: 追悼；吊唁；爱抚；深奥；枯瘦；女佣
+    explanation: 六个词都出自《我的伯父鲁迅先生》。「追悼」指沉痛怀念死者，「吊唁」指祭奠并慰问死者家属，「爱抚」指疼爱地抚摸，「深奥」指含义深刻不易理解，「枯瘦」写伯父病中的样子，「女佣」指雇用的女工。注意「悼」是竖心旁，「唁」是口字旁，「佣」是单人旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-006
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《我的伯父鲁迅先生》，注意成语的写法）
+    pinyin_hints: [bìn yí guǎn, wǎn lián, hú lún tūn zǎo, zhāng guān lǐ dài, bǎo jīng fēng shuāng, huǎng rán dà wù]
+    answer_blanks: [殡仪馆, 挽联, 囫囵吞枣, 张冠李戴, 饱经风霜, 恍然大悟]
+    answer: 殡仪馆；挽联；囫囵吞枣；张冠李戴；饱经风霜；恍然大悟
+    explanation: 六个词都出自《我的伯父鲁迅先生》。「殡仪馆」是停放灵柩、办理丧事的地方，「挽联」是哀悼死者的对联；「囫囵吞枣」比喻读书不加分析地笼统接受，「张冠李戴」比喻弄错了对象，「饱经风霜」形容经历了许多艰难困苦，「恍然大悟」形容一下子明白过来。注意「囵」是全包围结构，「戴」不要写成「带」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-007
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 有的人——纪念鲁迅有感
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《有的人——纪念鲁迅有感》）
+    pinyin_hints: [qún zhòng, tái jǔ, yě cǎo, wěi dà, rén mín, jì niàn]
+    answer_blanks: [群众, 抬举, 野草, 伟大, 人民, 纪念]
+    answer: 群众；抬举；野草；伟大；人民；纪念
+    explanation: 六个词都出自《有的人——纪念鲁迅有感》。「群众」「人民」指广大百姓，「抬举」是推崇、尊敬的意思，「野草」象征鲁迅先生甘愿奉献的精神，「伟大」「纪念」写出诗人对鲁迅的赞颂。注意「抬举」的「抬」是提手旁，「群众」的「众」是品字形结构。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-008
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 有的人——纪念鲁迅有感
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《有的人——纪念鲁迅有感》，注意笔画较多的字）
+    pinyin_hints: [bù xiǔ, shuāi kuǎ, shī shǒu, xià chǎng, chūn fēng, qīng qīng]
+    answer_blanks: [不朽, 摔垮, 尸首, 下场, 春风, 青青]
+    answer: 不朽；摔垮；尸首；下场；春风；青青
+    explanation: 六个词都出自《有的人——纪念鲁迅有感》。「不朽」指永不磨灭，「摔垮」写人民把骑在人民头上的人打倒，「尸首」指死去的人的身体，「下场」指最终结局，「春风」「青青」写野草在春风中生长。注意「摔」是提手旁，「垮」是提土旁，「朽」是木字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u8-009
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。深蓝的天空中挂着一轮金黄的圆月，海边的沙地上种着一望无际的西瓜。闰土给「我」讲起雪地捕鸟、海边拾贝的（xī qí）事，还绘声绘色地描述那猹（líng lì）地将身一扭，从他的胯下逃走了。这个（míng huǎng huǎng）的月夜画面，一直留在「我」的记忆里。
+    pinyin_hints: [xī qí, líng lì, míng huǎng huǎng]
+    answer_blanks: [希奇, 伶俐, 明晃晃]
+    answer: 希奇；伶俐；明晃晃
+    explanation: 三个词都出自《少年闰土》。「希奇」现在常写作「稀奇」，指很少见、很特别；「伶俐」写猹的机灵敏捷；「明晃晃」形容光亮闪烁。注意「伶俐」都是单人旁，「晃」是日字头，不要写成「恍」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-010
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。伯父去世后，许多人前来（diào yàn），送来的花圈和挽联挂满了灵堂。伯父说话总是很（shēn ào），却常常（ài fǔ）地摸着我的头，耐心地给我讲书里的故事。
+    pinyin_hints: [diào yàn, shēn ào, ài fǔ]
+    answer_blanks: [吊唁, 深奥, 爱抚]
+    answer: 吊唁；深奥；爱抚
+    explanation: 三个词都出自《我的伯父鲁迅先生》。「吊唁」指祭奠死者并慰问家属，「深奥」指含义深刻、不容易理解，「爱抚」指疼爱地抚摸。注意「唁」是口字旁，不要写成「言」；「抚」是提手旁，不要写成「扶」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u8-011
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 《少年闰土》中「我那时并不知道这所谓猹的是怎么一件东西——便是现在也没有知道——只是无端地觉得状如小狗而很凶猛」一句里，「无端」的意思是（　　）。
+    options:
+      - 没有来由，无缘无故
+      - 没有开头
+      - 不懂得
+      - 不高兴
+    answer: A
+    explanation: 「无端」的「端」是「缘由、头绪」，「无端」就是没有来由、无缘无故。句子里写「我」只是凭感觉觉得猹像小狗而很凶猛，并没有亲眼见过，所以选 A；「没有开头」「不懂得」都把「端」理解错了。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-012
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《少年闰土》中，闰土向「我」讲了四件新鲜事。下列属于「看瓜刺猹」的一项是（　　）。
+    options:
+      - 下了雪，扫出空地，用竹匾捕鸟
+      - 潮汛要来时，到海边拾贝壳
+      - 月夜里手持钢叉，看守西瓜
+      - 潮汛来时，去看跳鱼儿
+    answer: C
+    explanation: 课文写了闰土讲的四件事：雪地捕鸟、海边拾贝、看瓜刺猹、看跳鱼儿。「月夜里手持钢叉，看守西瓜」正是看瓜刺猹，所以选 C；A 是雪地捕鸟，B 是海边拾贝，D 是看跳鱼儿。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-013
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 《好的故事》中「这故事很美丽，幽雅，有趣」一句里，「幽雅」的意思是（　　）。
+    options:
+      - 幽静而又雅致
+      - 昏暗而又冷清
+      - 深奥而又难懂
+      - 热闹而又欢快
+    answer: A
+    explanation: 「幽雅」由「幽静」和「雅致」两个意思组成，写好的故事给人的美好感受。它不是「昏暗冷清」，也不是「深奥难懂」或「热闹欢快」，所以选 A。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-014
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《好的故事》中，作者在「昏沉的夜」里梦见「美丽，幽雅，有趣」的故事，这样对比着写是为了表达（　　）。
+    options:
+      - 对美好生活的向往和对黑暗现实的不满
+      - 对夜晚美丽景色的喜爱
+      - 对童年读书生活的回忆
+      - 对学习写景方法的厌倦
+    answer: A
+    explanation: 「昏沉的夜」象征当时黑暗的社会现实，「美丽，幽雅，有趣」的梦境象征美好的理想。一暗一明形成对比，表达作者对美好生活的向往和对黑暗现实的不满，所以选 A。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-015
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 《我的伯父鲁迅先生》中，「我」读《水浒传》时连鲁智深的故事都安到宋江身上去了。用「张冠李戴」形容这件事，是因为它比喻（　　）。
+    options:
+      - 弄错了对象，把甲当成乙
+      - 读书不加分析，笼统接受
+      - 一下子明白过来
+      - 经历了许多艰难困苦
+    answer: A
+    explanation: 「张冠李戴」本义是把姓张的帽子戴到姓李的头上，比喻弄错了对象或事实。把鲁智深做的事安到宋江身上，正是弄错了对象，所以选 A。「囫囵吞枣」指读书不加分析，「恍然大悟」指一下子明白，「饱经风霜」指经历艰难困苦。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-016
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, word-meaning]
+    stem: 《我的伯父鲁迅先生》中，伯父笑着说「你想，四周黑洞洞的，还不容易碰壁吗？」这里「碰壁」的意思是（　　）。
+    options:
+      - 走路时撞到了墙壁
+      - 与反动势力作斗争时遭到迫害
+      - 天黑看不清道路而迷路
+      - 工作太劳累而生病
+    answer: B
+    explanation: 「四周黑洞洞的」比喻当时社会的黑暗，「碰壁」比喻与反动势力作斗争时受到挫折与迫害。伯父用幽默的话说给「我」听，所以不能按字面理解成撞墙，应选 B。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-017
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 有的人——纪念鲁迅有感
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《有的人——纪念鲁迅有感》中「有的人活着，他已经死了；有的人死了，他还活着」两个「活着」和「死了」分别指（　　）。
+    options:
+      - 第一个指肉体活着但精神已死，第二个指肉体死了但精神永存
+      - 第一个指精神活着，第二个指肉体活着
+      - 两个都只指肉体上的活着和死去
+      - 第一个指为人民活着，第二个指被人民摔垮
+    answer: A
+    explanation: 诗句用对比写两种人：骑在人民头上的人虽然肉体活着，精神早已死去；鲁迅先生那样为人民奉献的人虽然肉体死了，却永远活在人民心里。所以选 A。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-018
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, word-meaning]
+    stem: 鲁迅先生的名言「其实地上本没有路，走的人多了，也便成了路」出自他的小说（　　）。
+    options:
+      - 《故乡》
+      - 《野草》
+      - 《朝花夕拾》
+      - 《狂人日记》
+    answer: A
+    explanation: 这句话出自鲁迅的小说《故乡》，意思是路是靠人走出来的，鼓励人们勇于探索、敢走新路。《野草》是鲁迅的散文诗集，《朝花夕拾》是回忆性散文集，都不是这句话的出处，所以选 A。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-019
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 鲁迅在《中国人失掉自信力了吗》中说：「我们从古以来，就有埋头苦干的人，有拼命硬干的人，有为民请命的人，有舍身求法的人……这就是中国的（　　）。」
+    options:
+      - 脊梁
+      - 灵魂
+      - 路标
+      - 野草
+    answer: A
+    explanation: 鲁迅把埋头苦干、拼命硬干、为民请命、舍身求法的人称为「中国的脊梁」，赞扬他们是中华民族的支柱。结合语境和原文，应选 A；「野草」是《有的人》中写到的意象，不是这句话里的词。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T5 选择正确读音/字形/词义 ----------------
+  - id: g6v1u8-020
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 《少年闰土》中「潮汛」的「汛」应读作（　　）。
+    options:
+      - xùn
+      - xún
+      - xìn
+      - sùn
+    answer: A
+    explanation: 「汛」读 xùn，指江河定期涨水，「潮汛」就是定期涨落的潮水。不要读成 xún 或 xìn，所以选 A。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-021
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [char-write, word-meaning]
+    stem: 与《好的故事》原文用字完全一致的一项是（　　）。
+    options:
+      - 幽雅　云锦　荡漾　瘦削
+      - 幽稚　云绵　荡洋　瘦销
+      - 幽雅　云绵　荡漾　瘦削
+      - 优雅　云锦　荡洋　瘦削
+    answer: A
+    explanation: 课文原句是「这故事很美丽，幽雅，有趣」，还用「一天云锦」「荡漾」「瘦削」等词。「幽雅」的「幽」不是「优」，「云锦」的「锦」不是「绵」，「荡漾」都是三点水，所以只有 A 与原文用字完全一致。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-022
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 《我的伯父鲁迅先生》中，拉车人的脸上「饱经风霜」，这里的「饱经风霜」是指（　　）。
+    options:
+      - 经历了许多艰难困苦
+      - 经常在风霜里干活
+      - 脸色被风吹得发白
+      - 年纪很大但身体强壮
+    answer: A
+    explanation: 「饱经风霜」中的「饱」是「充分、多」，「风霜」比喻艰难困苦，整个词形容经历过很多艰难困苦。它不是指真的在风霜里干活，所以选 A。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-023
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 有的人——纪念鲁迅有感
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 《有的人——纪念鲁迅有感》中「群众把他抬举得很高，很高」里，「抬举」的意思是（　　）。
+    options:
+      - 抬高、推崇
+      - 用手往上举
+      - 照顾、抚养
+      - 夸奖、批评
+    answer: A
+    explanation: 「抬举」在这里指推崇、尊敬，写人民对为人民奉献的人的敬爱。它不是字面上的「用手往上举」，也不是「照顾、抚养」，所以选 A。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-024
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [idiom-usage]
+    stem: 下列句子中，成语使用恰当的一项是（　　）。
+    options:
+      - 鲁迅先生为别人想得多，为自己想得少，他的高尚品质让人肃然起敬。
+      - 面对敌人的恐吓，他张冠李戴，一点儿也不害怕。
+      - 王老师讲课囫囵吞枣，同学们一听就懂。
+      - 他做事总是饱经风霜，从不考虑后果。
+    answer: A
+    explanation: 「肃然起敬」表示对某人产生恭敬钦佩的感情，用来写鲁迅先生的高尚品质很恰当，所以选 A。「张冠李戴」比喻弄错对象，不能形容不怕恐吓；「囫囵吞枣」指理解得不细，不能形容讲课清楚；「饱经风霜」形容经历艰难困苦，不能形容做事不考虑后果。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T6 选词填空 / 词语辨析 ----------------
+  - id: g6v1u8-025
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 从「盼望」「希望」中选择恰当的词语填在括号里：我于是日日（　　）新年，新年到，闰土也就到了。
+    answer: 盼望
+    explanation: 「盼望」是殷切地希望、期待，比「希望」程度更深，更能写出「我」急切想见到闰土的心情。课文原句用的就是「盼望」，所以填「盼望」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-026
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 从「优美」「幽雅」「优雅」中选择恰当的词语填在括号里：这故事很美丽，（　　），有趣，许多美的人和美的事错综起来像一天云锦。
+    answer: 幽雅
+    explanation: 「幽雅」指幽静而雅致，用来写《好的故事》的意境；「优雅」多形容人的举止姿态优美；「优美」多形容风景、歌声等美好。课文原句是「美丽，幽雅，有趣」，所以填「幽雅」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-027
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 从「囫囵吞枣」「张冠李戴」「恍然大悟」「饱经风霜」中选择恰当的成语填在括号里：伯父说我读书（　　），只注意紧张动人的情节，书里人物的个性都没有搞清楚。
+    answer: 囫囵吞枣
+    explanation: 「囫囵吞枣」比喻读书不加分析、笼统接受，正好对应「只注意情节、没搞清楚人物个性」；「张冠李戴」比喻弄错对象，「恍然大悟」指一下子明白，「饱经风霜」指经历艰难困苦，都不合语境。课文里伯父就是说「我」囫囵吞枣，所以填「囫囵吞枣」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-028
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 从「埋头苦干」「囫囵吞枣」「张冠李戴」「恍然大悟」中选择恰当的词语填在括号里：鲁迅先生称赞那些（　　）的人，说他们「就是中国的脊梁」。
+    answer: 埋头苦干
+    explanation: 「埋头苦干」指专心一意地刻苦工作，与鲁迅名言「有埋头苦干的人……这就是中国的脊梁」相符，所以填「埋头苦干」。「囫囵吞枣」指读书不细，「张冠李戴」指弄错对象，「恍然大悟」指一下子明白，都不合语境。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u8-029
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 缩句：头戴小毡帽的闰土在雪地上捕鸟。
+    answer: 闰土捕鸟。
+    explanation: 缩句要保留句子的主干「谁做什么」。「头戴小毡帽的」是修饰「闰土」的定语，「在雪地上」是表示地点的状语，都可以删去，剩下的主干是「闰土捕鸟」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-030
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为转述句：伯父摸着胡子，笑了笑，说：「还是我的记性好。」
+    answer: 伯父摸着胡子，笑了笑，说，还是他的记性好。
+    explanation: 改转述句要把冒号和引号去掉，把第一人称「我」改成第三人称「他」，句子意思不变。原句是伯父说的话，转述后应为「伯父摸着胡子，笑了笑，说，还是他的记性好」。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-031
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 有的人——纪念鲁迅有感
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为「被」字句：群众把他抬举得很高，很高。
+    answer: 他被群众抬举得很高，很高。
+    explanation: 改「被」字句时，把「把」字句里的动作承受者「他」提到前面作主语，动作发出者「群众」放在「被」后面，其余部分照写。所以改为「他被群众抬举得很高，很高」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-032
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为「被」字句：语文老师工工整整地把鲁迅先生的名言抄在了黑板上。
+    answer: 鲁迅先生的名言被语文老师工工整整地抄在了黑板上。
+    explanation: 「把」字句改「被」字句，要把动作承受者「鲁迅先生的名言」放到句首，动作发出者「语文老师」放在「被」字后面，修饰语「工工整整地」保留。所以改为「鲁迅先生的名言被语文老师工工整整地抄在了黑板上」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u8-033
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：伯父的脸上浮现出慈祥的笑容和亲切的话语。
+    answer: 伯父的脸上浮现出慈祥的笑容。
+    explanation: 病因是搭配不当：「笑容」可以「浮现」，而「话语」不能「浮现」在脸上，删去「和亲切的话语」即可。改后句子是「伯父的脸上浮现出慈祥的笑容」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T10 标点/字词纠错 ----------------
+  - id: g6v1u8-034
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T10
+    knowledge_points: [char-write, word-meaning]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：深蓝的天空中挂着一轮金黄的圆月，下面是海边的沙地，都种着一望无绩的壁绿西瓜。其间有一个十一二岁的少年，颈上套着明晃晃的银项圈，手捏一柄刚叉，向一匹猹尽力地刺去。那猹却将身一扭，反从他的跨下逃走了。
+    answer_blanks: [际, 碧, 钢, 胯]
+    answer: 际；碧；钢；胯
+    explanation: 「一望无绩」应为「一望无际」，「际」指边际；「壁绿」应为「碧绿」，「碧」是青绿色；「刚叉」应为「钢叉」，「钢」是金属；「跨下」应为「胯下」，「胯」是月字旁，指两腿之间。四处错别字依次改为「际、碧、钢、胯」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v1u8-035
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [idiom-usage]
+    stem: 在「走近鲁迅」读书分享会上，请你用几句话向同学们推荐《朝花夕拾》，要求用上一个成语，说清推荐理由，语气要真诚得体。
+    answer: 同学们好！我推荐大家读一读鲁迅先生的《朝花夕拾》。这本书记录了鲁迅先生童年和青少年时期的生活，文字朴实真挚，读起来让人回味无穷。希望大家都能读一读这本书，相信你一定会受益匪浅。
+    explanation: 评分要点：①有称呼，语气真诚得体；②说清推荐理由（如内容、语言、收获）；③用上一个成语（如「回味无穷」「受益匪浅」「爱不释手」）；④语句通顺，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  # ---------------- T15 整本书阅读 ----------------
+  - id: g6v1u8-036
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    paper_types: [final]
+    type_code: T15
+    knowledge_points: [read-extract, read-infer]
+    material_id: m-g6v1u8-001
+    stem: 请根据上面的书籍信息和片段，回答下面的问题。（1）《童年》的作者是谁？他是哪国作家？（2）片段中外祖母是怎样安慰阿廖沙的？请用自己的话概括。（3）结合片段，说说阿廖沙为什么觉得「只要外祖母在身边，再暗的屋子也会亮起来」。
+    answer: （1）《童年》的作者是高尔基，他是苏联作家。（2）外祖母把阿廖沙搂在怀里，轻轻拍着他的背，用温和的声音给他讲好听的故事。（3）因为外祖母的慈爱给了阿廖沙温暖和勇气，让他在黑暗、困难的环境里也不害怕，看到了生活的希望。
+    explanation: 第（1）题 2 分：答出作者高尔基和苏联作家；第（2）题 2 分：答出「搂在怀里」「轻轻拍背」「用温和的声音讲故事」等动作，意思对即可；第（3）题 2 分：答出外祖母的慈爱带来温暖、勇气和希望，言之有理即可。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
+
+  - id: g6v1u8-037
+    grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    paper_types: [final]
+    type_code: T15
+    knowledge_points: [read-extract, read-infer]
+    material_id: m-g6v1u8-002
+    stem: 请根据上面的书籍信息和片段，回答下面的问题。（1）《小英雄雨来》的作者是谁？故事发生在什么时期？（2）鬼子逼问时雨来是怎样做的？从中你体会到雨来怎样的品质？（3）雨来为什么能成功脱险？请结合片段和目录写出两点原因。
+    answer: （1）《小英雄雨来》的作者是管桦，故事发生在抗日战争时期。（2）鬼子把雨来拉到河沿上逼问时，雨来咬着牙，什么也不肯说；我体会到雨来坚强不屈、机智勇敢，宁可牺牲自己也不出卖同志。（3）一是雨来游泳本领高，水性好；二是他趁鬼子不注意，一头扎进河里游走了。
+    explanation: 第（1）题 2 分：答出作者管桦和抗日战争时期；第（2）题 2 分：答出雨来「咬着牙，什么也不肯说」，体会到他坚强勇敢、忠于革命；第（3）题 2 分：答出「游泳本领高」「趁鬼子不注意跳进河里」两点，意思对即可。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T09:50:00
+    created_at: 2026-12-24
