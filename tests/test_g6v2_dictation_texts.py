@@ -293,8 +293,14 @@ EXPECTED_G6V1_TEXTS: dict[str, tuple[str, str]] = {
         "红军不怕远征难，万水千山只等闲。五岭逶迤腾细浪，乌蒙磅礴走泥丸。"
         "金沙水拍云崖暖，大渡桥横铁索寒。更喜岷山千里雪，三军过后尽开颜。",
     ),
-    "d-6-1-6-01": ("浪淘沙（其一）", "九曲黄河万里沙，浪淘风簸自天涯。如今直上银河去，同到牵牛织女家。"),
-    "d-6-1-6-02": ("江南春", "千里莺啼绿映红，水村山郭酒旗风。南朝四百八十寺，多少楼台烟雨中。"),
+    "d-6-1-6-01": (
+        "浪淘沙（其一）",
+        "九曲黄河万里沙，浪淘风簸自天涯。如今直上银河去，同到牵牛织女家。",
+    ),
+    "d-6-1-6-02": (
+        "江南春",
+        "千里莺啼绿映红，水村山郭酒旗风。南朝四百八十寺，多少楼台烟雨中。",
+    ),
     "d-6-1-6-03": (
         "书湖阴先生壁",
         "茅檐长扫净无苔，花木成畦手自栽。一水护田将绿绕，两山排闼送青来。",
@@ -306,9 +312,7 @@ _ID_PATTERN = re.compile(r"^d-6-2-([1-7])-(\d{2})$")
 
 def _g6v2_texts(repo):
     return [
-        text
-        for text in repo.dictation.texts
-        if text.grade == 6 and text.volume == 2
+        text for text in repo.dictation.texts if text.grade == 6 and text.volume == 2
     ]
 
 
@@ -323,22 +327,34 @@ def test_g6v2_dictation_texts_cover_the_textbook_recitation_list(repo):
 
     for text_id, expected in EXPECTED_G6V2_TEXTS.items():
         text = texts[text_id]
-        assert text.title == expected["title"], f"{text_id} 的 title 应为 {expected['title']!r}"
-        assert text.unit == expected["unit"], f"{text_id} 的 unit 应为 {expected['unit']}"
+        assert text.title == expected["title"], (
+            f"{text_id} 的 title 应为 {expected['title']!r}"
+        )
+        assert text.unit == expected["unit"], (
+            f"{text_id} 的 unit 应为 {expected['unit']}"
+        )
         for key_line in expected["key_lines"]:
-            assert key_line in text.body, f"{text_id}《{text.title}》正文缺少教材原句：{key_line!r}"
+            assert key_line in text.body, (
+                f"{text_id}《{text.title}》正文缺少教材原句：{key_line!r}"
+            )
 
 
-def test_g6v2_dictation_texts_have_required_fields_and_fullwidth_textbook_punctuation(repo):
+def test_g6v2_dictation_texts_have_required_fields_and_fullwidth_textbook_punctuation(
+    repo,
+):
     texts = _g6v2_texts(repo)
     assert texts, "data/knowledge/dictation-texts.yaml 里没有任何六年级下册固定文本"
 
     for text in texts:
         match = _ID_PATTERN.match(text.id)
         assert match, f"{text.id} 不符合 d-6-2-<unit>-<NN> 的 id 格式"
-        assert int(match.group(1)) == text.unit, f"{text.id} 的 unit 与 id 中的单元号不一致"
+        assert int(match.group(1)) == text.unit, (
+            f"{text.id} 的 unit 与 id 中的单元号不一致"
+        )
         assert text.title.strip(), f"{text.id} 的 title 为空"
-        assert text.source_note and text.source_note.strip(), f"{text.id} 缺少 source_note"
+        assert text.source_note and text.source_note.strip(), (
+            f"{text.id} 缺少 source_note"
+        )
         assert "统编版六年级下册" in text.source_note, (
             f"{text.id} 的 source_note 要写明据统编版六年级下册哪一单元/哪一课"
         )
@@ -346,21 +362,29 @@ def test_g6v2_dictation_texts_have_required_fields_and_fullwidth_textbook_punctu
             f"{text.id} 的 source_note 要写明用字与标点依据"
         )
         assert text.body.strip(), f"{text.id} 的 body 为空"
-        assert unicodedata.is_normalized("NFC", text.body), f"{text.id} 的 body 未做 NFC 归一化"
+        assert unicodedata.is_normalized("NFC", text.body), (
+            f"{text.id} 的 body 未做 NFC 归一化"
+        )
         assert any(char in "，。；：？！、“”《》" for char in text.body), (
             f"{text.id} 的 body 缺少全角标点：{text.body!r}"
         )
-        assert not any(
-            char != "\n" and char.isascii() for char in text.body
-        ), f"{text.id} 的 body 含半角字符：{text.body!r}"
+        assert not any(char != "\n" and char.isascii() for char in text.body), (
+            f"{text.id} 的 body 含半角字符：{text.body!r}"
+        )
 
 
 def test_g6v2_dictation_text_ids_do_not_collide_with_existing_texts(repo):
     all_ids = [text.id for text in repo.dictation.texts]
     assert len(all_ids) == len(set(all_ids)), "固定文本库出现重复 id"
-    assert not set(EXPECTED_G6V2_TEXTS) & set(EXPECTED_G6V1_TEXTS), "六下 id 不得与六上条目冲突"
-    known_g6v1_ids = {text.id for text in repo.dictation.texts if text.grade == 6 and text.volume == 1}
-    assert set(EXPECTED_G6V2_TEXTS).isdisjoint(known_g6v1_ids), "六下 id 不得与已有六上条目冲突"
+    assert not set(EXPECTED_G6V2_TEXTS) & set(EXPECTED_G6V1_TEXTS), (
+        "六下 id 不得与六上条目冲突"
+    )
+    known_g6v1_ids = {
+        text.id for text in repo.dictation.texts if text.grade == 6 and text.volume == 1
+    }
+    assert set(EXPECTED_G6V2_TEXTS).isdisjoint(known_g6v1_ids), (
+        "六下 id 不得与已有六上条目冲突"
+    )
 
 
 def test_g6v2_answers_match_within_their_own_grade_volume_and_unit(repo):
@@ -386,7 +410,9 @@ def test_g6v2_answers_match_within_their_own_grade_volume_and_unit(repo):
 
 
 def test_g6v1_dictation_texts_are_untouched(repo):
-    g6v1 = [text for text in repo.dictation.texts if text.grade == 6 and text.volume == 1]
+    g6v1 = [
+        text for text in repo.dictation.texts if text.grade == 6 and text.volume == 1
+    ]
     assert [text.id for text in g6v1] == list(EXPECTED_G6V1_TEXTS), (
         "六上既有固定文本条数或 id 被改动（本单只允许在末尾追加六下条目）"
     )
