@@ -20,10 +20,14 @@
     {% endif %}
     {% if block.answer_area_hint %}<p class="sheet-area">作答区：{{ block.answer_area_hint }}</p>{% endif %}
     <div class="question-actions">
-      <form method="post" action="/paper/{{ paper_id }}/question/{{ block.number }}/replace">
+      <form method="post" action="/paper/{{ paper_id }}/question/{{ block.number }}/replace"
+            hx-post="/paper/{{ paper_id }}/question/{{ block.number }}/replace"
+            hx-target="#preview-content" hx-swap="outerHTML show:none">
         <button type="submit" class="button ghost small">换一题</button>
       </form>
-      <form method="post" action="/paper/{{ paper_id }}/question/{{ block.number }}/delete">
+      <form method="post" action="/paper/{{ paper_id }}/question/{{ block.number }}/delete"
+            hx-post="/paper/{{ paper_id }}/question/{{ block.number }}/delete"
+            hx-target="#preview-content" hx-swap="outerHTML show:none">
         <button type="submit" class="button ghost small">删除本题</button>
       </form>
     </div>

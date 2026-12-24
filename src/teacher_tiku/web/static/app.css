@@ -107,6 +107,11 @@ a:hover { color: var(--vermilion); }
 .notice svg { width: 16px; height: 16px; flex: none; margin-top: 4px; }
 .notice-warn { border-left-color: var(--graphite); }
 .notice-error { border-left-color: var(--vermilion); color: var(--vermilion); }
+.edit-toast {
+  position: fixed; left: 50%; bottom: var(--sp-6); transform: translateX(-50%);
+  z-index: 50; width: min(560px, calc(100vw - 2 * var(--sp-5)));
+}
+.edit-toast .notice { margin: 0; background: var(--paper); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); }
 
 /* ---- 印刷表单 ------------------------------------------------------------ */
 .form { margin-top: var(--sp-6); border-top: 1px solid var(--rule); }
