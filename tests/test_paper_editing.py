@@ -1036,3 +1036,71 @@ def test_non_htmx_edit_keeps_redirect_fallback(client):
 
     assert response.status_code == 303
     assert response.headers["Location"].startswith(f"/paper/{paper_id}")
+
+
+# --------------------------------------------------------------------------
+# LSYE-50 交互优化（二）：底部提示框自动淡出 + 样式升级
+# --------------------------------------------------------------------------
+
+
+def test_preview_without_edit_message_has_no_toast(client):
+    paper_id = _generate_paper(client)
+    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    assert 'class="edit-toast"' not in html
+
+
+def test_success_toast_has_auto_dismiss_and_polished_card(client, out_dir: Path):
+    paper_id = _generate_paper(client)
+    response = client.post(
+        f"/paper/{paper_id}/question/2/delete",
+        headers={"HX-Request": "true"},
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'class="edit-toast"' in html
+    assert 'data-dismiss-ms="3200"' in html
+    assert 'class="toast-card is-success"' in html
+    assert '<span class="toast-icon"' in html
+    assert "已删除原第 2 题" in html
+
+
+def test_error_toast_stays_longer_and_uses_error_style(client, out_dir: Path):
+    paper_id = _generate_paper(client)
+    payload = _payload(out_dir, paper_id)
+    target = next(q for q in _flat_questions(payload) if q["type_code"] == "T16")
+
+    response = client.post(
+        f"/paper/{paper_id}/question/{target['number']}/replace",
+        headers={"HX-Request": "true"},
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert 'class="edit-toast"' in html
+    assert 'data-dismiss-ms="5200"' in html
+    assert 'class="toast-card is-error"' in html
+    assert '<span class="toast-icon"' in html
+    assert "没有可替换" in html
+
+
+def test_preview_scripts_and_css_dismiss_toast_with_slow_fade(client):
+    paper_id = _generate_paper(client)
+    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    assert "is-leaving" in html
+    assert "data-dismiss-ms" in html
+    assert "setTimeout" in html
+
+    css = client.get("/static/app.css").get_data(as_text=True)
+    for token in (
+        ".edit-toast",
+        ".toast-card",
+        ".toast-icon",
+        "is-leaving",
+        "@keyframes toast-in",
+        "@keyframes toast-out",
+        "prefers-reduced-motion",
+    ):
+        assert token in css, token
