@@ -198,7 +198,11 @@ class TestG6v2Unit5Expansion:
         assert checked > 0
 
     def test_t7_answers_are_verbatim_substrings_of_unit5_dictation_texts(self, repo):
-        t7 = [question for question in _regular_questions(repo) if question.type_code == "T7"]
+        t7 = [
+            question
+            for question in _regular_questions(repo)
+            if question.type_code == "T7"
+        ]
         assert len(t7) == 3, "第五单元常规题应有 3 道 T7"
         assert {question.lesson for question in t7} == {"文言文二则", "语文园地五"}
         texts = [text for text in repo.dictation.texts if text.unit == 5]
@@ -259,7 +263,9 @@ class TestG6v2Unit5Expansion:
             assert question.answer in question.stem, (
                 f"{question.id} 的待抄句应与 answer 逐字一致"
             )
-            assert question.answer.endswith("。"), f"{question.id} 的 answer 应为完整句子"
+            assert question.answer.endswith("。"), (
+                f"{question.id} 的 answer 应为完整句子"
+            )
             assert 2 <= question.explanation.count("。") <= 4, (
                 f"{question.id} 的 explanation 应为 2–4 句"
             )

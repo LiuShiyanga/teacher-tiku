@@ -1,0 +1,226 @@
+# 六年级下册古诗词诵读（unit 7）题库（LSYE-69）。
+#
+# 古诗词诵读单列为 unit 7，目录含 10 首篇目；本文件为 10 道 T7 默写候选，
+# 逐首覆盖 10 篇，每题 2 分；难度 easy:medium:hard = 4:4:2。
+# 答案逐字对齐 data/knowledge/dictation-texts.yaml 的 unit 7 固定文本。
+# 不在期中范围，paper_types 一律 [final]；全部保持 draft，不产出 T15。
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 中文标点一律全角；答案必须是固定文本库的逐字子串。
+schema_version: 1
+grade: 6
+volume: 2
+unit: 7
+
+questions:
+  # ---------------- T7 古诗文/名言默写 ----------------
+  - id: g6v2u7-001
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 采薇（节选）
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：昔我往矣，杨柳依依。今我来思，　　　　。（《采薇（节选）》）
+    answer: 雨雪霏霏
+    explanation: 这两句写戍边战士归来时，回想离家时杨柳依依，如今归来雨雪霏霏，表达了时光流逝、归途艰辛的悲伤。默写时注意「霏」是雨字头。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-002
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 送元二使安西
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：劝君更尽一杯酒，　　　　。（《送元二使安西》）
+    answer: 西出阳关无故人
+    explanation: 这两句写诗人劝友人再饮一杯酒，因为友人西出阳关之后，就再也没有老朋友了，表达了依依惜别之情。默写时注意「阳关」不要写成「杨关」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-003
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 春夜喜雨
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：随风潜入夜，　　　　。（《春夜喜雨》）
+    answer: 润物细无声
+    explanation: 这两句写春雨随着春风在夜里悄悄落下，无声地滋润着万物。后来「润物细无声」常用来比喻潜移默化的教育。默写时注意「潜」是三点水，「润」不要写成「闰」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-004
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 早春呈水部张十八员外
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：天街小雨润如酥，　　　　。（《早春呈水部张十八员外》）
+    answer: 草色遥看近却无
+    explanation: 这两句写早春小雨细滑滋润，小草远看似有、近看却无，写出早春草色的特点。默写时注意「遥」是走之旁，「却」是右耳旁。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-005
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 江上渔者
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：君看一叶舟，　　　　。（《江上渔者》）
+    answer: 出没风波里
+    explanation: 这两句请人们看那江上像一片树叶的小船，在风浪里时隐时现，表达了对渔者艰辛生活的同情。默写时注意「没」在这里读 mò，指隐没。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-006
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 泊船瓜洲
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：春风又绿江南岸，　　　　？（《泊船瓜洲》）
+    answer: 明月何时照我还
+    explanation: 这两句写和煦的春风又吹绿了江南两岸，诗人望着明月，不知什么时候才能回到家乡，表达了思乡之情。默写时注意「还」是返回的意思。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-007
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 游园不值
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：春色满园关不住，　　　　。（《游园不值》）
+    answer: 一枝红杏出墙来
+    explanation: 这两句写园门虽然久敲不开，但满园的春色是关不住的，一枝红杏已经伸出墙来，表现了春天旺盛的生命力。默写时注意「杏」下面是「口」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-008
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 卜算子·送鲍浩然之浙东
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：若到江南赶上春，　　　　。（《卜算子·送鲍浩然之浙东》）
+    answer: 千万和春住
+    explanation: 这两句叮嘱友人如果到江南赶上春天，一定要和春天同住，表达了词人对友人的美好祝愿。默写时注意「住」不要写成「驻」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-009
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 浣溪沙
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：谁道人生无再少？门前流水尚能西！　　　　。（《浣溪沙》）
+    answer: 休将白发唱黄鸡
+    explanation: 这三句写词人由门前溪水向西流，想到人生也可以重新振作，劝人不要因年老而唱出哀叹时光易逝的曲子，表现了乐观旷达的胸怀。默写时注意「休」是单人旁。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u7-010
+    grade: 6
+    volume: 2
+    unit: 7
+    lesson: 清平乐
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：百啭无人能解，　　　　。（《清平乐》）
+    answer: 因风飞过蔷薇
+    explanation: 这两句写黄鹂百转千回地啼叫却无人能懂，它趁着风势飞过了蔷薇花丛，含蓄地写出春天的离去。默写时注意「啭」是口字旁，「蔷」是草字头。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+

@@ -1,0 +1,848 @@
+# 六年级下册第六单元 题库（LSYE-69，期末卷铺量·第六单元）。
+#
+# 第六单元是综合性学习「难忘小学生活」，目录含 3 个板块：
+# 综合性学习·难忘小学生活、回忆往事、依依惜别。
+# 覆盖 9 种题型 / 35 道常规题：T2×8、T3×2、T4×8、T5×5、T6×4、
+# T8×4、T9×1、T10×1、T11×2；难度 easy:medium:hard = 9:17:9。
+# 本单元没有固定默写文本，T7 为 0；不在期中范围，paper_types 一律 [final]。
+# 全部题目保持 draft，不 approve / reject 任何题；不产出 T15。
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+schema_version: 1
+grade: 6
+volume: 2
+unit: 6
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v2u6-001
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，词语围绕「难忘小学生活」）
+    pinyin_hints: [bì yè, mǔ xiào, jiào huì, tóng chuāng, xī bié, zhēn cáng]
+    answer_blanks: [毕业, 母校, 教诲, 同窗, 惜别, 珍藏]
+    answer: 毕业；母校；教诲；同窗；惜别；珍藏
+    explanation: 六个词都围绕「难忘小学生活」。「母校」指自己读过书的学校，「教诲」是老师的教导，「同窗」指在一起读书的同学。注意「诲」是言字旁，「藏」下面是「臧」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-002
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，注意毕业活动相关词语的写法）
+    pinyin_hints: [chōng jǐng, zhì nèn, miǎn lì, zèng yán, jì niàn cè, lián huān huì]
+    answer_blanks: [憧憬, 稚嫩, 勉励, 赠言, 纪念册, 联欢会]
+    answer: 憧憬；稚嫩；勉励；赠言；纪念册；联欢会
+    explanation: 六个词都与毕业活动有关。「憧憬」是向往美好的未来，「稚嫩」写年纪小、不成熟，「赠言」是临别时说的话。注意「憧憬」都是竖心旁，「勉」是力字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-003
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，词语表达同学间的美好情感）
+    pinyin_hints: [nán wàng, suì yuè, yǒu yì, zhù fú, huí yì, chéng zhǎng]
+    answer_blanks: [难忘, 岁月, 友谊, 祝福, 回忆, 成长]
+    answer: 难忘；岁月；友谊；祝福；回忆；成长
+    explanation: 六个词都表达同学间的美好情感。「岁月」指年月，「祝福」是祝愿幸福平安。注意「谊」是言字旁，「祝」是示字旁，不要写成「衤」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-004
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，注意形近字的区别）
+    pinyin_hints: [yī liàn, liú liàn, gǎn jī, jìng ài, chún zhēn, huān xiào]
+    answer_blanks: [依恋, 留恋, 感激, 敬爱, 纯真, 欢笑]
+    answer: 依恋；留恋；感激；敬爱；纯真；欢笑
+    explanation: 六个词都写对小学生活的感情。「依恋」是舍不得离开，「留恋」是不忍舍弃或离开。注意「恋」下面是心字底，「激」是三点水。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-005
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，注意成语的写法）
+    pinyin_hints: [zhāo xī xiāng chǔ, yǔ zhòng xīn cháng, yī yī bù shě, xún xún shàn yòu, jì yì yóu xīn, lì lì zài mù]
+    answer_blanks: [朝夕相处, 语重心长, 依依不舍, 循循善诱, 记忆犹新, 历历在目]
+    answer: 朝夕相处；语重心长；依依不舍；循循善诱；记忆犹新；历历在目
+    explanation: 六个成语都用来写六年的师生情、同学情。「朝夕相处」指天天在一起，「循循善诱」指善于有步骤地引导。注意「循」是双人旁，「诱」是言字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-006
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，注意成语中易错字的写法）
+    pinyin_hints: [guāng yīn sì jiàn, rì yuè rú suō, qíng shēn yì cháng, yán chuán shēn jiào, wú wēi bù zhì, liàn liàn bù shě]
+    answer_blanks: [光阴似箭, 日月如梭, 情深意长, 言传身教, 无微不至, 恋恋不舍]
+    answer: 光阴似箭；日月如梭；情深意长；言传身教；无微不至；恋恋不舍
+    explanation: 六个成语都表达对小学生活的珍惜。「光阴似箭」「日月如梭」形容时间过得很快，「无微不至」形容关怀照顾非常细心。注意「箭」是竹字头，「梭」是木字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-007
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，词语与校园生活有关）
+    pinyin_hints: [jiào shì, zǒu láng, cāo chǎng, hēi bǎn, líng shēng, hé yǐng]
+    answer_blanks: [教室, 走廊, 操场, 黑板, 铃声, 合影]
+    answer: 教室；走廊；操场；黑板；铃声；合影
+    explanation: 六个词都与校园生活有关。「走廊」是屋檐下或楼房内的走道，「合影」是几个人合在一起照相。注意「廊」是广字头，「操」是提手旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-008
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，词语与毕业联欢活动有关）
+    pinyin_hints: [liú yán, xiě xìn, wǔ tái, zhǎng shēng, lèi shuǐ, yuē dìng]
+    answer_blanks: [留言, 写信, 舞台, 掌声, 泪水, 约定]
+    answer: 留言；写信；舞台；掌声；泪水；约定
+    explanation: 六个词都与毕业留言、联欢有关。「约定」指商量并确定，「舞台」是演出的地方。注意「舞」下面不要多写一竖，「约」是绞丝旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v2u6-009
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [word-meaning]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。六年的小学生活马上就要结束了。回想起在（mǔ xiào）度过的每一天，老师的（jiào huì）常常在耳边响起，同学们的笑脸也让我难以忘怀。我会把这份美好的记忆永远（míng jì）在心里。
+    pinyin_hints: [mǔ xiào, jiào huì, míng jì]
+    answer_blanks: [母校, 教诲, 铭记]
+    answer: 母校；教诲；铭记
+    explanation: 「母校」指自己读过书的学校，「教诲」是老师的教导，「铭记」是深深地记在心里。注意「诲」是言字旁，「铭」是金字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-010
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [word-meaning]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。刚入学时，我们还是（zhì nèn）的孩子，对未来充满了（chōng jǐng）。如今就要毕业了，我要把同窗六年的情谊好好（zhēn cáng）。
+    pinyin_hints: [zhì nèn, chōng jǐng, zhēn cáng]
+    answer_blanks: [稚嫩, 憧憬, 珍藏]
+    answer: 稚嫩；憧憬；珍藏
+    explanation: 「稚嫩」写年纪小、不成熟，「憧憬」是向往美好的未来，「珍藏」是珍重地收藏。注意「憧」和「憬」都是竖心旁，「藏」下面是「臧」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v2u6-011
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [writing-narrative, read-extract]
+    stem: 制作毕业纪念册「成长足迹」栏目时，下列做法最恰当的一项是（　　）。
+    options:
+      - 按时间顺序挑选照片和作品，配上简短的文字说明
+      - 只放自己最喜欢的照片，其他内容全部删掉
+      - 把所有同学的个人信息都详细写进去
+      - 用夸张的词语夸大自己的成绩
+    answer: A
+    explanation: 制作成长纪念册要真实、有序地记录成长过程，按时间顺序选材并配以简洁说明最恰当。把他人信息全部写入、夸大成绩都不合适，只放自己喜欢的照片则无法体现成长足迹。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-012
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, read-extract]
+    stem: 一位同学在毕业纪念册里写道：「一年级时，是老师牵着我的手走进教室；六年级了，我要自己背着书包走向新的学校。」这段话主要表达了什么？（　　）
+    options:
+      - 老师很喜欢牵着学生的手
+      - 作者回顾六年成长，表达了对老师的感激和对未来的期待
+      - 作者不喜欢新的学校
+      - 作者觉得书包越来越重了
+    answer: B
+    explanation: 「一年级时」和「六年级了」形成对比，写出作者从依赖老师到独立自信的成长变化，既有对老师的感激，也有对未来的期待。其他选项都只停留在字面，没有体会出这段话的情感。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-013
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 班级开展「回忆往事」活动，要整理六年来的成长资料。下列资料最能体现「成长」主题的一项是（　　）。
+    options:
+      - 一张最近购买的文具小票
+      - 一份没写完的周末作业
+      - 一年级到六年级的体检记录和不同时期的作业本
+      - 一本与小学生活无关的漫画书
+    answer: C
+    explanation: 一年级的体检记录和六年级的体检记录、不同时期的作业本，能直观地反映身体和学习的成长变化，最切合「成长」主题。文具小票、没写完的作业、无关漫画都不能体现成长。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-014
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, read-extract]
+    stem: 阅读下面同学写的回忆片段：「那次运动会上，我跑在最后，心里直想哭。忽然，跑道边响起了同学们的加油声，我咬紧牙关冲过了终点。」这段描写主要表现了什么？（　　）
+    options:
+      - 作者跑步速度很快
+      - 运动会现场十分吵闹
+      - 作者非常在意比赛名次
+      - 同学之间的鼓励给了作者力量，体现了纯真的友谊
+    answer: D
+    explanation: 片段通过「心里直想哭」到「咬紧牙关冲过终点」的变化，写出同学们的加油声给了作者力量，表现了纯真的同学情谊。作者跑在最后，不能说明速度很快；现场也不是写吵闹。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-015
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [writing-narrative, sentence-imitate]
+    stem: 毕业前，给同学写临别赠言，下列内容最合适的一项是（　　）。
+    options:
+      - 回忆共同经历的往事，表达真诚的祝福和勉励
+      - 指出同学的缺点，希望他以后改正
+      - 只写「再见」两个字，不写其他内容
+      - 抄一段与同学无关的广告词
+    answer: A
+    explanation: 临别赠言应回忆共同经历、表达真诚祝福与勉励，语言得体、感情真挚。指出缺点、只写两个字或抄无关广告词都不符合赠言的写法要求。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-016
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 毕业联欢会筹备组计划安排以下活动，其中最适合放在「依依惜别」环节的一项是（　　）。
+    options:
+      - 数学口算比赛
+      - 播放同学们六年来的合影视频，互赠临别赠言
+      - 进行英语单词听写
+      - 检查各科作业完成情况
+    answer: B
+    explanation: 播放六年合影视频、互赠临别赠言能唤起共同回忆、表达惜别之情，最符合「依依惜别」环节的主题。口算比赛、单词听写、检查作业都是学习活动，与惜别无关。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-017
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, sentence-imitate]
+    stem: 给老师写毕业赠言时，下列句子表达最得体的一项是（　　）。
+    options:
+      - 老师，您讲课时有时声音太小，希望您以后注意。
+      - 老师，我以后再也不来学校了。
+      - 老师，感谢您六年的辛勤教导，您的教诲我会永远铭记在心。
+      - 老师，祝您以后不要再给我们布置作业。
+    answer: C
+    explanation: 给老师的毕业赠言应表达感谢与祝福，语气尊敬得体。C 既表达感谢又表达铭记教诲，最得体；A 是提意见，B 语气生硬，D 带有抱怨，都不适合作为毕业赠言。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-018
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, writing-narrative]
+    stem: 下面四张毕业留言卡中，最符合「依依惜别」主题且语言得体的一项是（　　）。
+    options:
+      - 祝你早日忘记小学的同学和老师，开始新的生活。
+      - 六年时间太长了，我终于可以离开这个学校了。
+      - 毕业以后我们各奔东西，谁也不要再联系谁。
+      - 六年的同窗生活即将结束，愿我们的友谊像常青树一样永远年轻，期待重逢！
+    answer: D
+    explanation: D 用比喻表达对友谊的珍惜和对重逢的期待，符合依依惜别的主题，语言也亲切得体。A、B、C 都表现出对小学生活和同学的厌倦或疏远，与惜别主题相反。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T5 选择正确读音/字形/词义 ----------------
+  - id: g6v2u6-019
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「教诲」中「诲」的正确读音是（　　）。
+    options:
+      - huì
+      - huǐ
+      - huī
+      - hèi
+    answer: A
+    explanation: 「诲」读 huì，意思是教导。它和「悔」（huǐ，后悔）字形相近、读音不同，前者是言字旁，后者是竖心旁。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-020
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 下列词语中，没有错别字的一项是（　　）。
+    options:
+      - 母校　教悔　依依不舍
+      - 母校　教诲　依依不舍
+      - 母校　教诲　依依不舌
+      - 母校　教悔　依衣不舍
+    answer: B
+    explanation: 「教诲」的「诲」是言字旁，指教导；「依依不舍」的「舍」是舍不得。A、D 的「教悔」、C 的「依依不舌」、D 的「依衣不舍」都是错别字。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-021
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「憧憬」的意思是（　　）。
+    options:
+      - 害怕困难
+      - 回忆过去
+      - 向往美好的未来
+      - 感到非常疲倦
+    answer: C
+    explanation: 「憧憬」指向往、期待美好的事物或未来，常与「未来」「生活」搭配。它不是回忆过去，也不是害怕或疲倦。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-022
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「语重心长」的意思是（　　）。
+    options:
+      - 说话声音很小
+      - 说话速度很快
+      - 说话态度很冷淡
+      - 言辞诚恳，情意深长
+    answer: D
+    explanation: 「语重心长」指言辞诚恳，情意深长，多用来形容长辈或老师的教导。它不是形容声音小、速度快或态度冷淡。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-023
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「依依不舍」的意思是（　　）。
+    options:
+      - 形容舍不得离开
+      - 形容非常热闹
+      - 形容十分安静
+      - 形容十分匆忙
+    answer: A
+    explanation: 「依依不舍」形容非常留恋、舍不得分开，常用来写毕业分别时的情景。注意「依依」是留恋的样子，不是「依然」的意思。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T6 选词填空/词语辨析 ----------------
+  - id: g6v2u6-024
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：回忆　回顾。翻开毕业纪念册，我（　　）起六年小学生活的点点滴滴。
+    answer: 回忆
+    explanation: 「回忆」侧重回想过去经历过的事情；「回顾」侧重有总结地回看，多用于历史、工作、学习等。这里想起生活点滴，用「回忆」更恰当。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-025
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：惜别　告别。毕业联欢会上，同学们互相赠送礼物，表达（　　）之情。
+    answer: 惜别
+    explanation: 「惜别」指舍不得分别，多用于书面语和感情色彩较浓的语境；「告别」指离别、辞别，是一般性的动作。「表达惜别之情」搭配自然。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-026
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：教诲　教训。老师亲切的（　　）像春雨一样滋润着我的心田。
+    answer: 教诲
+    explanation: 「教诲」指亲切的教导，多用于长辈、老师；「教训」指从错误或失败中得到的认识，或严厉的批评。这里与「亲切」搭配，用「教诲」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-027
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：依依不舍　争先恐后。相处六年的同学就要分别了，大家（　　），久久不愿离开校园。
+    answer: 依依不舍
+    explanation: 「依依不舍」形容舍不得离开，符合同学分别时久久不愿离去的情景；「争先恐后」指争着向前、唯恐落后，与分别时留恋的心情不符。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v2u6-028
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成被字句：老师把那本毕业纪念册放在了我的桌上。
+    answer: 那本毕业纪念册被老师放在了我的桌上。
+    explanation: 把字句改被字句，要把动作的承受者「那本毕业纪念册」提到句首，用「被」引出动作的发出者「老师」，句子的意思不能改变。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-029
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成转述句：同桌说：「我会永远记住我们一起度过的六年时光。」
+    answer: 同桌说，他会永远记住我们一起度过的六年时光。
+    explanation: 改转述句要删去冒号和引号，把第一人称「我」改成第三人称「他」，句中的「我们」指说话人和听话人双方，不用改。改后不能改变原意。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-030
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的反问句改成陈述句：难道六年的同窗情谊不值得我们永远珍藏吗？
+    answer: 六年的同窗情谊值得我们永远珍藏。
+    explanation: 反问句改陈述句，要删去反问词「难道」和否定词「不」，把句末的问号改成句号，意思保持不变。注意不能把「不」留下，否则意思就反了。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-031
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 用简洁的语言缩句：站在熟悉的校门口，我久久地望着那座陪伴了我六年的教学楼。
+    answer: 我望着教学楼。
+    explanation: 缩句要保留句子的主干「谁干什么」，删去时间、地点、状态等修饰成分。「站在熟悉的校门口」是状语，「久久地」是修饰语，「那座陪伴了我六年的」是定语，都可以删去。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v2u6-032
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T9
+    knowledge_points: [sentence-imitate]
+    stem: 下面的句子有一处语病，请写出修改后的句子：通过这次毕业联欢会，使我更加珍惜同学之间的友谊。
+    answer: 通过这次毕业联欢会，我更加珍惜同学之间的友谊。
+    explanation: 这句话缺少主语，「通过」和「使」同时使用，让句子没有主语。删去「使」，让「我」做主语，句子就通顺了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T10 标点/字词纠错 ----------------
+  - id: g6v2u6-033
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    paper_types: [final]
+    type_code: T10
+    knowledge_points: [word-meaning]
+    stem: 下面这段话中有三个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：翻开毕业纪念册，一张张稚嫩的笑脸出现在眼前。六年来，老师的教悔让我受益匪浅，同学们的帮助也让我感到温暖。如今就要离别了，依依不舍之情犹然而生。我会把这段美好的时光珍臧在心里，时刻激励自己不断前进。
+    answer_blanks: [诲, 油, 藏]
+    answer: 诲；油；藏
+    explanation: 「教悔」应为「教诲」，「诲」是言字旁，指教导；「犹然而生」应为「油然而生」，形容自然而然产生；「珍臧」应为「珍藏」，「藏」下面是「臧」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T11 口语交际/情境表达 ----------------
+  - id: g6v2u6-034
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [writing-narrative, read-infer]
+    stem: 班级正在制作毕业纪念册，请你为「难忘的瞬间」栏目写一段话，记录小学生活中一个让你难忘的瞬间。要求：①写清一件具体的事；②表达真情实感；③至少两句话。
+    answer: 示例：五年级的一次拔河比赛让我至今难忘。比赛到了最关键的时刻，双方僵持不下，我的手被绳子磨得生疼，但看到同学们都在咬牙坚持，我又鼓起了力气。当我们终于把红绸拉过界线时，大家高兴得跳了起来，那一刻我真正感受到了团结的力量。
+    explanation: 评分要点：①写清一件具体的事（时间、地点、经过）得 1 分；②表达真情实感，语句通顺得 1 分；③不少于两句话得 1 分，共 3 分。意思对即可。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  - id: g6v2u6-035
+    grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [writing-narrative, sentence-imitate]
+    stem: 毕业前夕，请你给班主任老师写一段临别赠言。要求：①有称呼；②回忆一件老师关心或教导你的事；③表达感激和祝福；④至少两句话。
+    answer: 示例：敬爱的老师，您好！还记得四年级时我数学考试不及格，是您放学后留下来耐心地给我讲解错题，还鼓励我不要放弃。六年来，您的每一次教导都让我不断进步。毕业之际，我想对您说一声：谢谢您，老师！祝您身体健康，工作顺利，桃李满天下！
+    explanation: 评分要点：①有称呼、语气得体得 1 分；②回忆一件老师关心或教导自己的具体事情得 1 分；③表达感激和祝福，语句通顺且不少于两句话得 1 分，共 3 分。只写套话不结合具体事情最多得 2 分。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+

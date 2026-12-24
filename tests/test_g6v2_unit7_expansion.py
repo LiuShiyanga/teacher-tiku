@@ -107,7 +107,9 @@ class TestG6v2Unit7Expansion:
         assert curriculum is not None
         unit = curriculum.unit(7)
         assert unit is not None
-        assert set(question.lesson for question in questions) <= set(unit.lesson_names())
+        assert set(question.lesson for question in questions) <= set(
+            unit.lesson_names()
+        )
         assert set(unit.lesson_names()) == set(POEM_LESSONS)
 
     def test_knowledge_points_are_valid_and_mapped_for_each_poem(self, repo):
