@@ -47,7 +47,7 @@
 - 预览页题目操作表单同时带普通 POST `action` 与 HTMX 属性（`hx-post`、`hx-target="#preview-content"`、`hx-swap="outerHTML show:none"`）；点击「换一题」「删除本题」只局部替换 `#preview-content`（题目区 + 侧栏题量/总分 + 提示），不整页重载、不闪烁。
 - 服务端收到 `HX-Request: true` 时：成功与失败都返回 `_preview_content.html` 局部片段（HTTP 200，不 303、不返回整页）；成功提示/中文错误提示用固定浮层显示，不改变文档流高度。非 HTMX 请求保持原有 303 重定向 / 400 整页行为作为回退。
 - 局部刷新前后在浏览器端保存并恢复 `window.scrollX` / `window.scrollY`，点击后页面停留在原位置，不跳回顶部。
-- 底部提示浮层（`.edit-toast`）显示后自动淡出：成功约 3.2 秒、失败约 5.2 秒后进入 `.is-leaving` 缓慢淡出（650ms）并从 DOM 移除，不常驻；视觉为带图标与左侧强调线的圆角纸张卡片，`prefers-reduced-motion` 下关闭动画。
+- 底部提示浮层（`.edit-toast`）显示后自动淡出：成功约 3.2 秒、失败约 5.2 秒后进入 `.is-leaving` 缓慢淡出（650ms）并从 DOM 移除，不常驻；视觉为带图标与左侧强调线的圆角纸张卡片，**成功用绿色（`--success`）、失败用红色（`--vermilion`）**（侧边强调线与图标同色，暗色主题有对应绿色 token），`prefers-reduced-motion` 下关闭动画。
 
 ## 验收（可执行）
 

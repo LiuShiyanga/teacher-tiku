@@ -9,6 +9,7 @@
   --paper: #FAFAF8; --ink: #17181A; --graphite: #6B6F76;
   --rule: #D8DAE0; --rule-strong: #B9BCC5; --wash: #F1F1EC;
   --vermilion: #C0392B; --vermilion-dark: #A93226; --on-accent: #FAFAF8;
+  --success: #2F7D4F;
   --sheet: #FFFFFF; --sheet-ink: #17181A;
   --font-display: SimSun, "STSong", "Songti SC", "Noto Serif CJK SC", serif;
   --font-body: "DengXian", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
@@ -127,14 +128,16 @@ a:hover { color: var(--vermilion); }
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.08);
   font-size: 14px; line-height: 1.55;
 }
-.edit-toast .toast-card.is-success { border-left-color: var(--vermilion); }
+.edit-toast .toast-card.is-success { border-left-color: var(--success); }
+.edit-toast .toast-card.is-success .toast-icon { color: var(--success); }
 .edit-toast .toast-card.is-error {
   border-left-color: var(--vermilion);
   background: color-mix(in srgb, var(--paper) 94%, var(--vermilion));
 }
+.edit-toast .toast-card.is-error .toast-icon { color: var(--vermilion); }
 .edit-toast .toast-icon {
   flex: none; display: inline-flex; width: 18px; height: 18px; margin-top: 1px;
-  color: var(--vermilion);
+  color: var(--graphite);
 }
 .edit-toast .toast-icon svg { width: 18px; height: 18px; }
 .edit-toast .toast-text { min-width: 0; overflow-wrap: anywhere; }
@@ -367,6 +370,7 @@ a:hover { color: var(--vermilion); }
     --paper: #141416; --ink: #EDEDE8; --graphite: #9A9C9F;
     --rule: #2C2D31; --rule-strong: #3A3B40; --wash: #1C1D20;
     --vermilion: #E86A56; --vermilion-dark: #F07A66; --on-accent: #141416;
+    --success: #7CC49A;
   }
 }
 
