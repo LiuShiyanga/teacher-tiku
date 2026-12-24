@@ -19,6 +19,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import secrets
 from dataclasses import dataclass
@@ -29,6 +30,11 @@ from urllib.parse import quote, urlsplit
 from flask import Flask, abort, redirect, render_template, request, send_file
 from werkzeug.exceptions import HTTPException
 
+from teacher_tiku.assembly.editing import (
+    PaperEditError,
+    delete_question as delete_paper_question,
+    replace_question as replace_paper_question,
+)
 from teacher_tiku.assembly.numbering import chinese_number
 from teacher_tiku.assembly.paper import (
     InsufficientQuestionsError,
@@ -53,6 +59,7 @@ from teacher_tiku.render.docx import (
 )
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
 from teacher_tiku.selection import selector as selection_scope
+from teacher_tiku.selection.replacement import ReplacementUnavailable
 from teacher_tiku.selection.selector import ScopeNotSupported, SelectionDataGap
 
 DEFAULT_HOST = "127.0.0.1"
@@ -81,6 +88,12 @@ _GRADE_VOLUME_RE = re.compile(r"(\d{1,2})-(\d{1,2})")
 
 # 表单提交的同源校验：只接受本机页面的 POST（本机 Web 界面的 CSRF 兜底）。
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+
+# 改卷成功后的中文提示（按 code 查表，避免把任意文本直接拼进页面）。
+_EDIT_NOTICES = {
+    "deleted": "已删除原第 {number} 题，题号已重新排好。",
+    "replaced": "已为第 {number} 题换上同知识点的新题。",
+}
 
 
 def exam_choices() -> tuple[tuple[str, str], ...]:
@@ -114,7 +127,6 @@ def current_academic_year(today: date | None = None) -> str:
     day = today or date.today()
     start = day.year if day.month >= 9 else day.year - 1
     return f"{start}-{start + 1}"
-
 
 
 @dataclass(frozen=True)
@@ -270,9 +282,7 @@ def create_app(
                 200,
             )
         except ScopeNotSupported:
-            return _form_error(
-                "目前只支持六年级上册、下册的期中卷和期末卷。", form
-            )
+            return _form_error("目前只支持六年级上册、下册的期中卷和期末卷。", form)
         except SelectionDataGap:
             return _form_error(
                 "这个年级册次的教材目录还没有准备好，暂时出不了卷；可以先选六年级上册。",
@@ -310,9 +320,14 @@ def create_app(
         return redirect(f"/paper/{paper_id}", code=303)
 
     # ---- GET /paper/<id>：文字版内容预览（只读 paper.json，同步瞬时返回） ----
-    @app.get("/paper/<paper_id>")
-    def preview_paper(paper_id: str):
-        paper = _load_paper(out_root, paper_id)
+    def _render_preview(
+        paper_id: str,
+        paper: Paper,
+        *,
+        edit_error: str | None = None,
+        edit_notice: str | None = None,
+        status: int = 200,
+    ):
         degraded = [
             {
                 "number": question.number,
@@ -321,7 +336,7 @@ def create_app(
             }
             for question, note in degraded_questions(paper)
         ]
-        return render_template(
+        html = render_template(
             "preview.html",
             paper=paper,
             paper_id=paper_id,
@@ -333,7 +348,41 @@ def create_app(
             # 示例卷是固定样例：旧版页面硬规则要求示例预览不出现内部术语 seed；
             # 真实组卷才展示本次 seed，方便老师「再来一套同款」时复现。
             seed_display=paper.seed if paper.exam and paper.seed is not None else None,
+            edit_error=edit_error,
+            edit_notice=edit_notice,
         )
+        return html, status
+
+    @app.get("/paper/<paper_id>")
+    def preview_paper(paper_id: str):
+        paper = _load_paper(out_root, paper_id)
+        return _render_preview(paper_id, paper, edit_notice=_edit_notice(request))
+
+    # ---- POST /paper/<id>/question/<number>/delete：手动删题 ----------
+    @app.post("/paper/<paper_id>/question/<int:number>/delete")
+    def delete_question_route(paper_id: str, number: int):
+        paper = _load_paper(out_root, paper_id)
+        try:
+            updated = delete_paper_question(paper, number)
+        except (PaperEditError, ReplacementUnavailable) as exc:
+            return _render_preview(paper_id, paper, edit_error=str(exc), status=400)
+        save_error = _save_edited_paper(out_root, paper_id, updated)
+        if save_error is not None:
+            return _render_preview(paper_id, paper, edit_error=save_error, status=400)
+        return redirect(f"/paper/{paper_id}?notice=deleted&number={number}", code=303)
+
+    # ---- POST /paper/<id>/question/<number>/replace：同知识点换一题 ----
+    @app.post("/paper/<paper_id>/question/<int:number>/replace")
+    def replace_question_route(paper_id: str, number: int):
+        paper = _load_paper(out_root, paper_id)
+        try:
+            updated = replace_paper_question(repo, paper, number)
+        except (PaperEditError, ReplacementUnavailable) as exc:
+            return _render_preview(paper_id, paper, edit_error=str(exc), status=400)
+        save_error = _save_edited_paper(out_root, paper_id, updated)
+        if save_error is not None:
+            return _render_preview(paper_id, paper, edit_error=save_error, status=400)
+        return redirect(f"/paper/{paper_id}?notice=replaced&number={number}", code=303)
 
     # ---- GET /paper/<id>/docx：下载（中文文件名不乱码） ----------------
     @app.get("/paper/<paper_id>/docx")
@@ -354,8 +403,7 @@ def create_app(
         )
         chinese_name = quote(f"{paper.title}.docx", safe="")
         response.headers["Content-Disposition"] = (
-            f'attachment; filename="{ascii_name}"; '
-            f"filename*=UTF-8''{chinese_name}"
+            f"attachment; filename=\"{ascii_name}\"; filename*=UTF-8''{chinese_name}"
         )
         return response
 
@@ -374,7 +422,11 @@ def create_app(
                 405: "这个操作不支持，请回到首页重新开始。",
                 500: "页面出错了，请回到首页重试。",
             }.get(error.code or 500, "页面打不开，请回到首页重试。")
-        title = "找不到这份试卷" if error.code == 404 and "试卷" in message else "页面打不开"
+        title = (
+            "找不到这份试卷"
+            if error.code == 404 and "试卷" in message
+            else "页面打不开"
+        )
         if error.code == 404 and "试卷" not in message:
             title = "找不到这个页面"
         return render_template("error.html", title=title, message=message), error.code
@@ -415,7 +467,9 @@ def _same_origin(origin: str, request_host: str) -> bool:
     if not origin_host:
         return False
     allowed = set(_LOOPBACK_HOSTS)
-    host = (urlsplit(f"//{request_host}").hostname or "").lower() if request_host else ""
+    host = (
+        (urlsplit(f"//{request_host}").hostname or "").lower() if request_host else ""
+    )
     if host:
         allowed.add(host)
     return origin_host in allowed
@@ -439,6 +493,17 @@ def _parse_units(text: str) -> list[int] | None:
         if unit not in units:
             units.append(unit)
     return units or None
+
+
+def _edit_notice(request) -> str | None:
+    code = (request.args.get("notice") or "").strip()
+    template = _EDIT_NOTICES.get(code)
+    if template is None:
+        return None
+    number_text = (request.args.get("number") or "").strip()
+    if not number_text.isdigit():
+        return None
+    return template.format(number=int(number_text))
 
 
 def _seed_text(request) -> str:
@@ -474,7 +539,9 @@ def _initial_form(repo: Repository, params, today: date | None = None) -> _Form:
         exam = default_exam
     # 学年：给一个按当前日期推导的默认值并显示出来，老师可以改；
     # 它不是「配比里的默认学年」，提交时表单会显式带回。
-    academic_year = (params.get("academic_year") or current_academic_year(today)).strip()
+    academic_year = (
+        params.get("academic_year") or current_academic_year(today)
+    ).strip()
     units = params.get("units")
     if units is None:
         grade, volume = _split_grade_volume(grade_volume)
@@ -631,6 +698,7 @@ def _save_new_paper(out_root: Path, paper: Paper) -> tuple[str | None, str | Non
     try:
         render_paper(paper, docx_path)
         write_paper_json(paper, json_path)
+        _sync_docx_mtime(docx_path, json_path)
     except UnsupportedAnswerAreaError:
         _discard_outputs(json_path, docx_path)
         return None, (
@@ -654,6 +722,28 @@ def _discard_outputs(*paths: Path) -> None:
             pass
 
 
+def _sync_docx_mtime(docx_path: Path, json_path: Path) -> None:
+    """新建卷先渲染后写 JSON：把 `.docx` 的 mtime 对齐 JSON，避免被当成旧缓存。"""
+    try:
+        json_stat = json_path.stat()
+        os.utime(docx_path, ns=(json_stat.st_atime_ns, json_stat.st_mtime_ns))
+    except OSError:
+        pass
+
+
+def _save_edited_paper(out_root: Path, paper_id: str, paper: Paper) -> str | None:
+    """改卷落盘：先写 JSON（事实来源），再删 `.docx` 缓存；失败返回中文原因。"""
+    directory = _papers_dir(out_root)
+    json_path = directory / f"{paper_id}.json"
+    docx_path = directory / f"{paper_id}.docx"
+    try:
+        write_paper_json(paper, json_path)
+    except (PaperFileError, OSError):
+        return "试卷改动没能保存，请检查 out/ 目录是否可写后重试。"
+    _discard_outputs(docx_path)
+    return None
+
+
 def _load_paper(out_root: Path, paper_id: str) -> Paper:
     if _PAPER_ID_RE.fullmatch(paper_id or "") is None:
         abort(404, description="找不到这份试卷，可能是链接不完整。")
@@ -668,7 +758,17 @@ def _load_paper(out_root: Path, paper_id: str) -> Paper:
 
 def _ensure_docx(out_root: Path, paper_id: str, paper: Paper) -> Path:
     path = _papers_dir(out_root) / f"{paper_id}.docx"
-    if not path.is_file():
+    json_path = _papers_dir(out_root) / f"{paper_id}.json"
+    stale = False
+    if path.is_file():
+        try:
+            stale = (
+                json_path.is_file()
+                and path.stat().st_mtime_ns < json_path.stat().st_mtime_ns
+            )
+        except OSError:
+            stale = True
+    if not path.is_file() or stale:
         render_paper(paper, path)
     return path
 

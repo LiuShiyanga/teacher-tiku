@@ -820,6 +820,7 @@ def test_delete_and_replace_routes_persist_json_and_rewrite_docx(
     ]
     assert _docx_stems(download.data) == expected_stems
     assert download.data != original_docx
+    download.close()
 
     replaced = client.post(f"/paper/{paper_id}/question/1/replace")
     assert replaced.status_code == 303
@@ -837,6 +838,7 @@ def test_delete_and_replace_routes_persist_json_and_rewrite_docx(
         f"{q['number']}. {q['stem']}" for q in _flat_questions(after_replace)
     ]
     assert _docx_stems(redownload.data) == expected_after_replace
+    redownload.close()
 
 
 def test_edit_does_not_change_seed_replay(client, out_dir: Path):
