@@ -872,3 +872,198 @@ def test_midterm_cli_prints_default_scope(data_copy, tmp_path):
     assert result.returncode == 0, result.stderr
     assert "第1–4单元" in result.stdout, result.stdout
 
+
+# --------------------------------------------------------------------------
+# LSYE-71：阅读题按同篇材料整组抽取（不跨篇拼半篇）
+# --------------------------------------------------------------------------
+
+T13_IDS_BY_MATERIAL = {
+    "m-g6v1u1-001": ["g6v1u1-036", "g6v1u1-037", "g6v1u1-038", "g6v1u1-039"],
+    "m-g6v1u2-001": ["g6v1u2-036", "g6v1u2-038", "g6v1u2-039", "g6v1u2-040"],
+}
+
+
+def _reading_section(paper):
+    return next(section for section in paper.sections if section.title == "阅读")
+
+
+def test_final_t13_subquestions_come_from_one_material(repo):
+    """期末 T13 count=4：4 道小题必须来自同一篇课文，按原小题序连续输出。"""
+    from teacher_tiku.assembly.paper import build_paper
+
+    for seed in (1, 7, 42, 99):
+        paper = build_paper(
+            repo,
+            grade=6,
+            volume=1,
+            exam="final",
+            seed=seed,
+            academic_year="2026-2027",
+        )
+        assert paper.total_score == 100
+        assert len(paper.questions()) == 23
+
+        reading = _reading_section(paper)
+        t13 = [question for question in reading.questions if question.type_code == "T13"]
+        assert len(t13) == 4, f"seed {seed}：T13 应有 4 题"
+        assert round(sum(question.score for question in t13), 2) == 12
+
+        material_ids = {question.material_id for question in t13}
+        assert len(material_ids) == 1 and None not in material_ids, (
+            f"seed {seed}：T13 4 题跨篇了：{sorted(str(item) for item in material_ids)}"
+        )
+        material_id = next(iter(material_ids))
+        assert material_id in T13_IDS_BY_MATERIAL
+
+        # 篇内按原小题序（题号升序）输出，且在阅读部分连续成块。
+        assert [question.source_id for question in t13] == T13_IDS_BY_MATERIAL[material_id]
+        positions = [reading.questions.index(question) for question in t13]
+        assert positions == list(range(positions[0], positions[0] + 4))
+
+        # 解析引用的小题号与卷面题序一致：草原四题解析写明第（1）—第（4）题。
+        if material_id == "m-g6v1u1-001":
+            for index, question in enumerate(t13, start=1):
+                assert f"第（{index}）题" in question.explanation, (
+                    f"seed {seed}：{question.source_id} 的解析小题号与卷面题序不一致"
+                )
+
+
+def test_midterm_t13_is_still_two_complete_materials(repo):
+    """期中 T13 count=8：2 篇课内阅读各 4 题，两篇都完整，不因成组抽取缺题。"""
+    from teacher_tiku.assembly.paper import build_paper
+
+    paper = build_paper(
+        repo,
+        grade=6,
+        volume=1,
+        exam="midterm",
+        seed=42,
+        academic_year="2026-2027",
+    )
+    assert paper.total_score == 100
+
+    reading = _reading_section(paper)
+    t13 = [question for question in reading.questions if question.type_code == "T13"]
+    assert len(t13) == 8
+    assert round(sum(question.score for question in t13), 2) == 24
+
+    grouped: dict[str, list] = {}
+    for question in t13:
+        grouped.setdefault(question.material_id, []).append(question)
+    assert set(grouped) == set(T13_IDS_BY_MATERIAL)
+    for material_id, questions in grouped.items():
+        assert len(questions) == 4, f"{material_id} 应刚好 4 题"
+        assert [question.source_id for question in questions] == T13_IDS_BY_MATERIAL[
+            material_id
+        ]
+        positions = [reading.questions.index(question) for question in questions]
+        assert positions == list(range(positions[0], positions[0] + 4))
+
+
+def test_final_other_reading_types_keep_whole_materials_in_order(repo):
+    """T14/T15 整篇成组、T12 等单题材料正常抽取；同材料连续且篇内题号升序。"""
+    from teacher_tiku.assembly.paper import build_paper
+
+    paper = build_paper(
+        repo,
+        grade=6,
+        volume=1,
+        exam="final",
+        seed=42,
+        academic_year="2026-2027",
+    )
+    reading = _reading_section(paper)
+    by_type: dict[str, list] = {}
+    for question in reading.questions:
+        by_type.setdefault(question.type_code, []).append(question)
+
+    assert len(by_type["T12"]) == 1
+    assert by_type["T12"][0].material_id is not None
+
+    t14 = by_type["T14"]
+    assert len(t14) == 4
+    assert {question.material_id for question in t14} == {"m-g6v1u3-001"}
+    assert [question.source_id for question in t14] == [
+        "g6v1u3-036",
+        "g6v1u3-037",
+        "g6v1u3-038",
+        "g6v1u3-039",
+    ]
+
+    assert len(by_type["T15"]) == 1
+    assert by_type["T15"][0].material_id is not None
+
+    for material in reading.materials:
+        owners = [
+            question
+            for question in reading.questions
+            if question.material_id == material.id
+        ]
+        assert owners, f"材料 {material.id} 进了卷面却没有任何小题"
+        ids = [question.source_id for question in owners]
+        assert ids == sorted(ids), f"{material.id} 篇内小题顺序被打乱：{ids}"
+        positions = [reading.questions.index(question) for question in owners]
+        assert positions == list(range(positions[0], positions[0] + len(owners)))
+
+
+def test_final_same_seed_writes_byte_identical_json_with_grouped_t13(repo, tmp_path):
+    from teacher_tiku.assembly.paper import build_paper, write_paper_json
+
+    papers = [
+        write_paper_json(
+            build_paper(
+                repo,
+                grade=6,
+                volume=1,
+                exam="final",
+                seed=42,
+                academic_year="2026-2027",
+            ),
+            tmp_path / name / "final.json",
+        )
+        for name in ("a", "b")
+    ]
+    assert papers[0].read_bytes() == papers[1].read_bytes()
+
+
+def test_final_t13_cannot_form_whole_material_reports_gap_without_half_paper(
+    data_copy, tmp_path
+):
+    """两篇各剩 3 题（共 6 ≥ 4）但无法整篇凑 4 题：报缺题清单，不跨篇拼 2+2。"""
+    for filename, question_id in (
+        ("unit-1.yaml", "g6v1u1-036"),
+        ("unit-2.yaml", "g6v1u2-036"),
+    ):
+        path = data_copy / "questions" / "grade-6-vol-1" / filename
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+        target = next(item for item in raw["questions"] if item["id"] == question_id)
+        target["review_status"] = "rejected"
+        path.write_text(
+            yaml.safe_dump(raw, allow_unicode=True, sort_keys=False),
+            encoding="utf-8",
+            newline="\n",
+        )
+
+    out = tmp_path / "final.json"
+    result = run_cli(
+        "--data-dir",
+        str(data_copy),
+        "build-paper",
+        "--grade",
+        "6",
+        "--volume",
+        "1",
+        "--exam",
+        "final",
+        "--academic-year",
+        "2026-2027",
+        "--out",
+        str(out),
+    )
+    assert result.returncode == 1, result.stderr
+    assert "组卷失败：题库 approved 题不足" in result.stderr
+    assert "T13" in result.stderr
+    assert "缺 1 题" in result.stderr, result.stderr
+    assert "整篇" in result.stderr, result.stderr
+    assert not out.exists(), "无法整篇成组时不得产出半成品试卷 JSON"
+
