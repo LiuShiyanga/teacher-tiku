@@ -386,9 +386,9 @@ questions:
     type_code: T4
     knowledge_points: [read-infer]
     stem: 《宇宙生命之谜》主要说明了（　　）。
-    options: [地球之外是否有生命存在，是人类一直在探索的谜, 火星上已经发现了生命, 地球是太阳系中唯一有水的行星, 人类很快就能搬到火星上生活]
-    answer: A
-    explanation: 课文围绕「地球之外是否有生命存在」这一谜题，介绍了天体存在生命的条件和人类探索的历程，最后也没有下结论。选项 B、D 把探索说成了已经实现的事实，C 的说法课文并没有这样讲。
+    options: [火星上已经发现了生命, 地球之外是否有生命存在，是人类一直在探索的谜, 地球是太阳系中唯一有水的行星, 人类很快就能搬到火星上生活]
+    answer: B
+    explanation: 课文围绕「地球之外是否有生命存在」这一谜题，介绍了天体存在生命的条件和人类探索的历程，最后也没有下结论。选项 A、D 把探索说成了已经实现的事实，C 的说法课文并没有这样讲。
     difficulty: medium
     score: 2
     source: generated
@@ -438,8 +438,8 @@ questions:
     type_code: T4
     knowledge_points: [read-extract]
     stem: 故宫博物院旧称（　　）。
-    options: [紫禁城, 皇城, 颐和园, 天坛]
-    answer: A
+    options: [皇城, 紫禁城, 颐和园, 天坛]
+    answer: B
     explanation: 故宫是明清两代的皇宫，旧称「紫禁城」。颐和园、天坛都是北京的其他名胜，不是故宫的旧称。
     difficulty: easy
     score: 2
@@ -462,8 +462,8 @@ questions:
     type_code: T4
     knowledge_points: [read-extract]
     stem: 课文介绍故宫博物院时，主要采用的说明顺序是（　　）。
-    options: [由南到北的空间顺序, 由北到南的空间顺序, 按建造时间先后的时间顺序, 由内到外的逻辑顺序]
-    answer: A
+    options: [按建造时间先后的时间顺序, 由北到南的空间顺序, 由南到北的空间顺序, 由内到外的逻辑顺序]
+    answer: C
     explanation: 课文沿着北京城的中轴线，从南边的午门写起，依次写三大殿、后三宫、御花园，最后到北边的神武门，是典型的由南到北的空间顺序。抓住表示方位和行踪的词就能判断。
     difficulty: medium
     score: 2
@@ -486,8 +486,8 @@ questions:
     type_code: T4
     knowledge_points: [read-infer]
     stem: 读了《竹节人》《宇宙生命之谜》《故宫博物院》，我们对「有目的地阅读」的理解是（　　）。
-    options: [根据阅读目的选择恰当的阅读方法，与目的关系不大的内容可以略读或跳过, 每篇课文都要从头到尾一字不落地读, 只读自己最感兴趣的段落, 所有课文都用同样的速度读]
-    answer: A
+    options: [所有课文都用同样的速度读, 每篇课文都要从头到尾一字不落地读, 只读自己最感兴趣的段落, 根据阅读目的选择恰当的阅读方法，与目的关系不大的内容可以略读或跳过]
+    answer: D
     explanation: 本单元的语文要素是「根据阅读目的，选用恰当的阅读方法」：目的不同，关注的内容和读法也不同，与目的关系不大的内容可以略读或跳过。一字不落、只凭兴趣、速度一律，都不是「有目的地阅读」。
     difficulty: hard
     score: 2
@@ -511,8 +511,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「叱咤风云」中「咤」的读音是（　　）。
-    options: [zhà, chà, chá, zhá]
-    answer: A
+    options: [chà, zhà, chá, zhá]
+    answer: B
     explanation: 「咤」读 zhà，「叱咤风云」形容声势威力极大。不要因为右边是「宅」就读成 zhá，也不要受「诧」影响读成 chà。
     difficulty: easy
     score: 2
@@ -535,8 +535,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「弄巧成拙」中「拙」的读音是（　　）。
-    options: [zhuō, chū, zhuó, zhóu]
-    answer: A
+    options: [zhuó, chū, zhuō, zhóu]
+    answer: C
     explanation: 「拙」读 zhuō，是笨、不灵巧的意思，与「绌」（chù）、「茁」（zhuó）都不同。读准声调，才不会把「拙」写错成别的字。
     difficulty: medium
     score: 2
@@ -559,8 +559,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「沧海一粟」中「粟」的读音是（　　）。
-    options: [sù, lì, shù, xù]
-    answer: A
+    options: [xù, lì, shù, sù]
+    answer: D
     explanation: 「粟」读 sù，是谷子。它和「栗」（lì，栗子）字形相近、读音不同，把「沧海一粟」写成「沧海一栗」是最常见的错。
     difficulty: medium
     score: 2
@@ -583,8 +583,8 @@ questions:
     type_code: T5
     knowledge_points: [word-meaning]
     stem: 「陨石」中「陨」的意思是（　　）。
-    options: [从高空坠落, 圆形的, 损坏的, 埋在地下的]
-    answer: A
+    options: [圆形的, 从高空坠落, 损坏的, 埋在地下的]
+    answer: B
     explanation: 「陨」是从高处坠落的意思，「陨石」就是从宇宙空间坠落地球的石块。不能望文生义理解成「圆形的石头」或「埋在地下的石头」。
     difficulty: hard
     score: 2
@@ -607,8 +607,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「矗立」中「矗」的读音是（　　）。
-    options: [chù, zhù, chǔ, cù]
-    answer: A
+    options: [cù, zhù, chǔ, chù]
+    answer: D
     explanation: 「矗」读 chù，是高高地直立的意思。不要受「直」的影响读成 zhù，也不要读成三声 chǔ。
     difficulty: easy
     score: 2
@@ -631,8 +631,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「湛蓝」中「湛」的读音是（　　）。
-    options: [zhàn, shèn, zàn, chén]
-    answer: A
+    options: [zàn, shèn, zhàn, chén]
+    answer: C
     explanation: 「湛」读 zhàn，是深的意思，「湛蓝」形容深蓝色。不要因为右边是「甚」就读成 shèn 或 chén。
     difficulty: medium
     score: 2
