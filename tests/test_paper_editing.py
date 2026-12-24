@@ -1104,3 +1104,25 @@ def test_preview_scripts_and_css_dismiss_toast_with_slow_fade(client):
         "prefers-reduced-motion",
     ):
         assert token in css, token
+
+
+def test_toast_success_uses_green_and_error_uses_red(client):
+    css = client.get("/static/app.css").get_data(as_text=True)
+
+    assert "--success:" in css
+    assert (
+        ".edit-toast .toast-card.is-success { border-left-color: var(--success); }"
+        in css
+    )
+    assert (
+        ".edit-toast .toast-card.is-success .toast-icon { color: var(--success); }"
+        in css
+    )
+    assert ".edit-toast .toast-card.is-error {" in css
+    assert "border-left-color: var(--vermilion);" in css
+    assert (
+        ".edit-toast .toast-card.is-error .toast-icon { color: var(--vermilion); }"
+        in css
+    )
+    dark_theme = css.split("@media (prefers-color-scheme: dark)", 1)[1]
+    assert "--success:" in dark_theme
