@@ -316,11 +316,11 @@ questions:
     knowledge_points: [word-meaning, read-infer]
     stem: 《只有一个地球》中「地球是无私的，它向人类慷慨地提供矿产资源」里的「慷慨」是什么意思？（　　）
     options:
-      - 大方，不吝惜
       - 情绪激动
+      - 大方，不吝惜
       - 充满同情
       - 小心谨慎
-    answer: A
+    answer: B
     explanation: 「慷慨」在这里形容地球毫不吝惜地把矿产资源提供给人类。「慷慨」还有「情绪激昂」的意思，但在本句中取「大方、不吝惜」，要结合语境理解。
     difficulty: easy
     score: 2
@@ -342,11 +342,11 @@ questions:
     knowledge_points: [read-extract, read-infer]
     stem: 《只有一个地球》中，宇航员为什么发出「我们这个地球太可爱了，同时又太容易破碎了」的感叹？（　　）
     options:
-      - 地球美丽壮观，但自然资源有限，又容易遭到破坏
       - 地球体积很大，可以容纳很多人口
       - 地球离太阳很远，气候十分寒冷
+      - 地球美丽壮观，但自然资源有限，又容易遭到破坏
       - 宇宙中还有很多适合人类居住的星球
-    answer: A
+    answer: C
     explanation: 地球晶莹美丽、孕育生命，所以「可爱」；但它渺小、自然资源有限，人类又随意毁坏资源，所以「容易破碎」。这句感叹提醒我们要精心保护地球。
     difficulty: medium
     score: 2
@@ -368,11 +368,11 @@ questions:
     knowledge_points: [read-extract, read-infer]
     stem: 《青山不老》中，老人创造的「奇迹」指的是什么？（　　）
     options:
-      - 用十五年时间绿化了八条沟，造起防风林带和林网
       - 在山沟里盖起了一排新房子
       - 把山上的树全部砍掉改种庄稼
       - 带领乡亲们搬出了晋西北
-    answer: A
+      - 用十五年时间绿化了八条沟，造起防风林带和林网
+    answer: D
     explanation: 课文中老人用十五年时间绿化了八条沟，造了七条防风林带、三千七百亩林网，让荒山变成了绿洲。这就是他创造的「奇迹」，表现了他植树造林、造福后代的精神。
     difficulty: easy
     score: 2
@@ -420,11 +420,11 @@ questions:
     knowledge_points: [read-infer, sentence-imitate]
     stem: 《三黑和土地》中「活像旱天的鹅，一见了水就连头带尾巴钻进水底」把农民比作旱天的鹅，主要表现了什么？（　　）
     options:
-      - 农民对土地的渴望和珍视
       - 农民害怕天旱没有收成
+      - 农民对土地的渴望和珍视
       - 农民喜欢在水中游泳
       - 农民的生活十分悠闲
-    answer: A
+    answer: B
     explanation: 旱天的鹅见到水就迫不及待地钻进去，作者用它比喻农民得到土地后的急切和喜悦，表现农民对土地的渴望与珍视。比喻要联系本体和喻体的相似点来理解。
     difficulty: medium
     score: 2
@@ -446,12 +446,12 @@ questions:
     knowledge_points: [word-meaning]
     stem: 「五行」指的是下列哪一组？（　　）
     options:
-      - 金、木、水、火、土
       - 稻、麦、黍、菽、稷
       - 宫、商、角、徵、羽
+      - 金、木、水、火、土
       - 黄、青、赤、白、黑
-    answer: A
-    explanation: 「五行」指金、木、水、火、土五种物质，是中国古代用来概括自然万物的说法。B 项是「五谷」，C 项是「五音」，D 项是「五彩」，要分清这些文化常识。
+    answer: C
+    explanation: 「五行」指金、木、水、火、土五种物质，是中国古代用来概括自然万物的说法。A 项是「五谷」，B 项是「五音」，D 项是「五彩」，要分清这些文化常识。
     difficulty: easy
     score: 2
     source: generated
@@ -472,12 +472,12 @@ questions:
     knowledge_points: [word-meaning, read-infer]
     stem: 「五音」指的是下列哪一组？（　　）
     options:
-      - 宫、商、角、徵、羽
       - 金、木、水、火、土
       - 稻、麦、黍、菽、稷
       - 黄、青、赤、白、黑
-    answer: A
-    explanation: 「五音」指宫、商、角、徵、羽，是我国古代音乐的五种基本音级。B 项是「五行」，C 项是「五谷」，D 项是「五彩」，不能混淆。
+      - 宫、商、角、徵、羽
+    answer: D
+    explanation: 「五音」指宫、商、角、徵、羽，是我国古代音乐的五种基本音级。A 项是「五行」，B 项是「五谷」，C 项是「五彩」，不能混淆。
     difficulty: medium
     score: 2
     source: generated
@@ -525,12 +525,12 @@ questions:
     knowledge_points: [char-write, word-meaning]
     stem: 下列词语中，没有错别字的一项是（　　）。
     options:
-      - 晶莹　摇篮　和蔼可亲
       - 晶莹　摇蓝　和蔼可亲
+      - 晶莹　摇篮　和蔼可亲
       - 荧晶　摇篮　和蔼可亲
       - 晶莹　摇篮　和霭可亲
-    answer: A
-    explanation: 「摇篮」的「篮」是竹字头，指篮子，不能写成草字头的「蓝」；「和蔼可亲」的「蔼」是草字头，不能写成雨字头的「霭」；「晶莹」的「晶」是品字形结构，不是「荧」。所以只有 A 项没有错别字。
+    answer: B
+    explanation: 「摇篮」的「篮」是竹字头，指篮子，不能写成草字头的「蓝」；「和蔼可亲」的「蔼」是草字头，不能写成雨字头的「霭」；「晶莹」的「晶」是品字形结构，不是「荧」。所以只有 B 项没有错别字。
     difficulty: medium
     score: 2
     source: generated
@@ -551,11 +551,11 @@ questions:
     knowledge_points: [word-meaning]
     stem: 「肆虐」在《青山不老》中的意思是（　　）。
     options:
-      - 任意残害，文中指风沙任意逞凶
       - 放肆地休息
       - 到处蔓延生长
+      - 任意残害，文中指风沙任意逞凶
       - 用力地吹拂
-    answer: A
+    answer: C
     explanation: 「肆」是任意、放纵，「虐」是残害，合起来指任意残害或迫害；文中说风沙「肆虐」，指风沙任意逞凶，写出晋西北自然环境的险恶。
     difficulty: medium
     score: 2
@@ -577,12 +577,12 @@ questions:
     knowledge_points: [char-write, word-meaning]
     stem: 下列词语中，字形全部正确的一项是（　　）。
     options:
-      - 旱天　荞麦　公粮　枕头
       - 旱天　乔麦　公粮　枕头
       - 旱天　荞麦　公粮　枕斗
       - 汗天　荞麦　公粮　枕头
-    answer: A
-    explanation: 「荞麦」的「荞」是草字头，不能写成「乔」；「枕头」的「头」不能写成「斗」；「旱天」的「旱」是日字底，指天旱，不是流汗的「汗」。因此只有 A 项字形全部正确。
+      - 旱天　荞麦　公粮　枕头
+    answer: D
+    explanation: 「荞麦」的「荞」是草字头，不能写成「乔」；「枕头」的「头」不能写成「斗」；「旱天」的「旱」是日字底，指天旱，不是流汗的「汗」。因此只有 D 项字形全部正确。
     difficulty: medium
     score: 2
     source: generated
@@ -603,12 +603,12 @@ questions:
     knowledge_points: [word-meaning]
     stem: 「五彩」指的是下列哪一组？（　　）
     options:
-      - 黄、青、赤、白、黑
       - 金、木、水、火、土
+      - 黄、青、赤、白、黑
       - 宫、商、角、徵、羽
       - 稻、麦、黍、菽、稷
-    answer: A
-    explanation: 「五彩」指黄、青、赤、白、黑五种颜色，是我国古代对色彩的传统说法。B 项是「五行」，C 项是「五音」，D 项是「五谷」，要结合《语文园地六》的「日积月累」记牢。
+    answer: B
+    explanation: 「五彩」指黄、青、赤、白、黑五种颜色，是我国古代对色彩的传统说法。A 项是「五行」，C 项是「五音」，D 项是「五谷」，要结合《语文园地六》的「日积月累」记牢。
     difficulty: easy
     score: 2
     source: generated
