@@ -168,7 +168,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T2
     knowledge_points: [pinyin-tone, char-write]
-    stem: 看拼音，写词语。（共 6 个，词语出自《董存瑞舍身炸暗堡》中写战斗场面的句子）
+    stem: 看拼音，写词语。（共 6 个，词语出自课文里写战斗场面的句子）
     pinyin_hints: [zhàn yì, àn bǎo, diāo bǎo, yǎn hù, pú fú, chōng fēng]
     answer_blanks: [战役, 暗堡, 碉堡, 掩护, 匍匐, 冲锋]
     answer: 战役；暗堡；碉堡；掩护；匍匐；冲锋

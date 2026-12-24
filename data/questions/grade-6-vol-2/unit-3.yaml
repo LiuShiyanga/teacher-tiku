@@ -45,7 +45,7 @@ questions:
     paper_types: [midterm, final]
     type_code: T2
     knowledge_points: [pinyin-tone, char-write]
-    stem: 看拼音，写词语。（共 6 个，词语出自《匆匆》开头写自然景物的句子）
+    stem: 看拼音，写词语。（共 6 个，词语出自课文开头写自然景物的句子）
     pinyin_hints: [yàn zi, yáng liǔ, táo huā, rì zi, cōng cōng, kōng xū]
     answer_blanks: [燕子, 杨柳, 桃花, 日子, 匆匆, 空虚]
     answer: 燕子；杨柳；桃花；日子；匆匆；空虚
