@@ -277,10 +277,11 @@ def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
     """没有 draft 的单元是正常状态：只写表头、照常写快照，不报错。
 
     第一到第四单元各有自己的铺量 PR，第七单元是样例题库，都会陆续有 draft；
-    第五单元还没有题，用它当「空单元」，四个 PR 谁先合都不会把这条测试弄红。
+    第五单元已有题（LSYE-52 铺量），改用仍为空的六下第一单元当「空单元」，
+    保留「空单元导出只有表头」的断言。
     """
-    out = tmp_path / "unit5.csv"
-    outcome = _export(data_copy, out, unit=5)
+    out = tmp_path / "grade6-vol2-unit1.csv"
+    outcome = _export(data_copy, out, grade=6, volume=2, unit=1)
     assert outcome.count == 0
     assert csv_io.read_csv(out) == []
     text = out.read_text(encoding="utf-8-sig").strip()
@@ -426,11 +427,27 @@ def test_apply_detects_removed_pinyin_suffix_as_stem_edit(tmp_path, data_copy):
 
 
 def test_cli_export_empty_unit_prints_notice_and_exits_zero(tmp_path, data_copy, capsys):
+    """第五单元已有题（LSYE-52），改用仍为空的六下第一单元验证空单元提示。"""
     from teacher_tiku.cli.main import main
 
-    out = tmp_path / "unit5.csv"
-    code = main(["--data-dir", str(data_copy), "review", "export", "--unit", "5", "--out", str(out)])
+    out = tmp_path / "grade6-vol2-unit1.csv"
+    code = main(
+        [
+            "--data-dir",
+            str(data_copy),
+            "review",
+            "export",
+            "--grade",
+            "6",
+            "--volume",
+            "2",
+            "--unit",
+            "1",
+            "--out",
+            str(out),
+        ]
+    )
     assert code == 0
     captured = capsys.readouterr()
-    assert "第 5 单元没有待审题" in captured.out
+    assert "第 1 单元没有待审题" in captured.out
     assert csv_io.read_csv(out) == []
