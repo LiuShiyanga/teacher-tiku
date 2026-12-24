@@ -19,7 +19,7 @@
     <div class="sheet-pinyin-pairs">
       <p class="sheet-pinyin">拼音提示与答案：</p>
       {% for pair in block.pinyin_pairs %}
-      <span class="pinyin-pair">{% if pair.hint %}<span class="pinyin-hint">{{ pair.hint }}</span>{% endif %}{% if pair.answer %}<span class="preview-answer"><span class="answer-tag">答案</span><span class="answer-text">{{ pair.answer }}</span></span>{% endif %}</span>
+      <span class="pinyin-pair">{% if pair.hint %}<span class="pinyin-hint">{{ pair.hint }}</span>{% endif %}{% if pair.answer %}<span class="preview-answer"><span class="answer-text">{{ pair.answer }}</span></span>{% endif %}</span>
       {% endfor %}
     </div>
     {% elif block.pinyin_hints %}
