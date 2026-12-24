@@ -283,17 +283,34 @@ def test_profile_reading_is_additively_equivalent():
         assert slots == {("T13", 3.0): 8, ("T14", 4.0): 4}
         assert reading.subtotal == 40
 
+    # 六上保持 40 分阅读（12+16+6+6）；六下期末按 LSYE-64 三份六下样卷校准：
+    # 三份均无整本书阅读 T15（0/3），阅读总额 32–37 均值 34，去掉 T15 后正好 34。
+    final_readings: dict[int, tuple[dict[tuple[str, float], int], float]] = {}
+    for volume in (1, 2):
         final = table.find(6, volume, "final")
         assert final is not None
         reading = next(section for section in final.sections if section.key == "reading")
-        slots = {(item.type_code, item.score): item.count for item in reading.items}
-        assert slots == {
+        final_readings[volume] = (
+            {(item.type_code, item.score): item.count for item in reading.items},
+            reading.subtotal,
+        )
+    assert final_readings[1] == (
+        {
             ("T12", 6.0): 1,
             ("T13", 3.0): 4,
             ("T14", 4.0): 4,
             ("T15", 6.0): 1,
-        }
-        assert reading.subtotal == 40
+        },
+        40,
+    )
+    assert final_readings[2] == (
+        {
+            ("T12", 6.0): 1,
+            ("T13", 3.0): 4,
+            ("T14", 4.0): 4,
+        },
+        34,
+    )
 
 
 def test_midterm_reading_has_eight_subquestions_and_three_materials(repo, tmp_path: Path):

@@ -105,9 +105,13 @@ def test_out_of_scope_request_does_not_fall_back_to_grade6(repo):
     assert select(repo, grade=6, volume=1, paper_type="final", unit=7).questions
 
 
-def test_missing_curriculum_is_a_data_gap_not_a_scope_error(repo):
-    with pytest.raises(SelectionDataGap):
+def test_missing_curriculum_is_a_data_gap_not_a_scope_error(data_copy):
+    """LSYE-64 后六下目录已入仓：在隔离 data_copy 里删掉它，仍必须是数据缺口而不是范围错误。"""
+    (data_copy / "curriculum" / "grade-6-vol-2.yaml").unlink(missing_ok=True)
+    repo = load_repository(data_copy)
+    with pytest.raises(SelectionDataGap) as excinfo:
         select(repo, grade=6, volume=2, paper_type="final")
+    assert "教材目录" in str(excinfo.value)
 
 
 def test_unknown_paper_type_is_rejected(repo):

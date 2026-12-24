@@ -298,12 +298,11 @@ def test_export_filters_by_unit(tmp_path, data_copy):
 def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
     """没有 draft 的单元是正常状态：只写表头、照常写快照，不报错。
 
-    第一到第四单元各有自己的铺量 PR，第七单元是样例题库，都会陆续有 draft；
-    第五单元已有题（LSYE-52 铺量），改用仍为空的六下第一单元当「空单元」，
-    保留「空单元导出只有表头」的断言。
+    第一到第八单元都有铺量题，六下也已有目录；改用永久为空的第 9 单元
+    （不在任何册目录里）当「空单元」，避免后续六下铺量把夹具又写红。
     """
-    out = tmp_path / "grade6-vol2-unit1.csv"
-    outcome = _export(data_copy, out, grade=6, volume=2, unit=1)
+    out = tmp_path / "grade6-vol2-unit9.csv"
+    outcome = _export(data_copy, out, grade=6, volume=2, unit=9)
     assert outcome.count == 0
     assert csv_io.read_csv(out) == []
     text = out.read_text(encoding="utf-8-sig").strip()
@@ -322,7 +321,18 @@ def test_export_filters_by_grade_and_volume(tmp_path, data_copy):
         ]
     )
     assert _export(data_copy, tmp_path / "g6v1.csv", grade=6, volume=1).count == expected
-    assert _export(data_copy, tmp_path / "g6v2.csv", grade=6, volume=2).count == 0
+    expected_volume_2 = len(
+        [
+            question
+            for question in repo.questions()
+            if question.review_status.value == "draft"
+            and (question.grade, question.volume) == (6, 2)
+        ]
+    )
+    assert (
+        _export(data_copy, tmp_path / "g6v2.csv", grade=6, volume=2).count
+        == expected_volume_2
+    )
 
 
 # ------------------------------------- 题干内联拼音（显示口径，LSYE-26）
@@ -453,10 +463,10 @@ def test_apply_detects_removed_pinyin_suffix_as_stem_edit(tmp_path, data_copy):
 
 
 def test_cli_export_empty_unit_prints_notice_and_exits_zero(tmp_path, data_copy, capsys):
-    """第五单元已有题（LSYE-52），改用仍为空的六下第一单元验证空单元提示。"""
+    """空单元用永久为空的第 9 单元验证提示，不依赖六下铺量进度。"""
     from teacher_tiku.cli.main import main
 
-    out = tmp_path / "grade6-vol2-unit1.csv"
+    out = tmp_path / "grade6-vol2-unit9.csv"
     code = main(
         [
             "--data-dir",
@@ -468,12 +478,12 @@ def test_cli_export_empty_unit_prints_notice_and_exits_zero(tmp_path, data_copy,
             "--volume",
             "2",
             "--unit",
-            "1",
+            "9",
             "--out",
             str(out),
         ]
     )
     assert code == 0
     captured = capsys.readouterr()
-    assert "第 1 单元没有待审题" in captured.out
+    assert "第 9 单元没有待审题" in captured.out
     assert csv_io.read_csv(out) == []
