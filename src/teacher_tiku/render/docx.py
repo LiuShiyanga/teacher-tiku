@@ -66,6 +66,22 @@ def _question_space_before_pt(layout: Layout, *, previous_has_area: bool) -> flo
     return space_before_pt
 
 
+def _material_title_space_before_pt(
+    layout: Layout, *, previous_has_area: bool
+) -> float:
+    """阅读材料小标题段前（pt）。
+
+    基础段前为 `material_title_space_before_pt`（8pt，LSYE-48）；材料紧跟**有作答区的
+    上一题**时，作答区是表格、没有段落 `w:after`，把 `answer_space_after_pt` 叠加到材料
+    小标题段前（8 + 8 = 16pt，LSYE-61，与题与题净间距一致）。大题标题/指导语后的首篇
+    材料、上一题无作答区时仍只用基础段前 8pt。
+    """
+    space_before_pt = layout.material_title_space_before_pt
+    if previous_has_area:
+        space_before_pt += layout.answer_space_after_pt
+    return space_before_pt
+
+
 # 作答区在提示文案里的名字（`area_label` 用；与 `AnswerArea` 一一对应）。
 _AREA_LABELS: dict[AnswerArea, str] = {
     AnswerArea.NONE: "无作答区",
@@ -567,10 +583,16 @@ def _write_section(
                 raise ValueError(
                     f"第 {question.number} 题引用的材料 {material_id} 不在本部分 materials 里。"
                 )
-            _write_material(document, material, layout)
+            _write_material(
+                document,
+                material,
+                layout,
+                previous_has_area=previous_has_area,
+            )
             printed_materials.add(material_id)
-            # 新材料开启新的一段：材料小标题段前 / 正文后第一题各按自己的普通段前，
-            # 不把上一题作答区的段后带过整段材料（LSYE-48）。
+            # 新材料开启新的一段：材料小标题段前在上一题有作答区时叠加作答区段后
+            # （LSYE-61）；正文后第一题恢复为普通题干段前，不把上一题作答区段后带过
+            # 整段材料（LSYE-48）。
             previous_has_area = False
         _write_question(
             document,
@@ -583,16 +605,25 @@ def _write_section(
         previous_has_area = question.answer_area is not AnswerArea.NONE
 
 
-def _write_material(document: object, material: PaperMaterial, layout: Layout) -> None:
+def _write_material(
+    document: object,
+    material: PaperMaterial,
+    layout: Layout,
+    *,
+    previous_has_area: bool = False,
+) -> None:
     """阅读材料：标题加粗、正文首行缩进 2 字符（卷式规格 §6）。
 
     材料正文与它的第一道小题**不得跨页分离**：这里每个材料段落都 `keepNext`，
     下一段就是小题题干（题干本身也 `keepNext` 到作答区），形成一条不能被分页切开的链。
     中文标点/生僻字靠 `w:rFonts/@w:eastAsia` 指定宋体，不用文本框、不改字符。
+    材料小标题段前在上一题有作答区时叠加作答区段后（LSYE-61）。
     """
     if material.title:
         title = document.add_paragraph()  # type: ignore[attr-defined]
-        title.paragraph_format.space_before = Pt(layout.material_title_space_before_pt)
+        title.paragraph_format.space_before = Pt(
+            _material_title_space_before_pt(layout, previous_has_area=previous_has_area)
+        )
         title.paragraph_format.space_after = Pt(layout.material_title_space_after_pt)
         title.paragraph_format.line_spacing = Pt(layout.material_line_pt)
         title.paragraph_format.keep_with_next = True
