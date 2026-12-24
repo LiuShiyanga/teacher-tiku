@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from teacher_tiku.data.repository import load_repository
+from teacher_tiku.data.writer import write_question_fields
 from teacher_tiku.models.enums import PaperType
 from teacher_tiku.selection.export_guard import DraftInExportError, assert_exportable
 from teacher_tiku.selection.selector import (
@@ -11,6 +13,18 @@ from teacher_tiku.selection.selector import (
     SelectionDataGap,
     select,
 )
+from tests.test_helpers import unit7_file
+
+
+def _reopen_as_draft(data_root, *question_ids):
+    """LSYE-60 全量 approve 后库里已无 draft：在 data_copy 里按需改回 draft 保住用例。"""
+    path = unit7_file(data_root)
+    for question_id in question_ids:
+        write_question_fields(
+            path,
+            question_id,
+            {"review_status": "draft", "reviewed_by": None, "reviewed_at": None},
+        )
 
 
 def test_default_selection_only_returns_approved(repo):
@@ -19,12 +33,15 @@ def test_default_selection_only_returns_approved(repo):
     for question in result.questions:
         assert question.review_status.value == "approved", f"{question.id} 不是 approved"
     ids = {question.id for question in result.questions}
-    assert "g6v1u7-003" not in ids  # draft
-    assert "g6v1u7-013" not in ids  # draft
+    # LSYE-60 后 003/013 已 approve，应纳入默认取题；019 仍是 rejected，不得进入
+    assert "g6v1u7-003" in ids
+    assert "g6v1u7-013" in ids
     assert "g6v1u7-019" not in ids  # rejected
 
 
-def test_drafts_in_scope_are_reported_even_when_excluded(repo):
+def test_drafts_in_scope_are_reported_even_when_excluded(data_copy):
+    _reopen_as_draft(data_copy, "g6v1u7-003", "g6v1u7-013")
+    repo = load_repository(data_copy)
     result = select(repo, grade=6, volume=1, paper_type="final", unit=7)
     in_scope_drafts = {
         question.id
@@ -34,10 +51,16 @@ def test_drafts_in_scope_are_reported_even_when_excluded(repo):
         and PaperType.FINAL in question.paper_types
     }
     assert {question.id for question in result.drafts_in_scope} == in_scope_drafts
+    assert {question.id for question in result.drafts_in_scope} == {
+        "g6v1u7-003",
+        "g6v1u7-013",
+    }
     assert result.preview_notice() is None
 
 
-def test_include_drafts_is_preview_only(repo):
+def test_include_drafts_is_preview_only(data_copy):
+    _reopen_as_draft(data_copy, "g6v1u7-003")
+    repo = load_repository(data_copy)
     result = select(repo, grade=6, volume=1, paper_type="final", unit=7, include_drafts=True)
     ids = {question.id for question in result.questions}
     assert "g6v1u7-003" in ids
@@ -57,7 +80,8 @@ def test_type_filter_selects_one_type(repo):
     result = select(repo, grade=6, volume=1, paper_type="final", unit=7, type_codes={"T7"})
     assert result.questions
     assert {question.type_code for question in result.questions} == {"T7"}
-    assert len(result.questions) == 4
+    # LSYE-60 后第七单元新增的 4 道 T7 也已 approve，与既有 4 道合计 8 道
+    assert len(result.questions) == 8
 
 
 @pytest.mark.parametrize("grade", [1, 2, 3, 4, 5])

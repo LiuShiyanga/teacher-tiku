@@ -33,11 +33,12 @@ def test_sample_bank_has_enough_questions_and_types(repo):
     assert len({question.type_code for question in questions}) >= 3
 
 
-def test_sample_covers_three_review_states(repo):
+def test_sample_covers_approved_and_rejected_review_states(repo):
+    """LSYE-60 全量 approve 后库里已无 draft：样例题库覆盖已审与驳回两种状态。"""
     states = {question.review_status for question in repo.questions()}
-    assert ReviewStatus.DRAFT in states
     assert ReviewStatus.APPROVED in states
     assert ReviewStatus.REJECTED in states
+    assert ReviewStatus.DRAFT not in states
 
 
 def test_every_question_has_answer_and_explanation(repo):

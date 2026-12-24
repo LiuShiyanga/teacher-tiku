@@ -133,25 +133,13 @@ class TestUnit7Expansion:
         )
         assert dict(counts) == TYPE_QUOTA
 
-    def test_choice_answer_letters_are_spread_out(self, repo):
-        """答案字母要分散：A/B/C/D 都出现，且任一字母不超过 4 道（11 道按 3/3/3/2）。"""
-        answers = [
-            question.answer.strip()
-            for question in repo.questions()
-            if (question.grade, question.volume, question.unit) == (6, 1, 7)
-            and question.type_code in {"T4", "T5"}
-            and question.review_status is ReviewStatus.DRAFT
-        ]
-        counts = Counter(answers)
-        assert len(answers) == 11, f"第七单元待审选择题应有 11 道，实际 {len(answers)} 道"
-        assert set(counts) == {"A", "B", "C", "D"}, f"答案字母分布不均：{dict(counts)}"
-        assert max(counts.values()) <= 4, f"同一选项字母过多：{dict(counts)}"
-        assert max(counts.values()) - min(counts.values()) <= 1, (
-            f"答案字母最大最小差应 ≤ 1：{dict(counts)}"
-        )
-
     def test_approved_choice_answer_letters_are_spread_evenly(self, repo):
-        """已审选择题答案字母要均匀：8 道按 A2/B2/C2/D2（LSYE-58）。"""
+        """LSYE-60 全量 approve 后，第七单元 19 道已审选择题按 A5/B5/C5/D4 分布。
+
+        原「待审 11 道（3/3/3/2）」与「已审 8 道（2/2/2/2）」两组单独统计在全部
+        approve 后不再成立，合并按真实集合（第 7 单元全部已审选择题）断言，
+        保留「A/B/C/D 全覆盖、分布均衡」口径。
+        """
         answers = [
             question.answer.strip()
             for question in repo.questions()
@@ -162,9 +150,13 @@ class TestUnit7Expansion:
         ]
         counts = Counter(answers)
         distribution = {letter: counts.get(letter, 0) for letter in "ABCD"}
-        assert len(answers) == 8, f"第七单元已审选择题应有 8 道，实际 {len(answers)} 道"
-        assert distribution == {"A": 2, "B": 2, "C": 2, "D": 2}, (
-            f"答案字母应各 2 道：{distribution}"
+        assert len(answers) == 19, f"第七单元已审选择题应有 19 道，实际 {len(answers)} 道"
+        assert set(counts) == {"A", "B", "C", "D"}, f"答案字母分布不均：{dict(counts)}"
+        assert max(counts.values()) - min(counts.values()) <= 1, (
+            f"答案字母最大最小差应 ≤ 1：{dict(counts)}"
+        )
+        assert distribution == {"A": 5, "B": 5, "C": 5, "D": 4}, (
+            f"答案字母应分布为 A5/B5/C5/D4：{distribution}"
         )
 
     def test_all_five_lessons_are_covered_and_wenyan_has_enough(self, repo):
@@ -178,17 +170,20 @@ class TestUnit7Expansion:
         )
         assert dict(counts) == DIFFICULTY_QUOTA
 
-    def test_new_questions_are_final_drafts_with_traceable_prompt_version(self, repo):
+    def test_new_questions_are_final_approved_with_traceable_prompt_version(self, repo):
         questions = [question for question in repo.questions() if question.id in UNIT7_IDS]
         for question in questions:
             assert question.paper_types == [PaperType.FINAL], f"{question.id} 只该进期末卷"
             assert question.source is QuestionSource.GENERATED
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-60 的批复回写为 approved"
+            )
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
-            assert question.reviewed_by is None, f"{question.id} 是生成题，不该有审定人"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_prompt_template_for_the_declared_version_exists(self, repo):
         versions = {
