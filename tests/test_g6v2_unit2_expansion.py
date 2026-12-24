@@ -202,9 +202,7 @@ class TestG6V2Unit2Expansion:
         assert checked > 0
 
     def test_choice_questions_have_four_distinct_options_and_bracket(self, repo):
-        choice_questions = [
-            q for q in _regular(repo) if q.type_code in {"T4", "T5"}
-        ]
+        choice_questions = [q for q in _regular(repo) if q.type_code in {"T4", "T5"}]
         assert len(choice_questions) == 12
         for question in choice_questions:
             assert len(question.options) == 4, (
@@ -220,9 +218,7 @@ class TestG6V2Unit2Expansion:
 
     def test_choice_answer_letters_are_spread_out(self, repo):
         answers = [
-            q.answer.strip()
-            for q in _regular(repo)
-            if q.type_code in {"T4", "T5"}
+            q.answer.strip() for q in _regular(repo) if q.type_code in {"T4", "T5"}
         ]
         counts = Counter(answers)
         assert set(counts) == {"A", "B", "C", "D"}, f"答案字母分布不均：{dict(counts)}"
@@ -301,7 +297,9 @@ class TestG6V2Unit2Expansion:
         assert "不少于450字" in question.stem
         for keyword in ("评分要点", "内容", "结构", "语言", "书写"):
             assert keyword in question.answer, f"评分要点缺「{keyword}」"
-        assert len(question.answer) <= 800, "习作答案只存评分要点与参考思路，不存整篇范文"
+        assert len(question.answer) <= 800, (
+            "习作答案只存评分要点与参考思路，不存整篇范文"
+        )
         assert "范文" not in question.answer
         assert question.knowledge_points == ["writing-narrative"]
 
@@ -309,8 +307,19 @@ class TestG6V2Unit2Expansion:
         types = {q.type_code for q in _all_unit2(repo)}
         assert "T15" not in types, "LSYE-64 校准后六下期末不排 T15，本组不产出 T15"
         assert types <= {
-            "T1", "T2", "T3", "T4", "T5", "T6", "T7", "T8", "T9", "T10", "T11",
-            "T13", "T16",
+            "T1",
+            "T2",
+            "T3",
+            "T4",
+            "T5",
+            "T6",
+            "T7",
+            "T8",
+            "T9",
+            "T10",
+            "T11",
+            "T13",
+            "T16",
         }
 
     def test_bank_validates_with_zero_errors_and_warnings(self):
