@@ -1,0 +1,945 @@
+# 六年级下册第三单元题库（LSYE-68：六下题库铺量·第 3–4 单元）。
+#
+# 第三单元是习作单元（《匆匆》《那个星期天》与习作例文《别了，语文课》
+# 《阳光的两种用法》、习作·让真情自然流露）。
+#
+# 常规 35 道（g6v2u3-001 … g6v2u3-035）：T2×8、T3×2、T4×9、T5×6、T6×4、
+# T7×0、T8×3、T9×1、T10×1、T11×1；难度 9:17:9。
+# 说明：六下 lesson-mapping.yaml 的《匆匆》未挂 `wenyan-recite`（固定默写文本
+# 虽在 dictation-texts.yaml 中有 d-6-2-3-01），本单不改底座，按无默写文本单元
+# 的处理把 3 道 T7 额度转给 T4（+2）、T5（+1）；T7 候选由第四单元特殊题与
+# LSYE-67/69 提供。该映射不一致已在交付评论说明，等维护者决定是否补挂。
+# 本组特殊题型：T14 课外阅读 1 篇材料 × 4 道小题（g6v2u3-036 … 039），
+# 材料 m-g6v2u3-001 为朱自清《春（节选）》（公有领域，400–600 字）。
+# 全部为 draft：生成流程不 approve，等产品主人批审 CSV。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]`；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 2
+unit: 3
+
+materials:
+  # ---------------- T14 课外阅读材料（公有领域散文节选） ----------------
+  - id: m-g6v2u3-001
+    title: 春（节选）
+    body: |-
+      盼望着，盼望着，东风来了，春天的脚步近了。
+      一切都像刚睡醒的样子，欣欣然张开了眼。山朗润起来了，水涨起来了，太阳的脸红起来了。
+      小草偷偷地从土里钻出来，嫩嫩的，绿绿的。园子里，田野里，瞧去，一大片一大片满是的。坐着，躺着，打两个滚，踢几脚球，赛几趟跑，捉几回迷藏。风轻悄悄的，草软绵绵的。
+      桃树、杏树、梨树，你不让我，我不让你，都开满了花赶趟儿。红的像火，粉的像霞，白的像雪。花里带着甜味儿；闭了眼，树上仿佛已经满是桃儿、杏儿、梨儿。花下成千成百的蜜蜂嗡嗡地闹着，大小的蝴蝶飞来飞去。野花遍地是：杂样儿，有名字的，没名字的，散在草丛里，像眼睛，像星星，还眨呀眨的。
+      “吹面不寒杨柳风”，不错的，像母亲的手抚摸着你。风里带来些新翻的泥土的气息，混着青草味儿，还有各种花的香，都在微微润湿的空气里酝酿。鸟儿将窠巢安在繁花嫩叶当中，高兴起来了，呼朋引伴地卖弄清脆的喉咙，唱出宛转的曲子，与轻风流水应和着。牛背上牧童的短笛，这时候也成天在嘹亮地响着。
+    source_note: 朱自清《春》，据人民教育出版社公开课文页面录文（https://www.pep.com.cn/xw/zt/hd/ywsd/sfsd/7s/201806/t20180629_1926018.shtml）。版权状态：作者朱自清1948年逝世，按《中华人民共和国著作权法》作者终生加死后50年，保护期已于1998年12月31日届满，属公有领域。
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v2u3-001
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《匆匆》开头写自然景物的句子）
+    pinyin_hints: [yàn zi, yáng liǔ, táo huā, rì zi, cōng cōng, kōng xū]
+    answer_blanks: [燕子, 杨柳, 桃花, 日子, 匆匆, 空虚]
+    answer: 燕子；杨柳；桃花；日子；匆匆；空虚
+    explanation: 「燕子」的「燕」是草字头加四点底；「杨柳」的「柳」右边是「卯」，不要少写一撇；「匆匆」两个字都是「勿」多一点，注意不要写错；「空虚」的「虚」是虎字头，指里面空了。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-002
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《匆匆》中写时间悄悄溜走的句子）
+    pinyin_hints: [nuó yí, xuán zhuǎn, zhē wǎn, tàn xī, pái huái, zhēng róng]
+    answer_blanks: [挪移, 旋转, 遮挽, 叹息, 徘徊, 蒸融]
+    answer: 挪移；旋转；遮挽；叹息；徘徊；蒸融
+    explanation: 「挪移」的「挪」是提手旁；「旋转」的「转」读 zhuǎn，是改变方向；「遮挽」的「挽」是提手旁；「蒸融」的「融」左边是「鬲」，不要写成「隔」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-003
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《匆匆》中写作者流泪与沉思的句子）
+    pinyin_hints: [tóu cén cén, lèi shān shān, chì luǒ luǒ, yóu sī, qīng yān, bó wù]
+    answer_blanks: [头涔涔, 泪潸潸, 赤裸裸, 游丝, 轻烟, 薄雾]
+    answer: 头涔涔；泪潸潸；赤裸裸；游丝；轻烟；薄雾
+    explanation: 「头涔涔」的「涔」是三点水，读 cén；「泪潸潸」的「潸」也是三点水，读 shān；「赤裸裸」的「裸」是衣字旁；「薄雾」的「薄」读 bó，不读 báo。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-004
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《匆匆》中写日子在不知不觉中溜走的句子）
+    pinyin_hints: [jué chá, níng rán, máng máng rán, xié xié, wēi fēng, hén jì]
+    answer_blanks: [觉察, 凝然, 茫茫然, 斜斜, 微风, 痕迹]
+    answer: 觉察；凝然；茫茫然；斜斜；微风；痕迹
+    explanation: 「觉察」的「察」是宝盖头；「凝然」的「凝」是两点水；「茫茫然」的「茫」是草字头，不要写成「芒」；「斜斜」的「斜」是斗字旁；「痕迹」的「痕」是病字头。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-005
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《那个星期天》开头写院子景物的句子）
+    pinyin_hints: [míng mèi, bō nòng, yǐ xué, huà bào, cǎo cóng, huāng cǎo]
+    answer_blanks: [明媚, 拨弄, 蚁穴, 画报, 草丛, 荒草]
+    answer: 明媚；拨弄；蚁穴；画报；草丛；荒草
+    explanation: 「明媚」的「媚」是女字旁，指景色明净美好；「拨弄」的「拨」是提手旁，不要写成「拔」；「蚁穴」的「穴」是宝盖头；「荒草」的「荒」是草字头。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-006
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《那个星期天》中写母亲忙碌和傍晚景象的句子）
+    pinyin_hints: [fān xiāng dǎo guì, wǔ jiào, pào mò, huáng hūn, róu cuō, zhàn kāi]
+    answer_blanks: [翻箱倒柜, 午觉, 泡沫, 黄昏, 揉搓, 绽开]
+    answer: 翻箱倒柜；午觉；泡沫；黄昏；揉搓；绽开
+    explanation: 「翻箱倒柜」的「倒」读 dǎo；「午觉」的「觉」读 jiào，指睡眠；「泡沫」的「沫」是三点水；「揉搓」的「搓」是提手旁，不要写成「磋」；「绽开」的「绽」是绞丝旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-007
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《那个星期天》结尾写光线变化和心情的句子）
+    pinyin_hints: [jí jù, piāo miǎo, chóu chàng, jīng huáng, yī wēi, huāng liáng]
+    answer_blanks: [急遽, 缥缈, 惆怅, 惊惶, 依偎, 荒凉]
+    answer: 急遽；缥缈；惆怅；惊惶；依偎；荒凉
+    explanation: 「急遽」的「遽」是走之旁，意思是急速；「缥缈」两个字都是绞丝旁，形容隐隐约约；「惆怅」都是竖心旁，写心里失落；「惊惶」的「惶」是竖心旁；「依偎」的「偎」是单人旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-008
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《那个星期天》中写等待时光难熬的句子）
+    pinyin_hints: [màn cháng, gū dú, xiāo shì, yī shēng bù kēng, guāng xiàn, shēng yīn]
+    answer_blanks: [漫长, 孤独, 消逝, 一声不吭, 光线, 声音]
+    answer: 漫长；孤独；消逝；一声不吭；光线；声音
+    explanation: 「漫长」的「漫」是三点水；「孤独」的「孤」是子字旁，不要写成「狐」；「消逝」的「逝」是走之旁；「一声不吭」的「吭」是口字旁，指不出声；「光线」的「线」是绞丝旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v2u3-009
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。我站在窗前，看夕阳慢慢落下，心里（pái huái）不定。日子像薄雾一样被初阳（zhēng róng）了，时光（cōng cōng）而去，我们要珍惜每一天。
+    pinyin_hints: [pái huái, zhēng róng, cōng cōng]
+    answer_blanks: [徘徊, 蒸融, 匆匆]
+    answer: 徘徊；蒸融；匆匆
+    explanation: 「徘徊」都是双人旁，指来回走动，这里写心里拿不定主意；「蒸融」的「融」左边是「鬲」；「匆匆」的「匆」不要少写一点。三个词语都要注意偏旁，不要写成同音字。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-010
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。那是一个（míng mèi）的早晨，我盼着母亲带我去公园。母亲却在屋里（fān xiāng dǎo guì）地忙着，我只好（yī shēng bù kēng）地蹲在旁边等。
+    pinyin_hints: [míng mèi, fān xiāng dǎo guì, yī shēng bù kēng]
+    answer_blanks: [明媚, 翻箱倒柜, 一声不吭]
+    answer: 明媚；翻箱倒柜；一声不吭
+    explanation: 「明媚」的「媚」是女字旁；「翻箱倒柜」的「倒」读 dǎo；「一声不吭」的「吭」是口字旁，不要写成「抗」。三个词语都要写得工整、匀称。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v2u3-011
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《匆匆》开头写「燕子去了，有再来的时候；杨柳枯了，有再青的时候；桃花谢了，有再开的时候」，这样写的主要作用是（　　）。
+    options:
+      - 说明春天的景色十分美丽，值得反复欣赏
+      - 用自然景物的循环往复反衬时间一去不复返
+      - 交代燕子、杨柳和桃花各自的生活习性
+      - 表明作者非常喜欢观察大自然中的景物
+    answer: B
+    explanation: 燕子、杨柳、桃花都能去了再来、枯了再青、谢了再开，而时间却一去不回。作者用景物的循环往复反衬日子的匆匆流逝，表达对时光不再的惋惜。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-012
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《匆匆》中「我赤裸裸来到这世界，转眼间也将赤裸裸地回去吧？」这句话主要表达了作者怎样的心情？（　　）
+    options:
+      - 对自己出生时一无所有的埋怨
+      - 对天气寒冷、衣服单薄的担忧
+      - 对旅途劳累、想早点回家的渴望
+      - 对时间过得太快、自己却一事无成的惶恐与自责
+    answer: D
+    explanation: 「赤裸裸」在这里指没有留下任何痕迹。作者觉得自己在匆匆流逝的日子里一无所获，内心充满惶恐和自责，并不是埋怨出生或天气。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-013
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《那个星期天》中，随着母亲一次次把出门的时间往后推，「我」的心情变化最恰当的一项是（　　）。
+    options:
+      - 从满怀期待到焦急等待，最后变成失望和委屈
+      - 从一开始就不想出门，最后感到轻松自在
+      - 从生气发火到和母亲大吵一架，最后摔门离开
+      - 从担心母亲生病到主动帮母亲洗衣服，最后十分高兴
+    answer: A
+    explanation: 「我」一开始盼着母亲带自己出去，蹲在院子里等、跟在母亲腿底下催；母亲一次次推迟，天色渐渐暗下来，「我」最后不出声地流泪，心情由期待、焦急转为失望、委屈。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-014
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《那个星期天》结尾写「光线正无可挽回地消逝，一派荒凉」，这样写的主要作用是（　　）。
+    options:
+      - 说明那天傍晚突然下起了大雨
+      - 交代院子里的荒草长得太高
+      - 借环境描写烘托「我」失望、伤心到了极点的心情
+      - 写母亲洗完衣服后感到非常疲惫
+    answer: C
+    explanation: 天色暗下去，院子显得荒凉，正是「我」等待落空后心情的写照。作者把情感融进景物里，用环境衬托出「我」的失望和委屈，并不是写天气或荒草。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-015
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 别了，语文课
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [writing-narrative]
+    stem: 习作例文《别了，语文课》表达了作者怎样的感情？（　　）
+    options:
+      - 对数学课由害怕到喜欢的转变
+      - 对语文课由不喜欢到喜爱，临别时充满留恋与不舍
+      - 对学校运动会比赛失利的遗憾
+      - 对同桌借走自己文具的生气
+    answer: B
+    explanation: 这篇习作例文写「我」从不太喜欢语文课，到后来喜欢上语文课，却又要离开，字里行间流露出对语文课的喜爱和离别时的不舍。文章把感情放在具体的事情里写，读来真切。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-016
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 阳光的两种用法
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [writing-narrative]
+    stem: 习作例文《阳光的两种用法》在表达感情上最突出的特点是（　　）。
+    options:
+      - 用大量数字和科学术语说明阳光的作用
+      - 通过激烈的场面描写表现人物冲突
+      - 先写景点再写感想，结构十分复杂
+      - 借助生活中平凡的小事，把情感自然地融入叙述
+    answer: D
+    explanation: 例文写的是日常生活中常见的场景，作者没有空喊口号，而是把对生活的热爱和怀念放进具体的小事里，让感情自然流露。这正是本单元习作例文要我们学习的写法。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-017
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 习作·让真情自然流露
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [writing-narrative]
+    stem: 写「让真情自然流露」的习作时，下面做法最恰当的一项是（　　）。
+    options:
+      - 只写惊天动地的大事，小事不值得写
+      - 大量使用「我非常感动」之类的句子，不用写具体事情
+      - 选择自己亲身经历的事，把情感融入具体的事情和细节中
+      - 照抄习作例文里的故事，把人物名字改一改就行
+    answer: C
+    explanation: 真情来自真实的经历和感受。写好这类习作，要选自己熟悉的事，写清事情的经过，用细节和动作、语言、心理描写把感情表达出来。空喊感受或照抄例文都写不出真情。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T5 选择正确读音 ----------------
+  - id: g6v2u3-018
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「头涔涔」中「涔」的读音是（　　）。
+    options: [cén, cēn, chén, cěng]
+    answer: A
+    explanation: 「涔」读 cén，二声，是三点水，指汗水或泪水不断流下的样子。「头涔涔」写作者因为时间流逝而急得头上冒汗。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-019
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「泪潸潸」中「潸」的读音是（　　）。
+    options: [shān, shàn, sān, xiān]
+    answer: A
+    explanation: 「潸」读 shān，一声，是三点水，形容流泪的样子。「泪潸潸」写出作者想到时光流逝时的伤心。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-020
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「徘徊」中「徊」的读音是（　　）。
+    options: [huán, huái, huí, wǎng]
+    answer: B
+    explanation: 「徊」读 huái，二声。「徘徊」读 pái huái，指在同一个地方来回走动，也比喻拿不定主意。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-021
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「急遽」中「遽」的读音是（　　）。
+    options: [jū, jǔ, jù, qù]
+    answer: C
+    explanation: 「遽」读 jù，四声，意思是急、突然。「急遽」形容变化又快又急，文中写光线变化很快。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-022
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「缥缈」中「缈」的读音是（　　）。
+    options: [miáo, mǎo, miào, miǎo]
+    answer: D
+    explanation: 「缈」读 miǎo，三声。「缥缈」读 piāo miǎo，形容隐隐约约、若有若无的样子。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T6 选词填空 / 词语辨析 ----------------
+  - id: g6v2u3-023
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：匆匆　匆忙。时光（　　）地流走，他从教室（　　）跑出来，差点儿忘了带书包。
+    answer_blanks: [匆匆, 匆忙]
+    answer: 匆匆；匆忙
+    explanation: 「匆匆」多形容时间过得快或步履急急忙忙的样子，常和「时光」「日子」搭配；「匆忙」多形容人做事急急忙忙、时间紧迫。这里第一空写时光，第二空写人从教室跑出来。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-024
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：明媚　明亮。那是一个阳光（　　）的早晨，教室里的灯光也很（　　）。
+    answer_blanks: [明媚, 明亮]
+    answer: 明媚；明亮
+    explanation: 「明媚」多形容阳光、春光明媚美好，常写天气和景色；「明亮」多形容光线充足，也可以写眼睛。第一空写早晨的阳光，第二空写教室里的灯光。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-025
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 别了，语文课
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [writing-narrative]
+    stem: 选词填空：流露　透露。作者没有直接说出心中的不舍，而是让真情在字里行间自然（　　）。
+    answer: 流露
+    explanation: 「流露」指感情、意思不自觉地表现出来，常说「真情流露」「流露出不舍」；「透露」多指把消息、秘密或情况让别人知道。句子的对象是「真情」，所以用「流露」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-026
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 阳光的两种用法
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [writing-narrative]
+    stem: 选词填空：细腻　细致。习作例文对母亲动作的描写十分（　　），把平凡的生活写得真切动人。
+    answer: 细腻
+    explanation: 「细腻」多形容描写、感情或皮肤等精细柔滑，写文章常用「描写细腻」；「细致」多形容做事或观察细心周密，如「工作细致」。这里修饰「描写」，用「细腻」更恰当。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T4 / T5 补充（T7=0 的额度转移） ----------------
+  - id: g6v2u3-027
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《匆匆》中「过去的日子如轻烟，被微风吹散了，如薄雾，被初阳蒸融了」，这句话主要写出了（　　）。
+    options:
+      - 过去的日子一去不返、不留痕迹，表达作者对时光流逝的无奈和惋惜
+      - 早晨的雾很大，遮住了远处的景物
+      - 微风和初阳对大自然的变化没有任何作用
+      - 作者喜欢观察轻烟和薄雾，想要把它们画下来
+    answer: A
+    explanation: 作者把过去的日子比作轻烟和薄雾，它们被微风吹散、被初阳蒸融，转眼就消失得无影无踪，写出时间流逝不留痕迹，也表达出作者的无奈与惋惜。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-028
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《那个星期天》中「我踏着一块块方砖跳，跳房子，等母亲回来」这一句主要写出了「我」（　　）。
+    options:
+      - 已经忘记了母亲答应带自己出去的事
+      - 一边等待一边玩耍，心里既焦急又充满期待
+      - 不喜欢和院子里的其他孩子一起玩
+      - 因为等得太久，已经对母亲感到非常生气
+    answer: B
+    explanation: 「踏着一块块方砖跳」「等母亲回来」写出「我」在等待时用游戏打发时间，表面在玩，心里却一直盼着母亲回来带自己出去，既焦急又期待。这时「我」还没有失望生气，也不是忘了约定。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-029
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「蒸融」中「融」的读音是（　　）。
+    options: [rōng, rǒng, róng, yóng]
+    answer: C
+    explanation: 「融」读 róng，二声。「蒸融」指被热气蒸化，文中写薄雾被初阳蒸融，不要读成 rōng 或 rǒng。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v2u3-030
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的反问句改成陈述句：我们的日子为什么一去不复返呢？
+    answer: 我们的日子一去不复返。
+    explanation: 反问句改陈述句，要去掉「为什么」和问号，把反问的语气改成陈述语气。原句问「为什么一去不复返」，意思是日子一去就不复返，改写后句意不变。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-031
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成「被」字句：母亲把我拉过去拉进她的怀里。
+    answer: 我被母亲拉过去拉进她的怀里。
+    explanation: 改「被」字句时，把「把」后面的对象「我」提到前面作主语，动作的发出者「母亲」放在「被」字后面，其他部分照原样保留。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-032
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成转述句：母亲说：「下午，睡醒午觉再去。」
+    answer: 母亲说，下午，睡醒午觉再去。
+    explanation: 转述句要去掉冒号和引号，把冒号改成逗号。这句话里没有第一、第二人称需要改动，所以只需改标点，句意保持完整。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v2u3-033
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [sentence-imitate]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：我一声不吭地默默地蹲在洗衣盆旁边，盼着母亲快点洗完衣服。
+    answer: 我一声不吭地蹲在洗衣盆旁边，盼着母亲快点洗完衣服。
+    explanation: 病因是语义重复：「一声不吭」和「默默地」都表示不说话、不出声，同时修饰「蹲」显得重复，删去其中一个即可。改后句子通顺，原意不变。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T10 标点 / 字词纠错 ----------------
+  - id: g6v2u3-034
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：那是个春天的早晨，阳光明昧。我踏着一块块方砖跳，焦急又兴愤。我蹲在院子里，用树枝拔弄着一个蚁穴，去年的荒从里又有了绿色。
+    answer_blanks: [媚, 奋, 拨, 丛]
+    answer: 媚；奋；拨；丛
+    explanation: 「明昧」应为「明媚」，「媚」是女字旁；「兴愤」应为「兴奋」，「奋」是「大」字头；「拔弄」应为「拨弄」，「拨」是提手旁；「荒从」应为「荒丛」，「丛」表示聚集。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v2u3-035
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 习作·让真情自然流露
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [writing-narrative]
+    stem: 学校要举办「我的真情故事」分享会，请你准备一段发言，向同学们讲述一件让你感动或难忘的事。要求：说清事情的经过，表达自己的真实感受，并用上一个成语（如：情不自禁、心潮澎湃、依依不舍），语气自然、真诚。
+    answer: 示例：同学们好！我想和大家分享一件让我难忘的事。去年冬天，我生病请假，同桌每天放学后都来我家帮我补笔记。有一次下着大雨，他浑身湿透了，却笑着把本子递给我。那一刻，我情不自禁地流下了眼泪，心里充满了感激。谢谢大家！
+    explanation: 评分要点：①有称呼，开头、结尾得体；②说清一件完整的事，交代时间、人物和经过；③写出自己真实的感受，不空洞；④用上一个成语；⑤语句通顺，语气真诚，不少于三句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T14 课外阅读（1 篇材料 × 4 道小题，每题 4 分） ----------------
+  - id: g6v2u3-036
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v2u3-001
+    stem: 作者在文中描写了春天的哪些景物？请至少写出三种。
+    answer: 文中写了春草、春花、春风等景物，如偷偷钻出的小草、开满花的桃树杏树梨树、嗡嗡的蜜蜂、飞舞的蝴蝶、遍地的野花，还有带泥土气息的春风、筑巢的鸟儿和牧童的短笛。
+    explanation: 本题考提取信息。要答出至少三种景物，如春草、春花、春风等，并写清它们各自的样子。只写「春天的景色很美」太空泛，不能得分。
+    difficulty: medium
+    score: 4
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-037
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v2u3-001
+    stem: 「小草偷偷地从土里钻出来，嫩嫩的，绿绿的」中「偷偷地」「钻」有什么表达效果？
+    answer: 「偷偷地」写小草在人们不知不觉中长出来，像顽皮的孩子一样可爱；「钻」写出小草冲破泥土的生命力，表现了春草的生机勃勃和作者的惊喜。
+    explanation: 本题考词句赏析。要从词语本身的意思和表达效果入手，体会作者对春草的喜爱。只解释字面意思、不联系情感，答案不完整。
+    difficulty: medium
+    score: 4
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-038
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v2u3-001
+    stem: 「红的像火，粉的像霞，白的像雪」写出了春花怎样的特点？
+    answer: 这句话用比喻和排比，写出春花色彩鲜艳、种类繁多、开得热闹，表达了作者对春花的喜爱和赞美。
+    explanation: 本题考修辞和内容理解。「红的像火，粉的像霞，白的像雪」把不同颜色的花比作火、霞、雪，既写出颜色鲜艳，又写出花开得多。答题时要说出特点和情感。
+    difficulty: hard
+    score: 4
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u3-039
+    grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    paper_types: [midterm, final]
+    type_code: T14
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v2u3-001
+    stem: 文章开头连用两个「盼望着」，表达了作者怎样的心情？
+    answer: 反复写「盼望着」，表达了作者对春天到来的急切期盼；接着写「春天的脚步近了」，把春天当作人来写，显得亲切生动，流露出迎春的喜悦。
+    explanation: 本题考开头的作用和表达的感情。「盼望着」反复出现，语气越来越急切；「脚步近了」把春天拟人化，写出春天悄悄走近，也写出作者的欣喜。
+    difficulty: medium
+    score: 4
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
