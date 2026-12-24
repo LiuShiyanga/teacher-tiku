@@ -325,6 +325,29 @@ def test_pages_avoid_internal_terms(client, data_copy: Path, out_dir: Path):
             assert term.lower() not in lowered, f"{page} 页面出现了内部术语 {term!r}"
 
 
+def test_real_final_paper_preview_avoids_internal_terms(client, out_dir: Path):
+    """真实组卷（六上期末全册）的预览页不得出现任何内部术语，含 题库/seed。"""
+    form = {
+        "grade_volume": "6-1",
+        "exam": "final",
+        "academic_year": "2026-2027",
+        "units": "",
+        "seed": "42",
+    }
+    paper_id = _generated_id(client, form)
+    assert (out_dir / "papers" / f"{paper_id}.json").is_file()
+
+    response = client.get(f"/paper/{paper_id}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+
+    lowered = html.lower()
+    for term in FORBIDDEN_TERMS:
+        assert term.lower() not in lowered, f"真实组卷预览页出现了内部术语 {term!r}"
+    assert "本卷由系统自动组卷，印发前请老师校对。" in html
+    assert "本题组编号：42" in html
+
+
 def test_pages_have_no_absolute_local_paths(client, data_copy: Path, out_dir: Path):
     absolute = str(REPO_ROOT)
     for page, html in _page_html_variants(client, data_copy, out_dir).items():
@@ -654,6 +677,71 @@ def test_downloaded_docx_equals_direct_render_of_the_same_paper(
             assert expected.read(name) == actual.read(name), name
 
 
+def test_relative_out_dir_downloads_both_docx_and_survives_paper_edit(
+    data_copy: Path, tmp_path: Path, monkeypatch
+):
+    """`out_dir` 传相对路径时，两份 Word 下载仍应 200；删题后缓存失效重建也正常。"""
+    _install_full_bank(data_copy)
+    workdir = tmp_path / "work"
+    workdir.mkdir()
+    monkeypatch.chdir(workdir)
+    app = create_app(data_dir=data_copy, out_dir=Path("out"))
+    app.config.update(TESTING=True)
+    client = app.test_client()
+
+    paper_id = _generated_id(client, {**FULL_FORM, "seed": "123456"})
+    out_dir = workdir / "out"
+    assert (out_dir / "papers" / f"{paper_id}.json").is_file()
+
+    blank = client.get(f"/paper/{paper_id}/docx")
+    assert blank.status_code == 200, blank.data[:400]
+    assert "wordprocessingml" in blank.headers["Content-Type"]
+    blank_bytes = blank.data
+    blank.close()
+    blank_text = "\n".join(p.text for p in Document(io.BytesIO(blank_bytes)).paragraphs)
+    assert blank_text
+
+    answer = client.get(f"/paper/{paper_id}/answer-docx")
+    assert answer.status_code == 200, answer.data[:400]
+    answer_bytes = answer.data
+    answer.close()
+    answer_text = "\n".join(p.text for p in Document(io.BytesIO(answer_bytes)).paragraphs)
+    assert "参考答案与解析" in answer_text
+    assert answer_bytes != blank_bytes
+
+    before = _payload(out_dir, paper_id)
+    first_stem = before["sections"][0]["questions"][0]["stem"]
+    old_count = sum(len(section["questions"]) for section in before["sections"])
+
+    edit = client.post(f"/paper/{paper_id}/question/1/delete")
+    assert edit.status_code in (302, 303), edit.data[:400]
+    after = _payload(out_dir, paper_id)
+    assert sum(len(section["questions"]) for section in after["sections"]) == old_count - 1
+    assert not (out_dir / "papers" / f"{paper_id}.docx").exists()
+    assert not (out_dir / "papers" / f"{paper_id}-answer.docx").exists()
+
+    blank_after = client.get(f"/paper/{paper_id}/docx")
+    assert blank_after.status_code == 200, blank_after.data[:400]
+    blank_after_bytes = blank_after.data
+    blank_after.close()
+    blank_after_text = "\n".join(
+        p.text for p in Document(io.BytesIO(blank_after_bytes)).paragraphs
+    )
+    assert first_stem not in blank_after_text
+    assert blank_after_bytes != blank_bytes
+
+    answer_after = client.get(f"/paper/{paper_id}/answer-docx")
+    assert answer_after.status_code == 200, answer_after.data[:400]
+    answer_after_bytes = answer_after.data
+    answer_after.close()
+    answer_after_text = "\n".join(
+        p.text for p in Document(io.BytesIO(answer_after_bytes)).paragraphs
+    )
+    assert "第 1 题" in answer_after_text
+    assert f"第 {old_count} 题" not in answer_after_text
+    assert answer_after_bytes != answer_bytes
+
+
 # --------------------------------------------------------------------------
 # 学年：不预填死年份，按当前日期推导、显示、可改，请求必须显式带上
 # --------------------------------------------------------------------------
@@ -932,7 +1020,8 @@ def test_preview_shows_seed_of_generated_paper(random_client, out_dir: Path):
     paper_id = _generated_id(random_client, {**FULL_FORM, "seed": "123456"})
 
     html = random_client.get(f"/paper/{paper_id}").get_data(as_text=True)
-    assert "本题组 seed：123456" in html
+    assert "本题组编号：123456" in html
+    assert "seed" not in html.lower()
 
 
 def test_invalid_seed_is_explained_in_chinese(random_client, out_dir: Path):
