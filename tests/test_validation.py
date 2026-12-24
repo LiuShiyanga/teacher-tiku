@@ -198,8 +198,8 @@ _EXISTING_T6_STEM = (
     "用来比喻知音难觅或乐曲高妙。"
 )
 _DRAFT_T6_STEM = (
-    "选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，"
-    "那乐声仿佛还在耳边回响，真可谓「　　　　」。"
+    "选词填空：余音绕梁　黄钟大吕。《月光曲》的旋律优美动人，"
+    "听完之后，那乐声仿佛还在耳边回响，真可谓（　　）。"
 )
 
 
@@ -258,7 +258,7 @@ def test_material_question_with_reading_prefix_is_an_error(data_copy):
     """带 material_id 的题，题干不得再以「阅读《」开头重复材料来源（LSYE-46）。"""
     mutate(
         unit7_file(data_copy),
-        "    stem: 选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，那乐声仿佛还在耳边回响，真可谓「　　　　」。",
+        f"    stem: {_DRAFT_T6_STEM}",
         "    material_id: m-g6v1u7-001\n"
         "    stem: 阅读《伯牙鼓琴》节选，作者看到了哪些景物？",
     )
@@ -274,7 +274,7 @@ def test_material_question_with_repeated_material_prompt_is_an_error(data_copy):
     """即使不以「阅读《」开头，题干里塞「节选，完成练习」这类提示也算重复。"""
     mutate(
         unit7_file(data_copy),
-        "    stem: 选择恰当的词语填空：《月光曲》的旋律优美动人，听完之后，那乐声仿佛还在耳边回响，真可谓「　　　　」。",
+        f"    stem: {_DRAFT_T6_STEM}",
         "    material_id: m-g6v1u7-001\n"
         "    stem: 作者看到了哪些景物？节选，完成练习。",
     )
