@@ -21,8 +21,6 @@ OUTPUT_NAME = "sample-paper.docx"
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 TITLE = "固定样例试卷"
-GRADE_LINE = "三年级上册"
-UNIT_LINE = "第二单元"
 
 
 def build_sample_paper(out: Path) -> Path:
@@ -82,8 +80,11 @@ def test_document_structure(tmp_path: Path) -> None:
     texts = paragraph_texts(build_sample_paper(tmp_path / OUTPUT_NAME))
     joined = "\n".join(texts)
 
-    for expected in (TITLE, GRADE_LINE, UNIT_LINE):
-        assert expected in joined, f"卷头缺「{expected}」"
+    assert TITLE in joined, f"卷头缺「{TITLE}」"
+    # LSYE-70：卷头第二行改为卷式规格 §2 的副标题；样例卷没有 time_minutes 时兜底只写满分。
+    assert re.search(r"（满分：\d+分）", joined), (
+        f"样例卷副标题应兜底为「（满分：N分）」，实测卷头：{texts[:5]}"
+    )
 
     sections = [t for t in texts if re.match(r"^[一二三]、", t)]
     assert len(sections) == 3, f"应有 3 个大题，实测 {len(sections)}：{sections}"
