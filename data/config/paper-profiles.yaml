@@ -61,7 +61,7 @@ profiles:
     exam: midterm
     total_score: 100
     time_minutes: 90
-    notice: 本卷由题库自动组卷，印发前请老师校对。
+    notice: 本卷由系统自动组卷，印发前请老师校对。
     default_units: [1, 2, 3, 4]  # 期中只考前四单元（第七、八单元不在范围）
     sections:
       - key: accumulate
@@ -91,7 +91,7 @@ profiles:
     exam: final
     total_score: 100
     time_minutes: 90
-    notice: 本卷由题库自动组卷，印发前请老师校对。
+    notice: 本卷由系统自动组卷，印发前请老师校对。
     sections:
       - key: accumulate
         title: 积累与运用
@@ -124,7 +124,7 @@ profiles:
     exam: midterm
     total_score: 100
     time_minutes: 90
-    notice: 本卷由题库自动组卷，印发前请老师校对。
+    notice: 本卷由系统自动组卷，印发前请老师校对。
     # 暂定：目前没有六下期中真实样卷（LSYE-64 的 3 份样本都是期末），按六上同构
     # 取 1–4 单元、30/40/30；等六下期中样卷或产品主人确认后再校准。
     default_units: [1, 2, 3, 4]
@@ -156,7 +156,7 @@ profiles:
     exam: final
     total_score: 100
     time_minutes: 90
-    notice: 本卷由题库自动组卷，印发前请老师校对。
+    notice: 本卷由系统自动组卷，印发前请老师校对。
     sections:
       - key: accumulate
         title: 积累与运用
