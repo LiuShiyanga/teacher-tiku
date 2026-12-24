@@ -142,6 +142,8 @@ def test_cli_audit_default_draft_include_approved_all_and_empty_scope(
     assert all_payload["status_filter"] == "draft,approved,rejected"
     assert all_payload["status_counts"] == {"approved": 166, "rejected": 1}
 
+    # 空范围用永久为空的第 9 册（V1 只有六上/六下两册，不存在第 9 册题库），
+    # 避免后续六下铺量把「尚未铺量所以为空」的旧假设写红。
     assert (
         cli_main(
             [
@@ -151,7 +153,7 @@ def test_cli_audit_default_draft_include_approved_all_and_empty_scope(
                 "--grade",
                 "6",
                 "--volume",
-                "2",
+                "9",
                 "--format",
                 "json",
             ]

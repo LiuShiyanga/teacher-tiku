@@ -68,7 +68,9 @@ def _unit5_t1_questions(repo) -> list:
     return [
         question
         for question in repo.questions()
-        if question.type_code == "T1" and question.unit == 5
+        if (question.grade, question.volume) == (6, 1)
+        and question.type_code == "T1"
+        and question.unit == 5
     ]
 
 
@@ -267,10 +269,15 @@ class TestUnit5Expansion:
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         repo = load_repository(REPO_ROOT / "data")
         out = tmp_path / "review-unit5.csv"
-        outcome = export_drafts(repo, out, unit=5, include_approved=True)
+        outcome = export_drafts(
+            repo, out, grade=6, volume=1, unit=5, include_approved=True
+        )
         assert outcome.count == 37, f"第五单元应导出 37 行已审题，实际 {outcome.count}"
         rows = csv_io.read_csv(out)
         assert len(rows) == 37
         assert sorted(row["id"] for row in rows) == UNIT5_IDS + T1_IDS
         assert {row["单元"] for row in rows} == {"第5单元"}
-        assert export_drafts(repo, tmp_path / "drafts.csv", unit=5).count == 0
+        assert (
+            export_drafts(repo, tmp_path / "drafts.csv", grade=6, volume=1, unit=5).count
+            == 0
+        )
