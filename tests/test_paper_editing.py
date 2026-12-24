@@ -917,3 +917,122 @@ def test_edited_pages_keep_forbidden_terms_and_paths_out(client, out_dir: Path):
         assert absolute.replace("\\", "/") not in html
         assert "C:\\" not in html
         assert "C:/" not in html
+
+
+# --------------------------------------------------------------------------
+# LSYE-50 交互优化：改卷走 HTMX 局部刷新，不整页重载、不跳回顶部
+# --------------------------------------------------------------------------
+
+
+def _assert_fragment_only(html: str) -> None:
+    assert 'id="preview-content"' in html
+    assert "<!doctype" not in html.lower()
+    assert "<html" not in html.lower()
+    assert "</html>" not in html.lower()
+    assert '<header class="masthead"' not in html
+    assert "/static/htmx.min.js" not in html
+
+
+def test_edit_forms_use_htmx_partial_swap_and_preserve_scroll(client):
+    paper_id = _generate_paper(client)
+    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    assert 'id="preview-content"' in html
+    assert f'hx-post="/paper/{paper_id}/question/1/delete"' in html
+    assert f'hx-post="/paper/{paper_id}/question/1/replace"' in html
+    assert 'hx-target="#preview-content"' in html
+    assert 'hx-swap="outerHTML show:none"' in html
+    # 兜底：没启用脚本时仍是普通表单 POST。
+    assert f'action="/paper/{paper_id}/question/1/delete"' in html
+    # 局部刷新前后保存/恢复滚动位置，避免跳回顶部。
+    assert "htmx:beforeSwap" in html
+    assert "htmx:afterSwap" in html
+    assert "window.scrollTo" in html
+
+
+def test_htmx_delete_returns_fragment_without_full_page_flash(client, out_dir: Path):
+    paper_id = _generate_paper(client)
+    response = client.post(
+        f"/paper/{paper_id}/question/2/delete",
+        headers={"HX-Request": "true"},
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Location" not in response.headers
+    _assert_fragment_only(html)
+    assert "已删除原第 2 题" in html
+    assert "13 题" in html
+    assert "60 分" in html
+    assert "删除本题" in html and "换一题" in html
+    payload = _payload(out_dir, paper_id)
+    assert len(_flat_questions(payload)) == 13
+    assert payload["total_score"] == 60
+
+
+def test_htmx_replace_returns_fragment_with_new_question(client, out_dir: Path):
+    paper_id = _generate_paper(client)
+    before = _payload(out_dir, paper_id)
+    old_stem = _flat_questions(before)[0]["stem"]
+
+    response = client.post(
+        f"/paper/{paper_id}/question/1/replace",
+        headers={"HX-Request": "true"},
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    assert "Location" not in response.headers
+    _assert_fragment_only(html)
+    after = _payload(out_dir, paper_id)
+    new_question = _flat_questions(after)[0]
+    assert new_question["source_id"] != _flat_questions(before)[0]["source_id"]
+    assert new_question["stem"] != old_stem
+    assert new_question["stem"] in html
+    assert old_stem not in html
+    assert "已为第 1 题换上同知识点的新题" in html
+
+
+def test_htmx_edit_failure_returns_fragment_and_keeps_paper_unchanged(
+    client, out_dir: Path
+):
+    paper_id = _generate_paper(client)
+    payload = _payload(out_dir, paper_id)
+    target = next(q for q in _flat_questions(payload) if q["type_code"] == "T16")
+    before_json = _json_bytes(out_dir, paper_id)
+    before_docx = _docx_path(out_dir, paper_id).read_bytes()
+
+    response = client.post(
+        f"/paper/{paper_id}/question/{target['number']}/replace",
+        headers={"HX-Request": "true"},
+    )
+    html = response.get_data(as_text=True)
+
+    assert response.status_code == 200
+    _assert_fragment_only(html)
+    assert "没有可替换" in html
+    assert "原卷" in html
+    assert "删除本题" in html and "换一题" in html
+    assert _flat_questions(payload)[-1]["stem"] in html
+    assert _json_bytes(out_dir, paper_id) == before_json
+    assert _docx_path(out_dir, paper_id).read_bytes() == before_docx
+
+    section = next(s for s in payload["sections"] if len(s["questions"]) == 1)
+    last_number = section["questions"][0]["number"]
+    last_response = client.post(
+        f"/paper/{paper_id}/question/{last_number}/delete",
+        headers={"HX-Request": "true"},
+    )
+    last_html = last_response.get_data(as_text=True)
+    assert last_response.status_code == 200
+    _assert_fragment_only(last_html)
+    assert "最后一道题" in last_html
+    assert _json_bytes(out_dir, paper_id) == before_json
+
+
+def test_non_htmx_edit_keeps_redirect_fallback(client):
+    paper_id = _generate_paper(client)
+    response = client.post(f"/paper/{paper_id}/question/2/delete")
+
+    assert response.status_code == 303
+    assert response.headers["Location"].startswith(f"/paper/{paper_id}")
