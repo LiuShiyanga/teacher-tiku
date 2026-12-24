@@ -347,12 +347,12 @@ questions:
     knowledge_points: [word-meaning]
     stem: 《好的故事》中「这故事很美丽，幽雅，有趣」一句里，「幽雅」的意思是（　　）。
     options:
-      - 幽静而又雅致
       - 昏暗而又冷清
+      - 幽静而又雅致
       - 深奥而又难懂
       - 热闹而又欢快
-    answer: A
-    explanation: 「幽雅」由「幽静」和「雅致」两个意思组成，写好的故事给人的美好感受。它不是「昏暗冷清」，也不是「深奥难懂」或「热闹欢快」，所以选 A。
+    answer: B
+    explanation: 「幽雅」由「幽静」和「雅致」两个意思组成，写好的故事给人的美好感受。它不是「昏暗冷清」，也不是「深奥难懂」或「热闹欢快」，所以选 B。
     difficulty: easy
     score: 2
     source: generated
@@ -373,12 +373,12 @@ questions:
     knowledge_points: [read-infer]
     stem: 《好的故事》中，作者在「昏沉的夜」里梦见「美丽，幽雅，有趣」的故事，这样对比着写是为了表达（　　）。
     options:
-      - 对美好生活的向往和对黑暗现实的不满
       - 对夜晚美丽景色的喜爱
       - 对童年读书生活的回忆
       - 对学习写景方法的厌倦
-    answer: A
-    explanation: 「昏沉的夜」象征当时黑暗的社会现实，「美丽，幽雅，有趣」的梦境象征美好的理想。一暗一明形成对比，表达作者对美好生活的向往和对黑暗现实的不满，所以选 A。
+      - 对美好生活的向往和对黑暗现实的不满
+    answer: D
+    explanation: 「昏沉的夜」象征当时黑暗的社会现实，「美丽，幽雅，有趣」的梦境象征美好的理想。一暗一明形成对比，表达作者对美好生活的向往和对黑暗现实的不满，所以选 D。
     difficulty: medium
     score: 2
     source: generated
@@ -399,12 +399,12 @@ questions:
     knowledge_points: [idiom-usage, word-meaning]
     stem: 《我的伯父鲁迅先生》中，「我」读《水浒传》时连鲁智深的故事都安到宋江身上去了。用「张冠李戴」形容这件事，是因为它比喻（　　）。
     options:
-      - 弄错了对象，把甲当成乙
       - 读书不加分析，笼统接受
       - 一下子明白过来
+      - 弄错了对象，把甲当成乙
       - 经历了许多艰难困苦
-    answer: A
-    explanation: 「张冠李戴」本义是把姓张的帽子戴到姓李的头上，比喻弄错了对象或事实。把鲁智深做的事安到宋江身上，正是弄错了对象，所以选 A。「囫囵吞枣」指读书不加分析，「恍然大悟」指一下子明白，「饱经风霜」指经历艰难困苦。
+    answer: C
+    explanation: 「张冠李戴」本义是把姓张的帽子戴到姓李的头上，比喻弄错了对象或事实。把鲁智深做的事安到宋江身上，正是弄错了对象，所以选 C。「囫囵吞枣」指读书不加分析，「恍然大悟」指一下子明白，「饱经风霜」指经历艰难困苦。
     difficulty: easy
     score: 2
     source: generated
@@ -451,12 +451,12 @@ questions:
     knowledge_points: [read-infer]
     stem: 《有的人——纪念鲁迅有感》中「有的人活着，他已经死了；有的人死了，他还活着」两个「活着」和「死了」分别指（　　）。
     options:
-      - 第一个指肉体活着但精神已死，第二个指肉体死了但精神永存
       - 第一个指精神活着，第二个指肉体活着
       - 两个都只指肉体上的活着和死去
       - 第一个指为人民活着，第二个指被人民摔垮
-    answer: A
-    explanation: 诗句用对比写两种人：骑在人民头上的人虽然肉体活着，精神早已死去；鲁迅先生那样为人民奉献的人虽然肉体死了，却永远活在人民心里。所以选 A。
+      - 第一个指肉体活着但精神已死，第二个指肉体死了但精神永存
+    answer: D
+    explanation: 诗句用对比写两种人：骑在人民头上的人虽然肉体活着，精神早已死去；鲁迅先生那样为人民奉献的人虽然肉体死了，却永远活在人民心里。所以选 D。
     difficulty: medium
     score: 2
     source: generated
@@ -503,12 +503,12 @@ questions:
     knowledge_points: [word-meaning, read-infer]
     stem: 鲁迅在《中国人失掉自信力了吗》中说：「我们从古以来，就有埋头苦干的人，有拼命硬干的人，有为民请命的人，有舍身求法的人……这就是中国的（　　）。」
     options:
-      - 脊梁
       - 灵魂
+      - 脊梁
       - 路标
       - 野草
-    answer: A
-    explanation: 鲁迅把埋头苦干、拼命硬干、为民请命、舍身求法的人称为「中国的脊梁」，赞扬他们是中华民族的支柱。结合语境和原文，应选 A；「野草」是《有的人》中写到的意象，不是这句话里的词。
+    answer: B
+    explanation: 鲁迅把埋头苦干、拼命硬干、为民请命、舍身求法的人称为「中国的脊梁」，赞扬他们是中华民族的支柱。结合语境和原文，应选 B；「野草」是《有的人》中写到的意象，不是这句话里的词。
     difficulty: medium
     score: 2
     source: generated
@@ -530,12 +530,12 @@ questions:
     knowledge_points: [pinyin-tone]
     stem: 《少年闰土》中「潮汛」的「汛」应读作（　　）。
     options:
-      - xùn
       - xún
       - xìn
       - sùn
-    answer: A
-    explanation: 「汛」读 xùn，指江河定期涨水，「潮汛」就是定期涨落的潮水。不要读成 xún 或 xìn，所以选 A。
+      - xùn
+    answer: D
+    explanation: 「汛」读 xùn，指江河定期涨水，「潮汛」就是定期涨落的潮水。不要读成 xún 或 xìn，所以选 D。
     difficulty: easy
     score: 2
     source: generated
@@ -582,12 +582,12 @@ questions:
     knowledge_points: [word-meaning, idiom-usage]
     stem: 《我的伯父鲁迅先生》中，拉车人的脸上「饱经风霜」，这里的「饱经风霜」是指（　　）。
     options:
-      - 经历了许多艰难困苦
       - 经常在风霜里干活
       - 脸色被风吹得发白
       - 年纪很大但身体强壮
-    answer: A
-    explanation: 「饱经风霜」中的「饱」是「充分、多」，「风霜」比喻艰难困苦，整个词形容经历过很多艰难困苦。它不是指真的在风霜里干活，所以选 A。
+      - 经历了许多艰难困苦
+    answer: D
+    explanation: 「饱经风霜」中的「饱」是「充分、多」，「风霜」比喻艰难困苦，整个词形容经历过很多艰难困苦。它不是指真的在风霜里干活，所以选 D。
     difficulty: medium
     score: 2
     source: generated
@@ -608,12 +608,12 @@ questions:
     knowledge_points: [word-meaning]
     stem: 《有的人——纪念鲁迅有感》中「群众把他抬举得很高，很高」里，「抬举」的意思是（　　）。
     options:
-      - 抬高、推崇
       - 用手往上举
+      - 抬高、推崇
       - 照顾、抚养
       - 夸奖、批评
-    answer: A
-    explanation: 「抬举」在这里指推崇、尊敬，写人民对为人民奉献的人的敬爱。它不是字面上的「用手往上举」，也不是「照顾、抚养」，所以选 A。
+    answer: B
+    explanation: 「抬举」在这里指推崇、尊敬，写人民对为人民奉献的人的敬爱。它不是字面上的「用手往上举」，也不是「照顾、抚养」，所以选 B。
     difficulty: medium
     score: 2
     source: generated
@@ -634,12 +634,12 @@ questions:
     knowledge_points: [idiom-usage]
     stem: 下列句子中，成语使用恰当的一项是（　　）。
     options:
-      - 鲁迅先生为别人想得多，为自己想得少，他的高尚品质让人肃然起敬。
       - 面对敌人的恐吓，他张冠李戴，一点儿也不害怕。
       - 王老师讲课囫囵吞枣，同学们一听就懂。
+      - 鲁迅先生为别人想得多，为自己想得少，他的高尚品质让人肃然起敬。
       - 他做事总是饱经风霜，从不考虑后果。
-    answer: A
-    explanation: 「肃然起敬」表示对某人产生恭敬钦佩的感情，用来写鲁迅先生的高尚品质很恰当，所以选 A。「张冠李戴」比喻弄错对象，不能形容不怕恐吓；「囫囵吞枣」指理解得不细，不能形容讲课清楚；「饱经风霜」形容经历艰难困苦，不能形容做事不考虑后果。
+    answer: C
+    explanation: 「肃然起敬」表示对某人产生恭敬钦佩的感情，用来写鲁迅先生的高尚品质很恰当，所以选 C。「张冠李戴」比喻弄错对象，不能形容不怕恐吓；「囫囵吞枣」指理解得不细，不能形容讲课清楚；「饱经风霜」形容经历艰难困苦，不能形容做事不考虑后果。
     difficulty: medium
     score: 2
     source: generated
