@@ -530,8 +530,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「咆哮」中「哮」的读音是（　　）。
-    options: [xiào, xiāo, xiáo, xiè]
-    answer: A
+    options: [xiáo, xiāo, xiào, xiè]
+    answer: C
     explanation: 「哮」读 xiào，四声，是口字旁。「咆哮」形容水流奔腾轰鸣，也形容人暴怒喊叫，不要受右边「孝」的影响读成 xiāo。
     difficulty: easy
     score: 2
@@ -554,8 +554,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「狞笑」中「狞」的读音是（　　）。
-    options: [líng, níng, nìng, nǐng]
-    answer: B
+    options: [líng, nǐng, nìng, níng]
+    answer: D
     explanation: 「狞」读 níng，二声，是反犬旁，形容面目凶恶。「狞笑」指凶恶地笑，不要读成 nìng 或 nǐng。
     difficulty: medium
     score: 2
@@ -626,8 +626,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「嗤笑」中「嗤」的读音是（　　）。
-    options: [cī, chī, zhī, chǐ]
-    answer: B
+    options: [cī, chǐ, zhī, chī]
+    answer: D
     explanation: 「嗤」读 chī，一声，是口字旁，指讥笑。「嗤笑」就是讥笑、嘲笑，不要读成 cī 或 chǐ。
     difficulty: medium
     score: 2
@@ -650,8 +650,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「后备役」中「役」的读音是（　　）。
-    options: [yí, yì, yù, yī]
-    answer: B
+    options: [yí, yī, yù, yì]
+    answer: D
     explanation: 「役」读 yì，四声，是双人旁，指战事、兵役。「后备役」指随时准备应征入伍的兵员。
     difficulty: easy
     score: 2

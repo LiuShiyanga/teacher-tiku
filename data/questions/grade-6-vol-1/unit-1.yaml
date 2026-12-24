@@ -316,11 +316,11 @@ questions:
     knowledge_points: [read-infer]
     stem: 「蒙汉情深何忍别，天涯碧草话斜阳」这两句表达的是（　　）。
     options:
-      - 蒙古族和汉族人民情谊深厚，不忍分别
       - 草原的夕阳特别好看
+      - 蒙古族和汉族人民情谊深厚，不忍分别
       - 作者希望草原永远碧绿
       - 草原上的牛羊很多
-    answer: A
+    answer: B
     explanation: 这两句是全篇的收束：访问结束，蒙汉两族人民依依不舍，在斜阳下话别。「何忍别」是「怎么忍心分别」，重点在情谊，不能只读出「夕阳好看」或「牛羊很多」。
     difficulty: easy
     score: 2
@@ -344,11 +344,11 @@ questions:
     knowledge_points: [read-infer]
     stem: 「结，是解不完的；人生中的问题也是解不完的，不然，岂不太平淡无味了吗？」这里的「结」指的是（　　）。
     options:
-      - 人生中解不开的愁怨和问题
-      - 丁香小小的花苞
       - 绳子上打的结
+      - 丁香小小的花苞
+      - 人生中解不开的愁怨和问题
       - 文章结构中的小结
-    answer: A
+    answer: C
     explanation: 丁香结在文中既指花苞，也象征解不开的愁怨；这句话把「结」与「人生中的问题」并举，说的是人生总有解不完的难题，所以「结」指愁怨和问题，不是绳子上的结。
     difficulty: medium
     score: 2
@@ -372,11 +372,11 @@ questions:
     knowledge_points: [word-meaning]
     stem: 《宿建德江》中「日暮客愁新」的「客」指的是（　　）。
     options:
-      - 诗人自己（离家在外的游子）
+      - 旅店的主人
       - 建德江边做客的朋友
       - 江上的渔夫
-      - 旅店的主人
-    answer: A
+      - 诗人自己（离家在外的游子）
+    answer: D
     explanation: 「客」指离家在外的游子，这里就是诗人孟浩然自己。傍晚时分，漂泊在外的愁绪又添一层，所以叫「客愁新」，不能理解成来做客的客人。
     difficulty: medium
     score: 2
@@ -424,11 +424,11 @@ questions:
     knowledge_points: [read-infer]
     stem: 《花之歌》中「我是大自然的话语，大自然说出来，又收回去，藏在心间，然后又说一遍……」这里的「话语」指的是（　　）。
     options:
-      - 花一年一年开放、凋谢
       - 大自然里风声雨声的声响
+      - 花一年一年开放、凋谢
       - 诗人写下的诗句
       - 花对人们说的话
-    answer: A
+    answer: B
     explanation: 作者以花的口吻说话：花开了又谢，谢了又开，就像大自然说出来的话被收回去、再说一遍。所以「话语」指花一年年的开放与凋谢，是散文诗里的比喻，不是风声雨声，也不是真的说话。
     difficulty: hard
     score: 2
@@ -451,8 +451,8 @@ questions:
     type_code: T4
     knowledge_points: [word-meaning]
     stem: 《过故人庄》中「故人具鸡黍，邀我至田家」的「具」的意思是（　　）。
-    options: [准备，置办, 具有, 具体, 工具]
-    answer: A
+    options: [具体, 具有, 准备，置办, 工具]
+    answer: C
     explanation: 「具鸡黍」是「准备好饭菜」，「具」是准备、置办的意思。「具」在文言里常见这个义项，不能按现代汉语理解成「具有」「工具」。
     difficulty: easy
     score: 2
@@ -476,8 +476,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「渲染」中「渲」的读音是（　　）。
-    options: [xuàn, xuān, xuǎn, xùn]
-    answer: A
+    options: [xùn, xuān, xuǎn, xuàn]
+    answer: D
     explanation: 「渲」读 xuàn，是用水墨或淡的色彩涂抹画面；「渲染」在课文里用来形容小丘的颜色，不读 xuān，也不读 xùn。
     difficulty: medium
     score: 2
@@ -524,8 +524,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-duoyin]
     stem: 「移舟泊烟渚」中「泊」的读音是（　　）。
-    options: [bó, pō, bò, pāi]
-    answer: A
+    options: [pō, bó, bò, pāi]
+    answer: B
     explanation: 「泊」在这里是停船靠岸的意思，读 bó；「湖泊」「水泊」的「泊」才读 pō。多音字要按词义定音。
     difficulty: medium
     score: 2
@@ -548,8 +548,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-duoyin]
     stem: 「路转溪桥忽见」中「见」的读音是（　　）。
-    options: [xiàn, jiàn, jiǎn, xiān]
-    answer: A
+    options: [jiǎn, jiàn, xiàn, xiān]
+    answer: C
     explanation: 「见」在这里同「现」，读 xiàn，意思是忽然出现；读 jiàn 是「看见」的见。同一个字两种读音，要看句意。
     difficulty: hard
     score: 2
@@ -572,8 +572,8 @@ questions:
     type_code: T5
     knowledge_points: [pinyin-tone]
     stem: 「旖旎」的读音是（　　）。
-    options: [yǐ nǐ, yī ní, qí nǐ, yǐ ní]
-    answer: A
+    options: [yǐ ní, yī ní, qí nǐ, yǐ nǐ]
+    answer: D
     explanation: 「旖旎」读 yǐ nǐ，两个字都是三声，连读时前一个字读得接近二声；形容柔和美好。注意「旎」是「nǐ」，不是「ní」，也不是「泥」。
     difficulty: medium
     score: 2

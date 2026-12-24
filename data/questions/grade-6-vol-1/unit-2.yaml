@@ -319,12 +319,12 @@ questions:
     knowledge_points: [word-meaning, read-infer]
     stem: 《狼牙山五壮士》中，班长马宝玉「斩钉截铁」地说了一声「走！」，这一声「走」的意思是（　　）。
     options:
-      - 带头把敌人引上绝路，然后跳下悬崖
       - 命令战士们赶快撤退
+      - 带头把敌人引上绝路，然后跳下悬崖
       - 招呼战士们跟他一起追赶连队
       - 让战士们下山找水喝
-    answer: A
-    explanation: 这时五位壮士已经完成了掩护群众和连队转移的任务，前面是悬崖，后面是敌人。「斩钉截铁」说明马宝玉态度果断，他带领战士们把敌人引上绝路，宁死不当俘虏。B、C 都与课文情节不符。
+    answer: B
+    explanation: 这时五位壮士已经完成了掩护群众和连队转移的任务，前面是悬崖，后面是敌人。「斩钉截铁」说明马宝玉态度果断，他带领战士们把敌人引上绝路，宁死不当俘虏。A、C 都与课文情节不符。
     difficulty: easy
     score: 2
     source: generated
@@ -347,11 +347,11 @@ questions:
     knowledge_points: [read-infer]
     stem: 课文中「这是英雄的中国人民坚强不屈的声音！这声音惊天动地，气壮山河！」这里的「声音」指的是（　　）。
     options:
-      - 五位壮士跳崖前喊出的「打倒日本帝国主义」「中国共产党万岁」的口号声
-      - 敌人追赶时密集的枪炮声
       - 群众和连队转移时急促的脚步声
+      - 敌人追赶时密集的枪炮声
+      - 五位壮士跳崖前喊出的「打倒日本帝国主义」「中国共产党万岁」的口号声
       - 连长在阵地上指挥战斗的命令声
-    answer: A
+    answer: C
     explanation: 课文结尾写五位壮士跳下悬崖时，「狼牙山上响起了他们壮烈豪迈的口号声：『打倒日本帝国主义！』『中国共产党万岁！』」。这口号声代表了中国人民坚强不屈的精神，所以用「惊天动地」「气壮山河」来形容。
     difficulty: hard
     score: 2
@@ -375,11 +375,11 @@ questions:
     knowledge_points: [read-extract]
     stem: 《开国大典》中，毛主席宣布「中华人民共和国中央人民政府今天成立了」之后，紧接着进行的活动是（　　）。
     options:
-      - 升国旗、鸣礼炮
+      - 燃放礼花
       - 阅兵式
       - 群众游行
-      - 燃放礼花
-    answer: A
+      - 升国旗、鸣礼炮
+    answer: D
     explanation: 课文按时间顺序写开国大典的过程：宣布成立，接着升国旗，升旗的时候鸣礼炮，然后宣读公告，再举行阅兵式，最后是群众游行。礼花是当天晚上放的，不是紧接着进行的活动。
     difficulty: medium
     score: 2
@@ -403,12 +403,12 @@ questions:
     knowledge_points: [word-meaning, read-extract]
     stem: 「会场上爆发出一阵排山倒海的掌声。」句中「排山倒海」形容的是（　　）。
     options:
-      - 掌声声势浩大，像排开高山、翻倒大海一样
       - 礼炮把山震塌、把海掀翻
+      - 掌声声势浩大，像排开高山、翻倒大海一样
       - 人群像潮水一样向广场涌来
       - 红旗像海浪一样此起彼伏
-    answer: A
-    explanation: 「排山倒海」形容力量强、声势大。句中用它来修饰掌声，写三十万人欢腾的场面。B 项把比喻当成事实，C、D 两项陈述的对象都不是「掌声」，与句意不符。
+    answer: B
+    explanation: 「排山倒海」形容力量强、声势大。句中用它来修饰掌声，写三十万人欢腾的场面。A 项把比喻当成事实，C、D 两项陈述的对象都不是「掌声」，与句意不符。
     difficulty: medium
     score: 2
     source: generated
@@ -431,12 +431,12 @@ questions:
     knowledge_points: [read-extract]
     stem: 《灯光》中，郝副营长在千钧一发的时刻点燃那本书，是为了（　　）。
     options:
-      - 给后续部队照亮前进的路
+      - 给孩子们讲书上的故事
       - 给战士们取暖
       - 看清敌人枪口的位置
-      - 给孩子们讲书上的故事
-    answer: A
-    explanation: 课文写「是郝副营长划着了火柴，点燃了那本书，举得高高的，为后续部队照亮了前进的路」。火光暴露了他自己，他被敌人的机枪打中，因此牺牲。B、C、D 都与课文内容不符。
+      - 给后续部队照亮前进的路
+    answer: D
+    explanation: 课文写「是郝副营长划着了火柴，点燃了那本书，举得高高的，为后续部队照亮了前进的路」。火光暴露了他自己，他被敌人的机枪打中，因此牺牲。A、B、C 都与课文内容不符。
     difficulty: hard
     score: 2
     source: generated
@@ -459,12 +459,12 @@ questions:
     knowledge_points: [word-meaning, read-infer]
     stem: 「捐躯赴国难，视死忽如归」的意思是（　　）。
     options:
-      - 为国家危难献出生命，把死亡看作回家一样平常
-      - 忽然想到要回家乡去
       - 希望战死之后能回到家乡
+      - 忽然想到要回家乡去
+      - 为国家危难献出生命，把死亡看作回家一样平常
       - 回到家里就像死去一样安静
-    answer: A
-    explanation: 「捐躯」是献出生命，「国难」是国家的危难，「忽」是轻忽、不放在心上的意思，「如归」是像回家一样。全句写为国献身、视死如归的爱国情怀。B、D 都把「忽」误解成「忽然」，C 项则误解了「归」。
+    answer: C
+    explanation: 「捐躯」是献出生命，「国难」是国家的危难，「忽」是轻忽、不放在心上的意思，「如归」是像回家一样。全句写为国献身、视死如归的爱国情怀。B、D 都把「忽」误解成「忽然」，A 项则误解了「归」。
     difficulty: medium
     score: 2
     source: generated
@@ -488,11 +488,11 @@ questions:
     knowledge_points: [pinyin-tone]
     stem: 「五岭逶迤腾细浪」中「逶迤」的读音是（　　）。
     options:
-      - wēi yí
       - wěi yí
+      - wēi yí
       - wēi yǐ
       - wēi tuó
-    answer: A
+    answer: B
     explanation: 「逶迤」读 wēi yí，形容道路、山脉弯曲绵延的样子。注意「逶」是一声，不要读成 wěi；「迤」读 yí，不要读成 tuó。
     difficulty: medium
     score: 2
@@ -516,11 +516,11 @@ questions:
     knowledge_points: [pinyin-tone]
     stem: 「晋察冀根据地」中「冀」的读音是（　　）。
     options:
-      - jì
+      - jiè
       - yì
       - jǐ
-      - jiè
-    answer: A
+      - jì
+    answer: D
     explanation: 「冀」读 jì，是河北省的简称，「晋察冀」是抗日战争时期的一块根据地。不要受「翼」的影响读成 yì，也不要读成 jǐ 或 jiè。
     difficulty: easy
     score: 2
