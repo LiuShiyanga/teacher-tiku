@@ -216,6 +216,12 @@ a:hover { color: var(--vermilion); }
   font-family: var(--font-body); letter-spacing: 0.04em;
 }
 .sheet-area { margin: 4px 0 0; color: #5A5D63; font-size: 13px; }
+.question-actions {
+  display: flex; flex-wrap: wrap; gap: var(--sp-2);
+  margin-top: var(--sp-2);
+  font-family: var(--font-body);
+}
+.question-actions form { margin: 0; }
 
 /* ---- 缺题页：一张批改过的单子 -------------------------------------------- */
 .marks-wrap { margin-top: var(--sp-6); border-top: 1px solid var(--rule); }

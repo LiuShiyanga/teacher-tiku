@@ -19,6 +19,14 @@
     <p class="sheet-pinyin">拼音提示：{% for hint in block.pinyin_hints %}<span class="pinyin-hint">{{ hint }}</span>{% endfor %}</p>
     {% endif %}
     {% if block.answer_area_hint %}<p class="sheet-area">作答区：{{ block.answer_area_hint }}</p>{% endif %}
+    <div class="question-actions">
+      <form method="post" action="/paper/{{ paper_id }}/question/{{ block.number }}/replace">
+        <button type="submit" class="button ghost small">换一题</button>
+      </form>
+      <form method="post" action="/paper/{{ paper_id }}/question/{{ block.number }}/delete">
+        <button type="submit" class="button ghost small">删除本题</button>
+      </form>
+    </div>
   </div>
   {% endif %}
   {% endfor %}

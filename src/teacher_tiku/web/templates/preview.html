@@ -3,6 +3,16 @@
 {% block content %}
 <div class="preview">
   <div class="paper-column">
+    {% if edit_error %}
+    <div class="notice notice-error" role="status" aria-live="polite">
+      <span><strong>{{ edit_error }}</strong></span>
+    </div>
+    {% endif %}
+    {% if edit_notice %}
+    <div class="notice" role="status" aria-live="polite">
+      <span>{{ edit_notice }}</span>
+    </div>
+    {% endif %}
     <div class="notice notice-warn" role="status" aria-live="polite">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
         <circle cx="8" cy="8" r="6"/>
