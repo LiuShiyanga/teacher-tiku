@@ -5,8 +5,9 @@
 ## Summary
 
 保留 `Paper.Question.explanation` 数据流；`render_paper` 只渲染空白学生卷，新增纯函数
-`render_answer_key` 渲染独立答案 `.docx`。Web 预览上下文给每题补充答案显示模型（选择题括号
-填字母+高亮选项、T2/T3 拼音与多空答案配对、其余题答案块），模板/CSS 渲染答案与提示；下载
+`render_answer_key` 渲染独立答案 `.docx`。Web 预览上下文给每题补充答案显示模型（选择题保留
+原题干空括号+高亮选项、T2/T3 拼音与多空答案配对且不加「答案」标签、其余题答案块），模板/CSS
+渲染答案与提示；下载
 主入口带 `data-download-both` 属性，本地 `static/download-both.js` 一次点击依次触发两个
 `.docx` 下载，另留两个单独下载回退入口；历史页同样。缓存双路径、改卷后都失效重建。CLI
 `render-paper` 新增 `--answer-key-out PATH`。不新增依赖、不改 `data/`、不改 `Layout` 默认值。
@@ -28,12 +29,11 @@
      「答案 第 PAGE 页」（`ooxml.add_field`，`font_pinyin`/`footer_size_pt`，无 `NUMPAGES`）→
      1pt 收尾段落 → `_save_deterministic`。不调用卷头/密封线/作答区，不产生表格/页眉/浮动对象。
 3. **Web 预览答案**：`src/teacher_tiku/web/app.py::_preview_question` 增加：
-   - `stem_display`：选择题（有 `options` 且 `answer` 匹配 `^[A-Ha-h]$`）把题干第一处空白
-     括号 `（[\s\u3000]*）` 替换为 `（ {字母} ）`；无空白括号时保持原题干；
-   - `correct_option`：与字母前缀匹配的选项文本；模板给该选项加 `.option-correct` 与
-     「（正确答案）」标记；
+   - `stem_display`：保留原题干（选择题不再把答案字母填进空白括号，`stem_display == stem`）；
+   - `correct_option`：与字母前缀匹配的选项文本（`answer` 匹配 `^[A-Ha-h]$`）；模板给该选项
+     加 `.option-correct` 与「（正确答案）」标记；
    - `pinyin_pairs`：`pinyin_hints` 与 `answer_blanks`（缺失时按 `answer` 的「；」切分）
-     按索引配对为 `{hint, answer}`，模板在拼音提示旁显示答案；
+     按索引配对为 `{hint, answer}`，模板在拼音提示旁显示答案文本（不加「答案」标签）；
    - `answer`（空时 `"（无答案）"`）与 `answer_is_empty`；非 `pinyin_pairs` 题显示
      `.preview-answer` 答案块（含 `.answer-tag`「答案」）。
    - 预览不读取 docx、不调用渲染函数；保持 GET 预览不生成 `.docx`。
@@ -42,8 +42,8 @@
      「当前预览含答案；下载的空白试卷不含答案。」；主按钮「下载 Word 试卷」保留
      `href="/paper/{{ paper_id }}/docx"` 并加 `data-download-both`、`data-blank-url`、
      `data-answer-url`；新增可见回退链接「单独下载空白试卷」「单独下载参考答案」。
-   - `templates/_paper_text.html`：题干用 `block.stem_display`；正确选项高亮；拼音配对答案；
-     其余题答案块；保留「换一题」「删除本题」HTMX 表单不变。
+   - `templates/_paper_text.html`：题干用 `block.stem_display`；正确选项高亮；拼音配对答案文本
+     （不加 `.answer-tag`）；其余题答案块；保留「换一题」「删除本题」HTMX 表单不变。
    - `templates/papers.html`：每行主入口带同样的 `data-download-both`/URL 属性与两个回退链接。
    - 新增本地静态 `static/download-both.js`（委托点击，依次创建隐藏 `<a download>` 并
      `.click()`，`setTimeout` 间隔触发两次），在 `base.html` 引用 `/static/download-both.js`；
@@ -98,7 +98,7 @@ uv run teacher-tiku check-docs
 | `test_student_paper_contains_no_answers_or_answer_key_title` | 空白卷解包无答案标题/答案格式/解析文本、单分节、题数不变 | US3 |
 | `test_answer_file_has_title_entries_order_and_no_student_only_elements` | 答案文件标题/顺序/逐题答案+解析；无表格/drawing/页眉/密封线/得分框/身份栏/作文格；页脚 PAGE、A4/页边距与 Layout 一致 | US3 |
 | `test_answer_file_covers_all_approved_question_types` / `test_answer_file_renders_constructed_t12_and_t15` / `test_answer_file_omits_empty_explanation_without_dropping_question` / `test_answer_file_is_deterministic` | 题型覆盖、T12/T15 构造、空解析、纯函数确定性 | US3 |
-| `test_preview_shows_answers_for_all_question_types` | 期中卷预览：选择题括号内字母+正确选项高亮；T2/T3 多空按序配对；T7/简答/阅读/习作答案可见；提示文案与答案样式类；无 `FORBIDDEN_TERMS`/绝对路径/外链/iframe/PDF；GET 预览不生成 docx | US1 |
+| `test_preview_shows_answers_for_all_question_types` | 期中卷预览：选择题保留原空括号+正确选项高亮与答案块；T2/T3 多空按序配对且答案不加「答案」标签；T7/简答/阅读/习作答案可见；提示文案与答案样式类；无 `FORBIDDEN_TERMS`/绝对路径/外链/iframe/PDF；GET 预览不生成 docx | US1 |
 | `test_preview_sample_paper_shows_answers_and_new_notice`（并改造 `tests/test_web.py` 两处旧断言） | 样例卷预览「春天」可见；预览 fixture「绿毯」「示例答案」可见；既有其他断言保持 | US1 |
 | `test_preview_answers_sync_after_delete_and_replace_htmx` | 删题/换一题后整页与 HTMX 片段答案/题号同步更新 | US1 |
 | `test_web_paper_and_answer_downloads_are_separate_files` | 两个路由各自返回空白卷/答案文件，UTF-8 文件名 `-空白试卷.docx` / `-参考答案与解析.docx`，内容正确互不串；预览/历史页含 `data-download-both`、两个 URL、两个单独下载回退链接与 `/static/download-both.js` | US3 |
