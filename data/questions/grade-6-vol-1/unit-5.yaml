@@ -1,0 +1,890 @@
+# 六年级上册第五单元 题库（LSYE-52，期末卷铺量·第五单元）。
+#
+# 覆盖 9 种常规题型 / 35 道题：T2×8、T3×2、T4×8、T5×5、T6×4、T8×4、T9×1、
+# T10×1、T11×2。第五单元是习作单元，没有古诗文固定文本，故 T7 为 0。
+# 本单元不在期中范围（期中默认 1–4 单元），paper_types 一律 [final]。
+# 另补期末卷缺的 T1（抄写句子）2 道候选：g6v1u5-036、g6v1u5-037，每题 3 分。
+# 只铺 T1–T11；T12–T17 不在本轮生成范围内；生成题一律 review_status: draft。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 5
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u5-001
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《夏天里的成长》）
+    pinyin_hints: [xùn sù, shēng wù, tiào yuè, péng jià, guā téng, cǎo píng]
+    answer_blanks: [迅速, 生物, 跳跃, 棚架, 瓜藤, 草坪]
+    answer: 迅速；生物；跳跃；棚架；瓜藤；草坪
+    explanation: 六个词都出自《夏天里的成长》，写夏天万物生长迅速。「迅速」是快的意思，「棚架」是搭在瓜藤上面的架子。注意「迅」是走之旁，「棚」是木字旁，「藤」下面是「滕」，不要写成「腾」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-002
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的偏旁）
+    pinyin_hints: [tái xiǎn, cài qí, bāo lěi, fēng mǎn, dào yāng, pù bù]
+    answer_blanks: [苔藓, 菜畦, 苞蕾, 丰满, 稻秧, 瀑布]
+    answer: 苔藓；菜畦；苞蕾；丰满；稻秧；瀑布
+    explanation: 六个词都出自《夏天里的成长》。「苔藓」都是草字头，「菜畦」的「畦」是田字旁，「苞蕾」指还没开放的花。注意「瀑」是三点水，「秧」是禾木旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-003
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意生字的结构与笔画）
+    pinyin_hints: [gān zhè, wēi lì, wēn dù, tiě guǐ, fèng xì, ruǎn mián mián]
+    answer_blanks: [甘蔗, 威力, 温度, 铁轨, 缝隙, 软绵绵]
+    answer: 甘蔗；威力；温度；铁轨；缝隙；软绵绵
+    explanation: 六个词都出自《夏天里的成长》。「甘蔗」是禾木旁加「甘」，「缝隙」的「缝」是绞丝旁，「软绵绵」形容柏油路被晒软的样子。注意「轨」是车字旁，「蔗」不要写成「遮」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-004
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语与农家说法有关）
+    pinyin_hints: [yàn yǔ, chǔ shǔ, shēng jí, tiào bān, nóng zuò wù, huáng ní tǔ]
+    answer_blanks: [谚语, 处暑, 升级, 跳班, 农作物, 黄泥土]
+    answer: 谚语；处暑；升级；跳班；农作物；黄泥土
+    explanation: 六个词都出自《夏天里的成长》。「谚语」是民间流传的通俗语句，「处暑」是二十四节气之一，「跳班」指越过年级学习。注意「谚」是言字旁，「暑」上面是「日」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-005
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《盼》）
+    pinyin_hints: [yǔ yī, tòu míng, xiù tǒng, nào zhōng, jiàng yóu, mǐ fàn]
+    answer_blanks: [雨衣, 透明, 袖筒, 闹钟, 酱油, 米饭]
+    answer: 雨衣；透明；袖筒；闹钟；酱油；米饭
+    explanation: 六个词都出自《盼》。「袖筒」是新雨衣上的袖子，「透明」写新雨衣淡绿色的样子。注意「袖」是衣字旁，「筒」是竹字头，不要写成「桶」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-006
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意形近字）
+    pinyin_hints: [dǒu kāi, dǒu péng, bō lí chuāng, gǔ diǎn, dòu yǐn, zhāng wàng]
+    answer_blanks: [抖开, 斗篷, 玻璃窗, 鼓点, 逗引, 张望]
+    answer: 抖开；斗篷；玻璃窗；鼓点；逗引；张望
+    explanation: 六个词都出自《盼》。「抖开」是展开雨衣，「逗引」是吸引人，「张望」是向四周或远处看。注意「蓬」是草字头，「篷」是竹字头；「玻」和「璃」都是王字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-007
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [char-write, word-meaning]
+    stem: 看拼音，写词语。（共 6 个，注意叠词与成语的写法）
+    pinyin_hints: [píng píng guàn guàn, lǐ zhí qì zhuàng, xiǎo xīn yì yì, tián sī sī, hòu dūn dūn, jìng qiāo qiāo]
+    answer_blanks: [瓶瓶罐罐, 理直气壮, 小心翼翼, 甜丝丝, 厚墩墩, 静悄悄]
+    answer: 瓶瓶罐罐；理直气壮；小心翼翼；甜丝丝；厚墩墩；静悄悄
+    explanation: 六个词都出自《盼》。「瓶瓶罐罐」的「罐」是缶字旁，「理直气壮」写「我」终于有理由穿雨衣的样子，「小心翼翼」写下楼梯时的动作。注意「墩」是土字旁，「甜丝丝」和「静悄悄」都是叠词。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-008
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意书写工整）
+    pinyin_hints: [yāng qiú, dān xīn, ān jìng, liáng shuǎng, lù dēng, zhēn zhū]
+    answer_blanks: [央求, 担心, 安静, 凉爽, 路灯, 珍珠]
+    answer: 央求；担心；安静；凉爽；路灯；珍珠
+    explanation: 六个词都出自《盼》。「央求」是恳求，「凉爽」写雨后空气的清凉，「珍珠」用来比喻雨后的水滴。注意「央」的笔顺，「凉」是两点水，「珠」是王字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u5-009
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。夏天到了，万物都在（xùn sù）生长。竹子林里的新竹一夜之间长高了许多，田里的（dào yāng）绿油油的。一场雷雨过后，泥土里钻出了嫩芽，路边的小草也长得更加（fēng mǎn）。
+    pinyin_hints: [xùn sù, dào yāng, fēng mǎn]
+    answer_blanks: [迅速, 稻秧, 丰满]
+    answer: 迅速；稻秧；丰满
+    explanation: 「迅速」写夏天万物生长得快，「稻秧」指刚插下的水稻幼苗，「丰满」写草木长得茂盛。三个词都出自《夏天里的成长》。注意「迅」是走之旁，「秧」是禾木旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-010
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。放学路上，天空忽然变了脸色，几朵（hòu dūn dūn）的云彩飘了过来，把太阳遮住了。不一会儿，雨点儿打在（bō lí chuāng）上，发出嗒嗒嗒的响声。我又（xīng fèn）又急切，甩打着书包大步跑进了楼门。
+    pinyin_hints: [hòu dūn dūn, bō lí chuāng, xīng fèn]
+    answer_blanks: [厚墩墩, 玻璃窗, 兴奋]
+    answer: 厚墩墩；玻璃窗；兴奋
+    explanation: 「厚墩墩」写云层又厚又密，「玻璃窗」是雨点敲打的地方，「兴奋」写「我」终于盼到下雨的心情。三个词都出自《盼》。注意「墩」是土字旁，「璃」是王字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u5-011
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 「夏天是万物迅速生长的季节。」这句话在全文中的作用是（　　）。
+    options:
+      - 总领全文，点明夏天万物生长迅速的特点
+      - 总结全文，抒发作者对夏天的喜爱
+      - 承上启下，引出下文的农谚
+      - 只交代了夏天的天气十分炎热
+    answer: A
+    explanation: 这句话是《夏天里的成长》的第一句，也是全文的中心句，后面围绕它写生物、非生物和人的成长。它放在开头，作用是总领全文，不是总结全文或承上启下。D 项只看到天气热，没有抓住「生长」这个中心。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-012
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 「昨天是苞蕾，今天是鲜花，明天就变成了小果实。」这句话主要写出了植物（　　）。
+    options:
+      - 生长变化非常迅速
+      - 一年四季的不同景色
+      - 花和果实形状的区别
+      - 需要人们天天浇水
+    answer: A
+    explanation: 句中用「昨天」「今天」「明天」三个时间词，写出植物从苞蕾到鲜花再到果实的变化很快。这样写是为了突出夏天万物生长迅速的特点，不是写四季景色，也不是比较形状。A 项概括准确。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-013
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 《夏天里的成长》结尾「人也是一样，要赶时候，赶热天，尽量地用力地长」中「赶热天」的意思是（　　）。
+    options:
+      - 抓住青少年时期这个成长的关键时机，努力学习
+      - 夏天天气很热，走路要赶快
+      - 天热的时候要多喝水、多休息
+      - 等天气热了再开始长个子
+    answer: A
+    explanation: 「热天」在这里比喻人成长的关键时期，也就是青少年时期；「赶热天」就是抓住这段宝贵时光努力学习。这句话由物及人，告诉我们不要错过成长的好时机。B、C 两项只理解字面意思，D 项把比喻当成了事实。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-014
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, word-meaning]
+    stem: 《盼》中「我的雨衣一直安安静静地躺在盒子里，盒子一直安安静静地躺在衣柜里」，这句话主要表现了（　　）。
+    options:
+      - 雨衣和盒子摆放得很整齐
+      - 「我」一直没有机会穿新雨衣，心里失落又期盼
+      - 衣柜里面非常安静
+      - 妈妈把雨衣收得特别好
+    answer: B
+    explanation: 两个「安安静静」反复出现，写雨衣一直闲置在盒子里，说明「我」得到新雨衣后却遇不上雨天。这样写把「我」盼望变天、盼望穿雨衣的心情写得很真切。A、C、D 三项只看到字面，没有体会人物心情。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-015
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, read-extract]
+    stem: 《盼》中「路上行人都加快了走路的速度，我却放慢了脚步」，这样写的作用是（　　）。
+    options:
+      - 写出雨下得很大，行人急着回家
+      - 通过对比写出「我」渴望淋雨、穿上新雨衣的心情
+      - 说明「我」走路走累了，想歇一歇
+      - 表现「我」担心雨水淋湿了书包
+    answer: B
+    explanation: 行人和「我」的速度一快一慢，形成鲜明对比，因为「我」正盼着雨点儿打在身上、穿上新雨衣。这种对比把「我」对雨的喜爱和期盼写得更突出。A、C、D 都没有扣住「盼」这个中心。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-016
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 《盼》围绕「盼」字，主要写了「我」得到新雨衣后（　　）的事情。
+    options:
+      - 盼望下雨并最终穿上新雨衣
+      - 和妈妈一起去买酱油
+      - 在英语讲座上回答问题
+      - 把新雨衣借给同学穿
+    answer: A
+    explanation: 课文从「我」得到新雨衣写起，接着写「我」开始盼着变天，最后写「我」终于在雨中穿上了新雨衣。全文的线索是「盼」，主要事件也是盼下雨、穿雨衣。B 项只是「我」想出门的借口，C、D 与课文内容不符。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-017
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [writing-narrative]
+    stem: 习作例文《爸爸的计划》中，爸爸「到了关气窗的时间，哪怕外面打雷下雨……也是先关气窗后关门窗」，这个事例是为了表现爸爸（　　）。
+    options:
+      - 订计划认真，执行计划一丝不苟
+      - 耳朵不好，听不见雨声
+      - 故意让雨水打湿写字台
+      - 不喜欢关门窗
+    answer: A
+    explanation: 这个事例写爸爸执行家务计划时照章办事，哪怕打雷下雨也先关气窗，说明他执行计划一丝不苟。作者用具体事例来表现人物的特点，这是写人记事的好方法。B、C、D 都曲解了事例的意思。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-018
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [writing-narrative]
+    stem: 习作例文《小站》结尾写「这喷泉，这杏花，给旅客们带来了温暖的春意」，这样写的妙处是（　　）。
+    options:
+      - 点明小站虽小，却给旅客带来温暖和生机，深化了中心
+      - 说明小站的喷泉和杏花十分名贵
+      - 交代了小站所在的地理位置
+      - 说明旅客们准备在小站买花
+    answer: A
+    explanation: 小站很小，周围是光秃秃的石头山，却有一股活泼的喷泉和几树灿烂的杏花。结尾借喷泉和杏花写出小站给旅客带来的温暖春意，点明了文章的中心。B、D 两项把景物当成了名贵物品，C 项与结尾内容无关。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T5 选择正确读音/字形/词义 ----------------
+  - id: g6v1u5-019
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「菜畦」中「畦」的读音是（　　）。
+    options:
+      - qí
+      - wā
+      - guī
+      - qì
+    answer: A
+    explanation: 「畦」读 qí，是田地里划分成的小块，「菜畦」就是种菜的田畦。不要受「洼」的影响读成 wā，也不要读成 guī 或 qì。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-020
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「最热的时候，连铁路的铁轨也长，把接茬处的缝隙几乎填满」中「缝隙」的意思是（　　）。
+    options:
+      - 裂开或自然露出的狭长空处
+      - 铁轨下面的石头
+      - 铁路旁边的道路
+      - 接茬处使用的工具
+    answer: A
+    explanation: 「缝隙」指裂开或自然露出的狭长空处，句中写铁轨受热膨胀，把接茬处的缝隙几乎填满。B、C、D 都没有解释「缝隙」的本义。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-021
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 北方农家谚语「处暑不出头，割谷喂老牛」中「处暑」的「处」读音是（　　）。
+    options:
+      - chǔ
+      - chù
+      - chū
+      - zhù
+    answer: A
+    explanation: 「处暑」是二十四节气之一，「处」读 chǔ，是终止、躲藏的意思，表示炎热的暑天到这里就结束了。不要读成 chù；「处」表示地方时才读 chù。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-022
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 《盼》中「我」央求妈妈去买酱油，「央求」的意思是（　　）。
+    options:
+      - 恳求，苦苦请求
+      - 大声命令别人
+      - 随口说说而已
+      - 生气地拒绝
+    answer: A
+    explanation: 「央求」是恳切地请求，课文中「我」为了出门穿雨衣，找借口求妈妈让自己去买酱油。B 项语气太强，C、D 与「央求」的意思不符。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-023
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [char-write]
+    stem: 下列词语书写完全正确的一项是（　　）。
+    options:
+      - 袖筒、斗篷、玻璃窗
+      - 袖桶、斗篷、玻璃窗
+      - 袖筒、斗蓬、玻璃窗
+      - 袖筒、斗篷、波璃窗
+    answer: A
+    explanation: 「袖筒」的「筒」是竹字头，指袖子像筒一样；「斗篷」的「篷」也是竹字头，指遮雨的工具；「玻璃」的「玻」是王字旁。B 项把「筒」写成「桶」，C 项把「篷」写成「蓬」，D 项把「玻」写成「波」，都错了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T6 选词填空 ----------------
+  - id: g6v1u5-024
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：丰满　丰富。一场夏雨过后，山上的草木长得更加（　　）了。
+    answer: 丰满
+    explanation: 「丰满」可以形容草木枝叶茂盛，也可以形容人体态匀称；「丰富」多形容物品种类多、内容充实。句中写草木长得茂盛，用「丰满」恰当。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-025
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：谚语　格言。北方农家的（　　）说：「六月六，看谷秀。」
+    answer: 谚语
+    explanation: 「谚语」是民间流传的通俗语句，多总结生产生活经验；「格言」是劝勉、警策人的精练语句。句中写农家流传的说法，用「谚语」准确。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-026
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：央求　要求。我（　　）妈妈：「我今天特别特别不累，让我去买酱油吧！」
+    answer: 央求
+    explanation: 「央求」是恳切地请求，带有求人的语气；「要求」是提出愿望或条件，语气较正式。句中「我」为了穿雨衣找借口出门，用「央求」更符合语境。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-027
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [writing-narrative]
+    stem: 选词填空：一丝不苟　三心二意。爸爸执行计划（　　），到了关气窗的时间，哪怕外面打雷下雨也照章办事。
+    answer: 一丝不苟
+    explanation: 「一丝不苟」形容做事认真细致，一点儿也不马虎；「三心二意」形容犹豫不决或意志不专一。句中写爸爸严格执行计划，用「一丝不苟」恰当。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u5-028
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的句子改成被字句：夏天的大雨把田野里的庄稼洗得碧绿。
+    answer: 田野里的庄稼被夏天的大雨洗得碧绿。
+    explanation: 把字句改被字句，要交换「把」前后的施事和受事：施事是「夏天的大雨」，受事是「田野里的庄稼」。改后用「被」连接，写成「田野里的庄稼被夏天的大雨洗得碧绿」，句意不变。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-029
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 用简洁的语言缩句：田里的稻秧在夏日的阳光下一天一天地长高。
+    answer: 稻秧长高。
+    explanation: 缩句要去掉「田里的」「在夏日的阳光下」「一天一天地」这些修饰和限制成分，只保留主干「稻秧长高」。注意「长高」是句子的谓语，不能删掉。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-030
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的反问句改成陈述句：难道雨点儿打在淡绿色的雨衣上，不比珍珠玛瑙还好看吗？
+    answer: 雨点儿打在淡绿色的雨衣上，比珍珠玛瑙还好看。
+    explanation: 「难道不……吗」是反问句，表示肯定的意思。改成陈述句要去掉「难道」「吗」，把「不比」改成「比」，句末用句号，原意不变。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-031
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [writing-narrative]
+    stem: 把下面的句子改成被字句：喷泉把假山上的小宝塔洗得一尘不染。
+    answer: 假山上的小宝塔被喷泉洗得一尘不染。
+    explanation: 把字句改被字句，要交换「把」前后的施事和受事：施事是「喷泉」，受事是「假山上的小宝塔」。改后用「被」连接，写成「假山上的小宝塔被喷泉洗得一尘不染」，句意不变。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u5-032
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T9
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 下面的句子有一处语病，请写出修改后的句子：读了《夏天里的成长》这篇课文，使我明白了要珍惜时间的道理。
+    answer: 读了《夏天里的成长》这篇课文，我明白了要珍惜时间的道理。
+    explanation: 病因是缺少主语：「读了《夏天里的成长》这篇课文」是状语，「使」又让「我」成了宾语，全句没有主语。删去「使」，让「我」作主语，句子就完整了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T10 标点/字词纠错 ----------------
+  - id: g6v1u5-033
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    paper_types: [final]
+    type_code: T10
+    knowledge_points: [writing-narrative]
+    stem: 下面这段话中有三个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：这是一个铁路线上的小站，只有慢车才停考两三分钟。月台中间有一个小小的喷水池，喷泉从小树下面的石孔喷出来，水珠四射，把假山上的小宝塔洗得一尘不染。月台两头的杏花开得正艳，引来一群密蜂，给旅客们带来了温暖的春义。
+    answer: 靠；蜜；意
+    explanation: 「停考」应为「停靠」，「靠」是依靠、接近的意思；「密蜂」应为「蜜蜂」，蜜蜂是昆虫，所以是虫字旁；「春义」应为「春意」，「意」指情意、意味。三个字改对后，句子才通顺准确。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T11 口语交际/情境表达 ----------------
+  - id: g6v1u5-034
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 班级要举办「珍惜时间，努力成长」主题班会，请你结合《夏天里的成长》一课，写一段发言稿。要求：①用上一个成语；②至少两句话；③语气符合班会发言场合。
+    answer: 同学们：夏天是万物迅速生长的季节，庄稼赶着热天长，我们也要抓住青少年这段宝贵时光。让我们争分夺秒地学习，不辜负美好的时光，努力成长为更好的自己！
+    explanation: 评分要点：①有称呼和问候，语气符合班会发言场合；②结合课文「赶时候，赶热天」的意思，说出珍惜时间、努力成长的主题；③用上一个成语，如「争分夺秒」「只争朝夕」；④语言连贯，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-035
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [writing-narrative]
+    stem: 同桌写《我的暑假》时，把起床、吃饭、写作业、游泳等事情都写了一点，读起来没有中心。请你结合习作例文《爸爸的计划》或《小站》，用几句话给他提建议。要求：①至少两句话；②用上「围绕中心意思写」这句话。
+    answer: 你可以先想好一个中心意思，再围绕中心意思选择材料，和中心关系不大的内容可以少写或不写。比如《小站》只写小站的「小」和喷泉、杏花带来的春意，重点就很突出。
+    explanation: 评分要点：①明确建议「围绕中心意思写」，先确定中心再选材；②能结合《爸爸的计划》或《小站》的具体写法说明；③语言通顺、有礼貌，不少于两句话。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T1 抄写句子（期末卷候选） ----------------
+  - id: g6v1u5-036
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    paper_types: [final]
+    type_code: T1
+    knowledge_points: [char-write, read-extract]
+    stem: 正确、工整地抄写句子，力求美观。夏天是万物迅速生长的季节。
+    answer: 夏天是万物迅速生长的季节。
+    explanation: 抄写时注意「夏」上面是「一」和「自」，不要多写笔画；「迅」是走之旁，里面是「卂」。整句写在横线上，字距均匀，标点占一格，句末的句号不要漏写。写完后对照原句检查一遍，做到不错字、不漏字。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u5-037
+    grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    paper_types: [final]
+    type_code: T1
+    knowledge_points: [char-write, word-meaning]
+    stem: 正确、工整地抄写句子，力求美观。我打开一看，是一件淡绿色的、透明的新雨衣。
+    answer: 我打开一看，是一件淡绿色的、透明的新雨衣。
+    explanation: 抄写时注意「淡」是三点水，「绿」是绞丝旁；「透明」的「透」是走之旁。句中的顿号要写在方格左下角，逗号和句号也不要漏掉。写完后对照原句读一遍，做到正确、工整、美观。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
