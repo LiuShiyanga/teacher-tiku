@@ -175,7 +175,7 @@ questions:
     pinyin_hints: [cān tiān, yáng liǔ, tǔ kàng, sì nüè, pán jù, yū ní]
     answer_blanks: [参天, 杨柳, 土炕, 肆虐, 盘踞, 淤泥]
     answer: 参天；杨柳；土炕；肆虐；盘踞；淤泥
-    explanation: 六个词都出自《青山不老》。「参天」形容树木高耸入云，「肆虐」指任意残害，「盘踞」指非法占据。注意「炕」是火字旁，「虐」下面是「虍」的变形，「淤」是三点水。
+    explanation: 六个词都出自《青山不老》。「参天」形容树木高耸入云，「肆虐」指任意残害，「盘踞」指非法占据。注意「炕」是火字旁，「虐」上面是虎字头「虍」，不要写成「虑」；「淤」是三点水。
     difficulty: medium
     score: 6
     source: generated
@@ -198,7 +198,7 @@ questions:
     pinyin_hints: [lín lín, dàng yàng, hóng wěi, gōu hè, lǐng wù, lǜ zhōu]
     answer_blanks: [粼粼, 荡漾, 宏伟, 沟壑, 领悟, 绿洲]
     answer: 粼粼；荡漾；宏伟；沟壑；领悟；绿洲
-    explanation: 六个词都出自《青山不老》。「粼粼」形容水石明净，「荡漾」写水波一起一伏，「宏伟」形容规模气势大。注意「漾」是三点水，「壑」上面是两个「土」，「洲」是三点水。
+    explanation: 六个词都出自《青山不老》。「粼粼」形容水石明净，「荡漾」写水波一起一伏，「宏伟」形容规模气势大。注意「漾」是三点水，「洲」是三点水；「壑」上面是「㕡」，下面是「土」。
     difficulty: hard
     score: 6
     source: generated
@@ -218,10 +218,10 @@ questions:
     type_code: T2
     knowledge_points: [pinyin-tone, char-write]
     stem: 看拼音，写词语。（共 6 个，词语出自《三黑和土地》）
-    pinyin_hints: [hàn tiān, tǔ kuài, qiáo mài, gōng liáng, zhěn tou, tǔ fěi]
-    answer_blanks: [旱天, 土块, 荞麦, 公粮, 枕头, 土匪]
-    answer: 旱天；土块；荞麦；公粮；枕头；土匪
-    explanation: 六个词都出自《三黑和土地》。「旱天」指天旱，「荞麦」是一种粮食作物，「公粮」指农民交给国家的粮食。注意「旱」下面是「干」，不要写成「汗」，「荞」是草字头。
+    pinyin_hints: [hàn tiān, ruǎn chuáng, qiáo mài, gōng liáng, guī nǚ, máo lǘ]
+    answer_blanks: [旱天, 软床, 荞麦, 公粮, 闺女, 毛驴]
+    answer: 旱天；软床；荞麦；公粮；闺女；毛驴
+    explanation: 六个词都出自《三黑和土地》。「旱天」指天旱，「荞麦」是一种粮食作物，「公粮」指农民交给国家的粮食，「软床」在诗中比喻耙得平整松软的土地。注意「旱」下面是「干」，不要写成「汗」；「荞」是草字头；「闺」是门字框；「驴」是马字旁。
     difficulty: easy
     score: 6
     source: generated
@@ -418,7 +418,7 @@ questions:
     paper_types: [final]
     type_code: T4
     knowledge_points: [read-infer, sentence-imitate]
-    stem: 《三黑和土地》中「活像旱天的鹅，一见了水就连头带尾巴钻进水底」把农民比作旱天的鹅，主要表现了什么？（　　）
+    stem: 《三黑和土地》中「活像旱天的鹅，一见了水就连头带尾巴钻进水里」把农民比作旱天的鹅，主要表现了什么？（　　）
     options:
       - 农民害怕天旱没有收成
       - 农民对土地的渴望和珍视
@@ -530,7 +530,7 @@ questions:
       - 荧晶　摇篮　和蔼可亲
       - 晶莹　摇篮　和霭可亲
     answer: B
-    explanation: 「摇篮」的「篮」是竹字头，指篮子，不能写成草字头的「蓝」；「和蔼可亲」的「蔼」是草字头，不能写成雨字头的「霭」；「晶莹」的「晶」是品字形结构，不是「荧」。所以只有 B 项没有错别字。
+    explanation: 「摇篮」的「篮」是竹字头，指篮子，不能写成草字头的「蓝」；「和蔼可亲」的「蔼」是草字头，不能写成雨字头的「霭」；C 项把「晶莹」写成了「荧晶」，「晶」是品字形结构，「莹」下面是「玉」，两个字都写错了。所以只有 B 项没有错别字。
     difficulty: medium
     score: 2
     source: generated
@@ -582,7 +582,7 @@ questions:
       - 汗天　荞麦　公粮　枕头
       - 旱天　荞麦　公粮　枕头
     answer: D
-    explanation: 「荞麦」的「荞」是草字头，不能写成「乔」；「枕头」的「头」不能写成「斗」；「旱天」的「旱」是日字底，指天旱，不是流汗的「汗」。因此只有 D 项字形全部正确。
+    explanation: 「荞麦」的「荞」是草字头，不能写成「乔」；「枕头」的「头」不能写成「斗」；「旱天」的「旱」上面是「日」，下面是「干」，指天旱，不是流汗的「汗」。因此只有 D 项字形全部正确。
     difficulty: medium
     score: 2
     source: generated
@@ -798,9 +798,9 @@ questions:
     paper_types: [final]
     type_code: T8
     knowledge_points: [sentence-imitate, word-meaning]
-    stem: 把下面的句子改成转述句：老人说：「这树下的淤泥有两米厚，都是好土啊。」
-    answer: 老人说，这树下的淤泥有两米厚，都是好土。
-    explanation: 改转述句要去掉冒号和双引号，句中的「这」指老人眼前之物，转述时保留，句末的感叹号改为句号。冒号改为逗号，句意不变。
+    stem: 把下面的句子改成转述句：老人说：「这树根下的淤泥也有两米厚，都是好土啊。」
+    answer: 老人说，那树根下的淤泥也有两米厚，都是好土。
+    explanation: 改转述句要去掉冒号和双引号，把近指「这」改为远指「那」，把引号里的感叹号改为句号，冒号改为逗号，句意不变。
     difficulty: hard
     score: 3
     source: generated
