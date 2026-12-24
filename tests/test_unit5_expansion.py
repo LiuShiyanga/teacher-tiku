@@ -5,6 +5,10 @@
 
 测试先于实现（constitution 原则 I）：本文件在
 `data/questions/grade-6-vol-1/unit-5.yaml` 落地之前应当变红，数据写完后转绿。
+
+LSYE-60 按产品主人批复把第 5/6/7/8 单元 148 道待审题全量 approve 后，本文件
+改钉这 37 道题为 approved、带 `reviewed_by` / `reviewed_at`，导出需显式
+`include_approved=True`。
 """
 
 from __future__ import annotations
@@ -122,13 +126,13 @@ class TestUnit5Expansion:
                 f"《{lesson}》至少 {minimum} 题，实际 {counts[lesson]} 题"
             )
 
-    def test_regular_questions_are_final_draft_and_traceable(self, repo):
+    def test_regular_questions_are_final_approved_and_traceable(self, repo):
         for question in _unit5_questions(repo):
             assert question.paper_types == [PaperType.FINAL], (
                 f"{question.id} 不在期中范围，paper_types 应为 [final]"
             )
-            assert question.review_status is ReviewStatus.DRAFT, (
-                f"{question.id} 应为待审 draft（本单不 approve 任何题）"
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-60 的批复回写为 approved"
             )
             assert question.source is QuestionSource.GENERATED
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
@@ -136,8 +140,8 @@ class TestUnit5Expansion:
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
             assert question.created_at is not None, f"{question.id} 缺 created_at"
-            assert question.reviewed_by is None, f"{question.id} 不应带 reviewed_by"
-            assert question.reviewed_at is None, f"{question.id} 不应带 reviewed_at"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_knowledge_points_are_subsets_of_each_lesson_mapping(self, repo):
         questions = _unit5_questions(repo) + _unit5_t1_questions(repo)
@@ -220,7 +224,9 @@ class TestUnit5Expansion:
             assert question.type_code == "T1"
             assert question.score == 3
             assert question.paper_types == [PaperType.FINAL]
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-60 的批复回写为 approved"
+            )
             assert question.material_id is None
             assert question.source is QuestionSource.GENERATED
             assert question.generated_by is not None
@@ -228,8 +234,8 @@ class TestUnit5Expansion:
             assert question.generated_by.model.strip()
             assert question.generated_at is not None
             assert question.created_at is not None
-            assert question.reviewed_by is None
-            assert question.reviewed_at is None
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
             assert T1_INSTRUCTION in question.stem, (
                 f"{question.id} 题干缺抄写要求「{T1_INSTRUCTION}」"
             )
@@ -256,11 +262,15 @@ class TestUnit5Expansion:
         ]
         assert duplicates == []
 
-    def test_review_export_unit5_has_37_draft_rows(self, tmp_path: Path):
+    def test_review_export_unit5_has_37_approved_rows(self, tmp_path: Path):
+        # LSYE-60 之后第五单元已无 draft，导出要显式带上 approved 才能回到 37 行；
+        # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
+        repo = load_repository(REPO_ROOT / "data")
         out = tmp_path / "review-unit5.csv"
-        outcome = export_drafts(load_repository(REPO_ROOT / "data"), out, unit=5)
-        assert outcome.count == 37, f"第五单元应导出 37 行 draft，实际 {outcome.count}"
+        outcome = export_drafts(repo, out, unit=5, include_approved=True)
+        assert outcome.count == 37, f"第五单元应导出 37 行已审题，实际 {outcome.count}"
         rows = csv_io.read_csv(out)
         assert len(rows) == 37
         assert sorted(row["id"] for row in rows) == UNIT5_IDS + T1_IDS
         assert {row["单元"] for row in rows} == {"第5单元"}
+        assert export_drafts(repo, tmp_path / "drafts.csv", unit=5).count == 0

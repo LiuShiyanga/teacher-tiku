@@ -6,10 +6,14 @@
 覆盖 issue 里写死的验收口径：
 - 35 道常规题（`g6v1u6-001` … `g6v1u6-035`）+ 2 道 T12 非连续性文本（036、037）；
 - 常规 35 道逐类命中题型配额与难度配比，覆盖第 6 单元五个板块；
-- 常规题只进期末卷（`paper_types: [final]`），全部 draft、可溯源、不 approve；
+- 常规题只进期末卷（`paper_types: [final]`），可溯源；
 - T2/T3 拼音与 `pypinyin`/白名单一致；T7 答案逐字命中第六单元《古诗三首》固定文本；
 - T12 两道题各带一篇材料，材料被引用且无未引用材料，题干含判断/简答子问题；
-- 整库 `validate` 0 error、0 warning；`review export --unit 6` 导出 37 行 draft。
+- 整库 `validate` 0 error、0 warning；`review export --unit 6` 导出 37 行已审题。
+
+LSYE-60 按产品主人批复把第 5/6/7/8 单元 148 道待审题全量 approve 后，本文件
+改钉这 37 道题为 approved、带 `reviewed_by` / `reviewed_at`，导出需显式
+`include_approved=True`。
 """
 
 from __future__ import annotations
@@ -102,7 +106,7 @@ class TestUnit6Expansion:
         ids = sorted(question.id for question in _regular_questions(repo))
         assert ids == REGULAR_IDS, f"常规题 id 不连续或有缺题：{ids}"
 
-    def test_regular_questions_are_final_draft_generated_and_traceable(self, repo):
+    def test_regular_questions_are_final_approved_generated_and_traceable(self, repo):
         questions = _regular_questions(repo)
         assert questions, "第六单元还没有常规题"
         for question in questions:
@@ -111,14 +115,16 @@ class TestUnit6Expansion:
                 f"{question.id} 只该进期末卷"
             )
             assert question.source is QuestionSource.GENERATED
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-60 的批复回写为 approved"
+            )
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
             assert question.created_at is not None, f"{question.id} 缺 created_at"
-            assert question.reviewed_by is None, f"{question.id} 不该有 reviewed_by"
-            assert question.reviewed_at is None, f"{question.id} 不该有 reviewed_at"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_type_quota_is_hit_exactly(self, repo):
         counts = Counter(question.type_code for question in _regular_questions(repo))
@@ -222,7 +228,11 @@ class TestUnit6Expansion:
             assert question.type_code == "T12"
             assert question.score == 6
             assert question.paper_types == [PaperType.FINAL]
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED, (
+                f"{question.id} 已按 LSYE-60 的批复回写为 approved"
+            )
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
             assert question.source is QuestionSource.GENERATED
             assert question.generated_by is not None
             assert question.generated_by.prompt_version == "qbank-v1"
@@ -270,11 +280,14 @@ class TestUnit6Expansion:
             issue.message for issue in report.issues if issue.rule == "stem.duplicate"
         ] == []
 
-    def test_review_export_unit6_has_37_draft_rows(self, repo, tmp_path):
+    def test_review_export_unit6_has_37_approved_rows(self, repo, tmp_path):
+        # LSYE-60 之后第六单元已无 draft，导出要显式带上 approved 才能回到 37 行；
+        # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "review-unit6.csv"
-        outcome = export_drafts(repo, out, unit=6)
+        outcome = export_drafts(repo, out, unit=6, include_approved=True)
         assert outcome.count == 37
         rows = csv_io.read_csv(out)
         assert len(rows) == 37
         assert [row["id"] for row in rows] == ALL_IDS
         assert {row["单元"] for row in rows} == {"第6单元"}
+        assert export_drafts(repo, tmp_path / "drafts.csv", unit=6).count == 0
