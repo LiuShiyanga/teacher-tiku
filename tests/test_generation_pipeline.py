@@ -133,6 +133,23 @@ class TestUnit7Expansion:
         )
         assert dict(counts) == TYPE_QUOTA
 
+    def test_choice_answer_letters_are_spread_out(self, repo):
+        """答案字母要分散：A/B/C/D 都出现，且任一字母不超过 4 道（11 道按 3/3/3/2）。"""
+        answers = [
+            question.answer.strip()
+            for question in repo.questions()
+            if (question.grade, question.volume, question.unit) == (6, 1, 7)
+            and question.type_code in {"T4", "T5"}
+            and question.review_status is ReviewStatus.DRAFT
+        ]
+        counts = Counter(answers)
+        assert len(answers) == 11, f"第七单元待审选择题应有 11 道，实际 {len(answers)} 道"
+        assert set(counts) == {"A", "B", "C", "D"}, f"答案字母分布不均：{dict(counts)}"
+        assert max(counts.values()) <= 4, f"同一选项字母过多：{dict(counts)}"
+        assert max(counts.values()) - min(counts.values()) <= 1, (
+            f"答案字母最大最小差应 ≤ 1：{dict(counts)}"
+        )
+
     def test_all_five_lessons_are_covered_and_wenyan_has_enough(self, repo):
         questions = [question for question in repo.questions() if question.id in UNIT7_IDS]
         assert {question.lesson for question in questions} == LESSONS
