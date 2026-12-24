@@ -1,0 +1,923 @@
+# 六年级上册第六单元 题库（LSYE-53，期末卷铺量·第六单元）。
+#
+# 覆盖 9 种题型 / 35 道常规题：T2×8、T3×2、T4×8、T5×5、T6×4、T7×3、T8×3、T9×1、T10×1。
+# 第六单元不在期中范围（期中默认 1–4 单元），故 paper_types 一律 [final]。
+# 常规题按 prompts/qbank-v1.md 生成；T12 非连续性文本 2 道（036、037）为人工录入、
+# 机器校验，不走 qbank-v1 生成流水线，各带一篇材料（m-g6v1u6-001、m-g6v1u6-002）。
+# 本单元全部题目保持 draft，待产品主人审校 approve。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 1
+unit: 6
+
+materials:
+  # ---------------- T12 非连续性文本材料（人工自拟） ----------------
+  - id: m-g6v1u6-001
+    title: 某小学六年级学生家庭环保习惯调查表
+    body: |-
+      调查对象：某小学六年级学生 200 人　调查时间：2026 年 5 月
+
+      环保习惯　　　　　　　　经常做到　偶尔做到　从未做到
+      随手关灯，节约用电　　　76%　　　18%　　　6%
+      一水多用，节约用水　　　58%　　　30%　　　12%
+      自带购物袋，少用塑料袋　42%　　　35%　　　23%
+      垃圾分类投放　　　　　　64%　　　27%　　　9%
+    source_note: 自拟材料，围绕本单元「保护地球、绿色生活」主题设计，数据为教学虚构，仅用于非连续性文本阅读练习。
+
+  - id: m-g6v1u6-002
+    title: 青山村义务植树活动安排及近年绿化情况
+    body: |-
+      青山村义务植树活动安排
+      活动时间：3 月 12 日（植树节）上午 8:30—11:30
+      集合地点：村委会门前广场
+      活动内容：1. 领取树苗和工具；2. 分组到村北荒坡植树；3. 为去年种下的小树浇水、除草。
+      注意事项：请穿便于活动的鞋子，自带水杯；不随意踩踏农田。
+
+      青山村近年绿化情况统计
+      年份　　　参加义务植树人数　　新栽树苗（棵）　　村北荒坡绿化率
+      2022 年　120 人　　　　　　　600 棵　　　　　　35%
+      2023 年　150 人　　　　　　　800 棵　　　　　　52%
+      2024 年　180 人　　　　　　　1000 棵　　　　　 71%
+    source_note: 自拟材料，围绕本单元「植树造林、青山不老」主题设计，数据为教学虚构，仅用于非连续性文本阅读练习。
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v1u6-001
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《古诗三首》）
+    pinyin_hints: [làng táo, tiān yá, qiān niú, zhī nǚ, máo yán, huā mù]
+    answer_blanks: [浪淘, 天涯, 牵牛, 织女, 茅檐, 花木]
+    answer: 浪淘；天涯；牵牛；织女；茅檐；花木
+    explanation: 六个词都出自《古诗三首》。「浪淘」写黄河波涛滚滚，「天涯」指天边，「茅檐」指茅草房的屋檐。注意「淘」是三点水，「檐」是木字旁，「牵」下面是「牛」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-002
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的写法）
+    pinyin_hints: [jiǔ qū, huáng hé, yīng tí, shuǐ cūn, jiǔ qí, lóu tái]
+    answer_blanks: [九曲, 黄河, 莺啼, 水村, 酒旗, 楼台]
+    answer: 九曲；黄河；莺啼；水村；酒旗；楼台
+    explanation: 六个词都出自《古诗三首》。「九曲」写黄河弯弯曲曲，「莺啼」指黄莺鸣叫，「酒旗」是酒家挂出的旗帜。注意「莺」下面是「鸟」，「旗」右边不要写成「其」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-003
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《只有一个地球》）
+    pinyin_hints: [áo yóu, jīng yíng, shā yī, yáo lán, miǎo xiǎo, ēn cì]
+    answer_blanks: [遨游, 晶莹, 纱衣, 摇篮, 渺小, 恩赐]
+    answer: 遨游；晶莹；纱衣；摇篮；渺小；恩赐
+    explanation: 六个词都出自《只有一个地球》。「遨游」指漫游，「晶莹」形容光亮透明，「恩赐」指给予的赏赐。注意「遨」是走之旁，「莹」下面是「玉」，「赐」是贝字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-004
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意笔画较多的字）
+    pinyin_hints: [cuǐ càn, kāng kǎi, kū jié, làn yòng, mù dǔ, wēi xié]
+    answer_blanks: [璀璨, 慷慨, 枯竭, 滥用, 目睹, 威胁]
+    answer: 璀璨；慷慨；枯竭；滥用；目睹；威胁
+    explanation: 六个词都出自《只有一个地球》。「璀璨」形容光彩鲜明，「慷慨」指大方、不吝惜，「枯竭」指资源用完。注意「慨」是竖心旁，「竭」是立字旁，「睹」是目字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-005
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，都是本课的重点词语）
+    pinyin_hints: [wén hén, hé ǎi kě qīn, jié zhì, zāi nàn, zhǐ wàng, zào fú]
+    answer_blanks: [纹痕, 和蔼可亲, 节制, 灾难, 指望, 造福]
+    answer: 纹痕；和蔼可亲；节制；灾难；指望；造福
+    explanation: 六个词都出自《只有一个地球》。「纹痕」指地球表面的纹路，「和蔼可亲」形容态度温和，「节制」指控制、限制。注意「蔼」是草字头，「福」是示字旁，不要写成衣字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-006
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《青山不老》）
+    pinyin_hints: [cān tiān, yáng liǔ, tǔ kàng, sì nüè, pán jù, yū ní]
+    answer_blanks: [参天, 杨柳, 土炕, 肆虐, 盘踞, 淤泥]
+    answer: 参天；杨柳；土炕；肆虐；盘踞；淤泥
+    explanation: 六个词都出自《青山不老》。「参天」形容树木高耸入云，「肆虐」指任意残害，「盘踞」指非法占据。注意「炕」是火字旁，「虐」下面是「虍」的变形，「淤」是三点水。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-007
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意不要把形近字写错）
+    pinyin_hints: [lín lín, dàng yàng, hóng wěi, gōu hè, lǐng wù, lǜ zhōu]
+    answer_blanks: [粼粼, 荡漾, 宏伟, 沟壑, 领悟, 绿洲]
+    answer: 粼粼；荡漾；宏伟；沟壑；领悟；绿洲
+    explanation: 六个词都出自《青山不老》。「粼粼」形容水石明净，「荡漾」写水波一起一伏，「宏伟」形容规模气势大。注意「漾」是三点水，「壑」上面是两个「土」，「洲」是三点水。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-008
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《三黑和土地》）
+    pinyin_hints: [hàn tiān, tǔ kuài, qiáo mài, gōng liáng, zhěn tou, tǔ fěi]
+    answer_blanks: [旱天, 土块, 荞麦, 公粮, 枕头, 土匪]
+    answer: 旱天；土块；荞麦；公粮；枕头；土匪
+    explanation: 六个词都出自《三黑和土地》。「旱天」指天旱，「荞麦」是一种粮食作物，「公粮」指农民交给国家的粮食。注意「旱」下面是「干」，不要写成「汗」，「荞」是草字头。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v1u6-009
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。地球是人类的（yáo lán），它向人类（kāng kǎi）地提供自然资源。我们要精心保护地球，让地球更好地（zào fú）于我们的子孙后代。
+    pinyin_hints: [yáo lán, kāng kǎi, zào fú]
+    answer_blanks: [摇篮, 慷慨, 造福]
+    answer: 摇篮；慷慨；造福
+    explanation: 「摇篮」比喻地球孕育了人类，「慷慨」指大方、不吝惜，「造福」指给人带来幸福。注意「慨」是竖心旁，不要写成「概」；「福」是示字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-010
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。晋西北风沙（sì nüè），老人却在这片土地上植树造林，实现了绿化荒山的（hóng wěi）设想，把家乡变成了（lǜ zhōu）。
+    pinyin_hints: [sì nüè, hóng wěi, lǜ zhōu]
+    answer_blanks: [肆虐, 宏伟, 绿洲]
+    answer: 肆虐；宏伟；绿洲
+    explanation: 「肆虐」指任意残害、逞凶，「宏伟」形容规模宏大，「绿洲」指沙漠中有水草的地方。注意「虐」不要写成「虑」，「洲」是三点水，不要写成「州」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v1u6-011
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, word-meaning]
+    stem: 《浪淘沙（其一）》中「如今直上银河去，同到牵牛织女家」引用了哪个民间传说？（　　）
+    options:
+      - 牛郎织女
+      - 嫦娥奔月
+      - 夸父逐日
+      - 精卫填海
+    answer: A
+    explanation: 诗中「牵牛织女」指牵牛星和织女星，化用了牛郎织女的民间传说，表现诗人对宁静美好生活的向往。其他三项分别是奔月、逐日、填海的神话，与诗句不符。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-012
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 《只有一个地球》中「地球是无私的，它向人类慷慨地提供矿产资源」里的「慷慨」是什么意思？（　　）
+    options:
+      - 大方，不吝惜
+      - 情绪激动
+      - 充满同情
+      - 小心谨慎
+    answer: A
+    explanation: 「慷慨」在这里形容地球毫不吝惜地把矿产资源提供给人类。「慷慨」还有「情绪激昂」的意思，但在本句中取「大方、不吝惜」，要结合语境理解。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-013
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《只有一个地球》中，宇航员为什么发出「我们这个地球太可爱了，同时又太容易破碎了」的感叹？（　　）
+    options:
+      - 地球美丽壮观，但自然资源有限，又容易遭到破坏
+      - 地球体积很大，可以容纳很多人口
+      - 地球离太阳很远，气候十分寒冷
+      - 宇宙中还有很多适合人类居住的星球
+    answer: A
+    explanation: 地球晶莹美丽、孕育生命，所以「可爱」；但它渺小、自然资源有限，人类又随意毁坏资源，所以「容易破碎」。这句感叹提醒我们要精心保护地球。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-014
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《青山不老》中，老人创造的「奇迹」指的是什么？（　　）
+    options:
+      - 用十五年时间绿化了八条沟，造起防风林带和林网
+      - 在山沟里盖起了一排新房子
+      - 把山上的树全部砍掉改种庄稼
+      - 带领乡亲们搬出了晋西北
+    answer: A
+    explanation: 课文中老人用十五年时间绿化了八条沟，造了七条防风林带、三千七百亩林网，让荒山变成了绿洲。这就是他创造的「奇迹」，表现了他植树造林、造福后代的精神。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-015
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, word-meaning]
+    stem: 《三黑和土地》中，三黑对土地的感情可以用下面哪个词语来概括？（　　）
+    options:
+      - 无比珍视
+      - 厌恶嫌弃
+      - 害怕躲避
+      - 毫不在乎
+    answer: A
+    explanation: 诗中写三黑「恨不得把每一块土，都送到舌头上」，把土地看得像生命一样重要，可见他对土地无比珍视。其他三项都与诗歌表达的感情相反。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-016
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, sentence-imitate]
+    stem: 《三黑和土地》中「活像旱天的鹅，一见了水就连头带尾巴钻进水底」把农民比作旱天的鹅，主要表现了什么？（　　）
+    options:
+      - 农民对土地的渴望和珍视
+      - 农民害怕天旱没有收成
+      - 农民喜欢在水中游泳
+      - 农民的生活十分悠闲
+    answer: A
+    explanation: 旱天的鹅见到水就迫不及待地钻进去，作者用它比喻农民得到土地后的急切和喜悦，表现农民对土地的渴望与珍视。比喻要联系本体和喻体的相似点来理解。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-017
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 语文园地六
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 「五行」指的是下列哪一组？（　　）
+    options:
+      - 金、木、水、火、土
+      - 稻、麦、黍、菽、稷
+      - 宫、商、角、徵、羽
+      - 黄、青、赤、白、黑
+    answer: A
+    explanation: 「五行」指金、木、水、火、土五种物质，是中国古代用来概括自然万物的说法。B 项是「五谷」，C 项是「五音」，D 项是「五彩」，要分清这些文化常识。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-018
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 语文园地六
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 「五音」指的是下列哪一组？（　　）
+    options:
+      - 宫、商、角、徵、羽
+      - 金、木、水、火、土
+      - 稻、麦、黍、菽、稷
+      - 黄、青、赤、白、黑
+    answer: A
+    explanation: 「五音」指宫、商、角、徵、羽，是我国古代音乐的五种基本音级。B 项是「五行」，C 项是「五谷」，D 项是「五彩」，不能混淆。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T5 选择正确读音/字形/词义 ----------------
+  - id: g6v1u6-019
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「一水护田将绿绕」中「绕」的正确读音是（　　）。
+    options:
+      - rào
+      - rǎo
+      - ráo
+      - yào
+    answer: A
+    explanation: 「绕」在「环绕、围绕」中读 rào，是第四声；「绕」没有 rǎo 或 yào 的读法。诗句写溪水环绕着农田，把绿色送到了门前。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-020
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [char-write, word-meaning]
+    stem: 下列词语中，没有错别字的一项是（　　）。
+    options:
+      - 晶莹　摇篮　和蔼可亲
+      - 晶莹　摇蓝　和蔼可亲
+      - 荧晶　摇篮　和蔼可亲
+      - 晶莹　摇篮　和霭可亲
+    answer: A
+    explanation: 「摇篮」的「篮」是竹字头，指篮子，不能写成草字头的「蓝」；「和蔼可亲」的「蔼」是草字头，不能写成雨字头的「霭」；「晶莹」的「晶」是品字形结构，不是「荧」。所以只有 A 项没有错别字。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-021
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「肆虐」在《青山不老》中的意思是（　　）。
+    options:
+      - 任意残害，文中指风沙任意逞凶
+      - 放肆地休息
+      - 到处蔓延生长
+      - 用力地吹拂
+    answer: A
+    explanation: 「肆」是任意、放纵，「虐」是残害，合起来指任意残害或迫害；文中说风沙「肆虐」，指风沙任意逞凶，写出晋西北自然环境的险恶。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-022
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [char-write, word-meaning]
+    stem: 下列词语中，字形全部正确的一项是（　　）。
+    options:
+      - 旱天　荞麦　公粮　枕头
+      - 旱天　乔麦　公粮　枕头
+      - 旱天　荞麦　公粮　枕斗
+      - 汗天　荞麦　公粮　枕头
+    answer: A
+    explanation: 「荞麦」的「荞」是草字头，不能写成「乔」；「枕头」的「头」不能写成「斗」；「旱天」的「旱」是日字底，指天旱，不是流汗的「汗」。因此只有 A 项字形全部正确。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-023
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 语文园地六
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「五彩」指的是下列哪一组？（　　）
+    options:
+      - 黄、青、赤、白、黑
+      - 金、木、水、火、土
+      - 宫、商、角、徵、羽
+      - 稻、麦、黍、菽、稷
+    answer: A
+    explanation: 「五彩」指黄、青、赤、白、黑五种颜色，是我国古代对色彩的传统说法。B 项是「五行」，C 项是「五音」，D 项是「五谷」，要结合《语文园地六》的「日积月累」记牢。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T6 选词填空 / 词语辨析 ----------------
+  - id: g6v1u6-024
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：恩赐　赏赐。地球所拥有的自然资源不是谁的（　　），而是经过几百万年甚至几亿年的地质变化才形成的。
+    answer: 恩赐
+    explanation: 「恩赐」指由于恩惠而给予，强调自然或上天的赐予；「赏赐」指地位高的人把财物给地位低的人。句中说的是自然资源不是谁的「恩赐」，用课文原词「恩赐」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-025
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：奇迹　奇怪。老人用十五年时间绿化了八条沟，造起了防风林带，创造了了不起的（　　）。
+    answer: 奇迹
+    explanation: 「奇迹」指想象不到的、不平凡的事情；「奇怪」指跟平常不一样，或出乎意料。句中修饰老人绿化荒山的了不起成就，用「奇迹」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-026
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：珍视　轻视。三黑把土地看得像生命一样重要，十分（　　）每一寸土地。
+    answer: 珍视
+    explanation: 「珍视」是珍惜、重视；「轻视」是看不起、不重视。句中说三黑把土地看得像生命一样重要，所以用「珍视」，不能用「轻视」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-027
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 语文园地六
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 选词填空：风雨同舟　三番五次。面对风沙的威胁，乡亲们（　　），一起植树造林，把荒山变成了绿洲。
+    answer: 风雨同舟
+    explanation: 「风雨同舟」比喻共同度过困难，正合乡亲们一起抗击风沙、植树造林的情境；「三番五次」形容次数很多，不能表现团结一心。这里用「风雨同舟」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T7 古诗文默写 ----------------
+  - id: g6v1u6-028
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：九曲黄河万里沙，　　　　。（《浪淘沙（其一）》）
+    answer: 浪淘风簸自天涯
+    explanation: 这两句写黄河九曲万里、波涛滚滚，仿佛从天涯奔涌而来。默写时注意「簸」是竹字头，「涯」是三点水，不要漏掉「自」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-029
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：南朝四百八十寺，　　　　。（《江南春》）
+    answer: 多少楼台烟雨中
+    explanation: 这两句写南朝留下的众多寺庙，在蒙蒙烟雨中若隐若现，寄寓了诗人对历史兴亡的感慨。默写时注意「楼台」不要写成「楼苔」，「烟雨」是全诗原词。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-030
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：一水护田将绿绕，　　　　。（《书湖阴先生壁》）
+    answer: 两山排闼送青来
+    explanation: 这两句用拟人的手法，写溪水护田、青山推门送绿，表现湖阴先生庭院周围优美的景色。默写时注意「排闼」的「闼」是门字框，「青」不要写成「清」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v1u6-031
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的句子改成反问句，意思不变：人类不能指望地球被破坏以后再移居到别的星球上去。
+    answer: 人类难道能指望地球被破坏以后再移居到别的星球上去吗？
+    explanation: 陈述句改反问句，要加上「难道……吗」等反问词，把否定词「不能」改成「能」，句末用问号，意思保持不变。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-032
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的句子改成转述句：老人说：「这树下的淤泥有两米厚，都是好土啊。」
+    answer: 老人说，这树下的淤泥有两米厚，都是好土。
+    explanation: 改转述句要去掉冒号和双引号，句中的「这」指老人眼前之物，转述时保留，句末的感叹号改为句号。冒号改为逗号，句意不变。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-033
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate, word-meaning]
+    stem: 把下面的句子改成「把」字句：土地被农民当成了命根子。
+    answer: 农民把土地当成了命根子。
+    explanation: 「被」字句改「把」字句，要交换「被」前后的受事和施事：受事是「土地」，施事是「农民」。改后用「把」连接，写成「农民把土地当成了命根子」，句意不变。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v1u6-034
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请写出修改后的句子：通过老人的努力，使这片荒山变成了绿洲。
+    answer: 通过老人的努力，这片荒山变成了绿洲。
+    explanation: 病因是缺少主语：「通过……」和「使……」连用，让句子没有主语。删去「使」，让「这片荒山」作主语，句子就完整通顺了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T10 标点/字词纠错 ----------------
+  - id: g6v1u6-035
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    paper_types: [final]
+    type_code: T10
+    knowledge_points: [char-write, word-meaning]
+    stem: 下面这段话中有三个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：三黑把整个生命都投入了土地。他翻着土块，土块又松又软。他狠不得把每一块土都送到舌头上尝一尝，是咸是甜。他珍视土地，决不让它荒费，还要把地里的庄家种得更好。
+    answer_blanks: [恨, 废, 稼]
+    answer: 恨；废；稼
+    explanation: 「狠不得」应为「恨不得」，表示急切盼望；「荒费」应为「荒废」，指土地不耕种而荒芜；「庄家」应为「庄稼」，指地里生长的农作物。注意「废」是广字头，「稼」是禾字旁。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  # ---------------- T12 非连续性文本阅读（人工录入） ----------------
+  - id: g6v1u6-036
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    paper_types: [final]
+    type_code: T12
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u6-001
+    stem: 根据材料中的调查数据，完成下面各题。（1）判断：六年级学生「随手关灯，节约用电」经常做到的比例最高。（　　）（2）判断：「自带购物袋，少用塑料袋」从未做到的学生比例最低。（　　）（3）简答：看了这份调查表，你对同学们养成环保习惯有什么建议？请结合表中数据写出两条。
+    answer: （1）√（2）×（3）示例：①「自带购物袋，少用塑料袋」经常做到的比例只有 42%，从未做到的还有 23%，建议同学们出门自带购物袋，少用一次性塑料袋；②「一水多用，节约用水」还有 12% 的同学从未做到，建议用淘米水浇花、洗菜水冲厕所，养成节约用水的好习惯。
+    explanation: （1）1 分：「随手关灯，节约用电」经常做到的比例是 76%，在四项中最高，说法正确；（2）1 分：从未做到比例最低的是「随手关灯，节约用电」（6%），「自带购物袋，少用塑料袋」从未做到的是 23%，说法错误；（3）4 分：能结合表中至少两条数据提出有针对性的建议，语句通顺即可；只写建议不结合数据最多得 2 分。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
+
+  - id: g6v1u6-037
+    grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    paper_types: [final]
+    type_code: T12
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v1u6-002
+    stem: 根据材料中的信息，完成下面各题。（1）判断：青山村义务植树活动在 3 月 12 日上午举行，集合地点是村委会门前广场。（　　）（2）判断：从 2022 年到 2024 年，青山村新栽树苗的数量逐年减少，村北荒坡绿化率逐年下降。（　　）（3）简答：青山村的绿化情况发生了怎样的变化？请结合表中数据写出至少两点，并说说这种变化说明了什么。
+    answer: （1）√（2）×（3）从 2022 年到 2024 年，青山村参加义务植树的人数从 120 人增加到 180 人，新栽树苗从 600 棵增加到 1000 棵，村北荒坡绿化率从 35% 提高到 71%。这种变化说明村民的环保意识不断增强，大家用实际行动植树造林、改善环境，让荒坡披上了绿装。
+    explanation: （1）1 分：材料写明活动时间是 3 月 12 日上午 8:30—11:30，集合地点是村委会门前广场，说法正确；（2）1 分：表中人数从 120 人增至 180 人、树苗从 600 棵增至 1000 棵、绿化率从 35% 升至 71%，是逐年增加而非减少、下降，说法错误；（3）4 分：答出至少两点数据变化得 2 分，说出变化说明的道理（环保意识增强、用实际行动改善环境）得 2 分。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T10:00:00
+    created_at: 2026-12-24
