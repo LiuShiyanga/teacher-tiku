@@ -61,10 +61,18 @@
   固定提示浮层 `.edit-toast` + `preview.html` 的 `htmx:beforeSwap/afterSwap` 滚动位置保存/恢复
 - [x] T017 全量 `pytest -q`、`ruff check .`、格式检查与 `teacher-tiku validate` 通过
 
+### 追加（交互优化二）：提示框自动淡出 + 样式升级
+
+- [x] T018 先写失败测试：无消息不显示浮层、成功/错误浮层 `data-dismiss-ms` 与 `toast-card` 样式类、
+  页面脚本含 `is-leaving`/`setTimeout`、CSS 含卡片样式与进出场动画
+- [x] T019 实现：`_preview_content.html` 提示卡结构 + `preview.html` 定时淡出脚本 + `app.css` 卡片样式/
+  动画/reduced-motion
+- [x] T020 全量 `pytest -q`、`ruff check .`、格式检查与 `teacher-tiku validate` 通过
+
 ## Dependencies & Execution Order
 
 T001–T003（红）→ T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014；
-追加 T015（红）→ T016 → T017。
+追加 T015（红）→ T016 → T017；追加二 T018（红）→ T019 → T020。
 
 ## Notes
 
