@@ -730,8 +730,12 @@ def test_grade_outside_v1_is_rejected_in_chinese(client, out_dir: Path):
     assert _papers(out_dir) == []
 
 
-def test_six_down_without_curriculum_shows_data_gap(client, out_dir: Path):
-    response = client.post("/paper", data={**MIDTERM_FORM, "grade_volume": "6-2"})
+def test_six_down_without_curriculum_shows_data_gap(data_copy: Path, out_dir: Path):
+    """LSYE-64 后六下目录已入仓：在隔离 data_copy 里删掉它，验证的仍是「缺教材目录」分支。"""
+    (data_copy / "curriculum" / "grade-6-vol-2.yaml").unlink(missing_ok=True)
+    response = _app(data_copy, out_dir).test_client().post(
+        "/paper", data={**MIDTERM_FORM, "grade_volume": "6-2"}
+    )
     html = response.get_data(as_text=True)
 
     assert response.status_code == 400

@@ -1,0 +1,93 @@
+# 六年级下册教材目录（统编版，2024 年审定教材目录）。
+#
+# 单元与课文/板块名逐字照录课本目录：题目的 `lesson` 必须与这里的 `name` 完全一致，
+# 差一个空格都算悬空引用。`kind` 只取现有枚举「课文 / 语文园地 / 口语交际 / 习作」。
+#
+# 建模约定（与并行「六下默写固定文本」单 LSYE-65 一致）：
+#   - 教材六个单元记为 unit 1–6；「古诗词诵读」单列为 unit 7（title: 古诗词诵读），
+#     10 首篇目各自作为课文 lesson，便于 T7 固定文本的 unit 字段一一对应。
+#   - 板块名沿用六上文件头约定：口语交际记「口语交际·即兴发言」、
+#     习作记「习作·家乡的风俗」；综合性学习/快乐读书吧等新板块同理用「·」连接。
+#   - 第三单元「习作例文」的两篇例文按课本目录标题逐字记为两篇 lesson（kind: 习作）。
+#   - 综合性学习、快乐读书吧、回忆往事/依依惜别等没有独立枚举值，统一记
+#     `kind: 语文园地`（不新增 LessonKind，避免 schema 变更）。
+#
+# 状态：目录 + 知识点映射已落（LSYE-64）；题目由后续六下铺量单补（data/questions/grade-6-vol-2/）。
+
+grade: 6
+volume: 2
+textbook: 统编版
+
+units:
+  - unit: 1
+    title: 第一单元
+    lessons:
+      - {name: 北京的春节, kind: 课文}
+      - {name: 腊八粥, kind: 课文}
+      - {name: 古诗三首, kind: 课文}
+      - {name: 藏戏, kind: 课文}
+      - {name: 口语交际·即兴发言, kind: 口语交际}
+      - {name: 习作·家乡的风俗, kind: 习作}
+      - {name: 语文园地一, kind: 语文园地}
+
+  - unit: 2
+    title: 第二单元
+    lessons:
+      - {name: 鲁滨逊漂流记（节选）, kind: 课文}
+      - {name: 骑鹅旅行记（节选）, kind: 课文}
+      - {name: 汤姆·索亚历险记（节选）, kind: 课文}
+      - {name: 口语交际·同读一本书, kind: 口语交际}
+      - {name: 习作·写作品梗概, kind: 习作}
+      - {name: 语文园地二, kind: 语文园地}
+      - {name: 快乐读书吧·漫步世界名著花园, kind: 语文园地}
+
+  - unit: 3
+    title: 第三单元
+    lessons:
+      - {name: 匆匆, kind: 课文}
+      - {name: 那个星期天, kind: 课文}
+      - {name: 别了，语文课, kind: 习作}
+      - {name: 阳光的两种用法, kind: 习作}
+      - {name: 习作·让真情自然流露, kind: 习作}
+
+  - unit: 4
+    title: 第四单元
+    lessons:
+      - {name: 古诗三首, kind: 课文}
+      - {name: 十六年前的回忆, kind: 课文}
+      - {name: 为人民服务, kind: 课文}
+      - {name: 董存瑞舍身炸暗堡, kind: 课文}
+      - {name: 综合性学习·奋斗的历程, kind: 语文园地}
+      - {name: 语文园地四, kind: 语文园地}
+
+  - unit: 5
+    title: 第五单元
+    lessons:
+      - {name: 文言文二则, kind: 课文}
+      - {name: 真理诞生于一百个问号之后, kind: 课文}
+      - {name: 表里的生物, kind: 课文}
+      - {name: 他们那时候多有趣啊, kind: 课文}
+      - {name: 口语交际·辩论, kind: 口语交际}
+      - {name: 习作·插上科学的翅膀飞, kind: 习作}
+      - {name: 语文园地五, kind: 语文园地}
+
+  - unit: 6
+    title: 第六单元
+    lessons:
+      - {name: 综合性学习·难忘小学生活, kind: 语文园地}
+      - {name: 回忆往事, kind: 语文园地}
+      - {name: 依依惜别, kind: 语文园地}
+
+  - unit: 7
+    title: 古诗词诵读
+    lessons:
+      - {name: 采薇（节选）, kind: 课文}
+      - {name: 送元二使安西, kind: 课文}
+      - {name: 春夜喜雨, kind: 课文}
+      - {name: 早春呈水部张十八员外, kind: 课文}
+      - {name: 江上渔者, kind: 课文}
+      - {name: 泊船瓜洲, kind: 课文}
+      - {name: 游园不值, kind: 课文}
+      - {name: 卜算子·送鲍浩然之浙东, kind: 课文}
+      - {name: 浣溪沙, kind: 课文}
+      - {name: 清平乐, kind: 课文}

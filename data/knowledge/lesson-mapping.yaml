@@ -4,7 +4,8 @@
 # 的执行方式。键刻意带上 grade / volume / unit：同一册里《古诗三首》在第一单元和第六
 # 单元各有一篇，只用课文名做键会撞车。
 #
-# 目前填第一到第八单元（第五、六、八单元已补映射，题目待铺量；第七单元是样例 + 铺量范围）。
+# 六上填第一到第八单元（第五、六、八单元已补映射，题目待铺量；第七单元是样例 + 铺量范围）。
+# 六下（LSYE-64）已补：unit 1–6 按教材单元、unit 7 为「古诗词诵读」10 首，逐条覆盖目录里的课文/板块。
 # 新增课文时先补这里，再写题。
 #
 # 挂载口径：
@@ -466,4 +467,511 @@ mappings:
       - idiom-usage
       - word-meaning
       - sentence-imitate
+      - read-infer
+
+  # ---------------- 六年级下册（LSYE-64 目录映射） ----------------
+  # ---------------- 第1单元 第一单元 ----------------
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 口语交际·即兴发言
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 习作·家乡的风俗
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 1
+    lesson: 语文园地一
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
+      - wenyan-recite
+
+  # ---------------- 第2单元 第二单元 ----------------
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 口语交际·同读一本书
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 习作·写作品梗概
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
+      - wenyan-recite
+
+  - grade: 6
+    volume: 2
+    unit: 2
+    lesson: 快乐读书吧·漫步世界名著花园
+    knowledge_points:
+      - word-meaning
+      - read-extract
+      - read-infer
+      - writing-narrative
+
+  # ---------------- 第3单元 第三单元 ----------------
+  - grade: 6
+    volume: 2
+    unit: 3
+    lesson: 匆匆
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 3
+    lesson: 那个星期天
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 3
+    lesson: 别了，语文课
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 3
+    lesson: 阳光的两种用法
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 3
+    lesson: 习作·让真情自然流露
+    knowledge_points:
+      - writing-narrative
+
+  # ---------------- 第4单元 第四单元 ----------------
+  - grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 4
+    lesson: 综合性学习·奋斗的历程
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 4
+    lesson: 语文园地四
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
+      - wenyan-recite
+
+  # ---------------- 第5单元 第五单元 ----------------
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - sentence-translate
+      - wenyan-recite
+      - wenyan-meaning
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 他们那时候多有趣啊
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 口语交际·辩论
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 习作·插上科学的翅膀飞
+    knowledge_points:
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 5
+    lesson: 语文园地五
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
+      - wenyan-recite
+
+  # ---------------- 第6单元 第六单元 ----------------
+  - grade: 6
+    volume: 2
+    unit: 6
+    lesson: 综合性学习·难忘小学生活
+    knowledge_points:
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 6
+    lesson: 回忆往事
+    knowledge_points:
+      - read-extract
+      - read-infer
+      - sentence-imitate
+      - writing-narrative
+
+  - grade: 6
+    volume: 2
+    unit: 6
+    lesson: 依依惜别
+    knowledge_points:
+      - read-extract
+      - read-infer
+      - sentence-imitate
+      - writing-narrative
+
+  # ---------------- 第7单元 古诗词诵读 ----------------
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 采薇（节选）
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 送元二使安西
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 春夜喜雨
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 早春呈水部张十八员外
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 江上渔者
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 泊船瓜洲
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 游园不值
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 卜算子·送鲍浩然之浙东
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 浣溪沙
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 2
+    unit: 7
+    lesson: 清平乐
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
       - read-infer
