@@ -193,6 +193,20 @@ class TestUnit8Expansion:
                 f"{question.id} 的答案应是选项字母"
             )
 
+    def test_choice_answer_letters_are_distributed_evenly(self, repo):
+        counts = Counter(
+            question.answer.strip().upper()
+            for question in _regular_questions(repo)
+            if question.type_code in {"T4", "T5"}
+        )
+        assert set(counts) == {"A", "B", "C", "D"}, (
+            f"答案字母没有覆盖 A–D：{dict(counts)}"
+        )
+        assert min(counts.values()) >= 3, f"正确答案分布过于集中：{dict(counts)}"
+        assert max(counts.values()) - min(counts.values()) <= 1, (
+            f"正确答案分布不够均匀：{dict(counts)}"
+        )
+
     def test_multi_blank_answers_use_full_width_semicolon(self, repo):
         for question in _unit8_questions(repo):
             if question.answer_blanks:
