@@ -187,6 +187,7 @@ class TestUnit6Expansion:
             )
 
     def test_choice_questions_have_four_unique_options_and_unique_answer(self, repo):
+        answers = []
         for question in _unit6_questions(repo):
             if question.type_code in {"T4", "T5"}:
                 assert "（　　）" in question.stem, f"{question.id} 题干缺作答括号"
@@ -198,8 +199,14 @@ class TestUnit6Expansion:
                 assert question.answer.strip() in {"A", "B", "C", "D"}, (
                     f"{question.id} 的答案应是 A–D 中的唯一一个字母"
                 )
+                answers.append(question.answer.strip())
             else:
                 assert not question.options, f"{question.id} 不是选择题，不该有 options"
+        counts = Counter(answers)
+        assert set(counts) == {"A", "B", "C", "D"}, f"选项答案过于集中：{dict(counts)}"
+        assert max(counts.values()) - min(counts.values()) <= 1, (
+            f"选项答案分布不均：{dict(counts)}"
+        )
 
     def test_t12_questions_and_materials_are_complete(self, repo, tmp_path):
         t12 = _t12_questions(repo)
