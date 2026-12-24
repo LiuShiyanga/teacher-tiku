@@ -193,6 +193,18 @@ class TestUnit5Expansion:
             )
             assert "（　　）" in question.stem, f"{question.id} 题干缺作答括号"
 
+    def test_choice_answer_letters_are_spread_out(self, repo):
+        """答案字母要分散：A/B/C/D 都出现，且任一字母不超过 4 道（13 道按 4/3/3/3）。"""
+        answers = [
+            question.answer.strip()
+            for question in _unit5_questions(repo)
+            if question.type_code in {"T4", "T5"}
+        ]
+        counts = Counter(answers)
+        assert set(counts) == {"A", "B", "C", "D"}, f"答案字母分布不均：{dict(counts)}"
+        assert max(counts.values()) <= 4, f"同一选项字母过多：{dict(counts)}"
+        assert sum(counts.values()) == 13
+
     def test_multi_blank_answers_join_with_fullwidth_semicolon(self, repo):
         for question in _unit5_questions(repo):
             if not question.answer_blanks:
