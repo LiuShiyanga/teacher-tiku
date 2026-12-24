@@ -127,3 +127,39 @@ def test_unit7_052_diaowei_matches_textbook_and_023_explanation(repo):
     assert "翘起尾巴" not in question.explanation
     assert "摇着尾巴" in question.explanation
     assert "摇动、摆动" in other.explanation
+
+
+def test_unit7_approved_008_options_and_explanation_use_yaozhe(repo):
+    question = _question(repo, "g6v1u7-008")
+    assert question.review_status.value == "approved"
+    assert all("翘着尾巴" not in option for option in question.options)
+    assert "画上的牛摇着尾巴相斗" in question.options[3]
+    assert question.answer == "D"
+    assert "翘着尾巴" not in question.explanation
+    assert "画上的牛却摇着尾巴相斗" in question.explanation
+
+
+def test_unit7_approved_021_answers_use_yaozhe(repo):
+    question = _question(repo, "g6v1u7-021")
+    assert question.review_status.value == "approved"
+    assert "翘着尾巴" not in question.answer
+    assert "画上的牛却摇着尾巴相斗" in question.answer_blanks[0]
+    assert "画上的牛却摇着尾巴相斗" in question.answer
+    assert question.answer == "；".join(question.answer_blanks)
+
+
+def test_unit7_all_questions_use_shaking_not_raised_tail_for_diaowei(repo):
+    offenders = []
+    for question in repo.questions():
+        if (question.grade, question.volume, question.unit) != (6, 1, 7):
+            continue
+        texts = [
+            question.stem,
+            question.answer,
+            question.explanation,
+            *question.options,
+            *question.answer_blanks,
+        ]
+        if any("翘着尾巴" in text or "翘起尾巴" in text for text in texts):
+            offenders.append(question.id)
+    assert offenders == []
