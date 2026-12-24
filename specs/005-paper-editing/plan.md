@@ -80,19 +80,18 @@ uv run teacher-tiku validate
 |---|---|---|
 | `test_preview_offers_delete_and_replace_actions` | 预览 HTML 含「删除本题」「换一题」及两个 POST 路由表单 | US1/US2 入口 |
 | `test_delete_question_renumbers_and_updates_totals` | 删中间题后题号 1..N 连续、题量 -1、总分按剩余题分重算 | US1 |
-| `test_delete_question_removes_unreferenced_material` | 删除唯一引用材料的小题后 `materials` 去掉该材料；仍被引用的保留 | US1 |
-| `test_delete_last_question_in_section_is_refused` | 删最后 1 题返回中文原因、400、JSON 不变、docx 不删 | US1 |
+| `test_delete_question_removes_only_unreferenced_materials` | 删除唯一引用材料的小题后 `materials` 去掉该材料；仍被引用的保留 | US1 |
+| `test_delete_last_question_in_section_is_refused` | 删最后 1 题返回中文原因、400、JSON 字节不变、docx 不删（失败不改原卷） | US1 |
 | `test_delete_unknown_question_number_is_chinese_error` | 不存在的题号 → 中文 400，卷面不变 | US1 |
-| `test_replacement_candidates_require_shared_knowledge_and_same_type_score` | 候选池只含同知识点、同型同分、approved、排除已用与原题 | US2 |
+| `test_replacement_candidates_enforce_hard_conditions` | 候选池只含同知识点、同型同分、approved、排除已用与原题、材料形态一致、范围/卷型过滤 | US2 |
 | `test_replace_question_swaps_in_place_and_keeps_invariants` | 换题后 `source_id` 变化、知识点交集非空、同型同分、无重复、题号不变 | US2 |
-| `test_replace_question_with_no_candidates_is_refused_with_chinese_reason` | T16 等无候选 → 中文原因、400、JSON 字节不变 | US2 |
+| `test_replace_candidates_rotate_deterministically` | 多候选时按 id 轮转而非两题来回跳 | US2 |
+| `test_replace_question_with_no_candidates_is_refused_with_chinese_reason` | T16 等无候选 → 中文原因、400、JSON 与 docx 字节不变 | US2 |
 | `test_replace_reading_question_maintains_section_materials` | 跨材料换阅读题：旧材料被移除、新材料映射 `title/body`、顺序首次引用、无悬空 | US2 |
-| `test_replace_reading_question_missing_material_is_refused` | 新材料在题库缺失 → 中文错误、原卷不变 | US2 |
-| `test_replace_other_question_to_toggle_rotation` | 多候选时按 id 轮转而非两题来回跳 | US2 |
+| `test_replace_reading_question_with_missing_candidate_material_is_refused` | 候选材料在题库缺失 → 中文错误、原卷不变 | US2 |
 | `test_delete_and_replace_routes_persist_json_and_rewrite_docx` | 改后 JSON 为题量/总分事实来源；重新下载的 `.docx` python-docx 题数与预览一致（非旧缓存） | US3 |
-| `test_edit_failure_leaves_json_and_docx_unchanged` | 失败路径 400 中文提示、原文件字节不变 | US3 |
 | `test_edit_does_not_change_seed_replay` | `seed` 不变；同 seed 重新 POST `/paper` 逐字节复现改卷前原卷 | US3 |
-| `test_edit_routes_reject_cross_origin_and_bad_id_in_chinese` | 跨源 403、非法 id 404、中文提示 | US3 |
+| `test_edit_routes_reject_cross_origin_and_bad_id_in_chinese` | 跨源 403、非法 id 404/非法题号 404、中文提示 | US3 |
 | `test_edited_pages_keep_forbidden_terms_and_paths_out` | 改卷后页面无 `FORBIDDEN_TERMS` 与绝对路径；既有 `test_web.py` 全绿不放宽 | 硬规则 |
 
 ## Project Structure
