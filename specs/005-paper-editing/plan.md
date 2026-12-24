@@ -51,6 +51,16 @@
 4. **不改**：`data/`、`render/`、`templates/paper-base.docx`、`specs/001–004`、既有配比语义与测试断言；
    不新增依赖；`.gitignore` 已忽略 `.venv/`、`out/`。
 
+5. **交互优化（LSYE-50 追加，不新增依赖）**：
+   - 预览页拆出局部模板 `templates/_preview_content.html`（根节点 `#preview-content`：提示浮层 + 题目区 +
+     侧栏元信息）；`preview.html` 只负责整页外壳与滚动位置保持脚本。
+   - `_paper_text.html` 的「换一题」「删除本题」表单在普通 POST `action` 之外加 `hx-post` /
+     `hx-target="#preview-content"` / `hx-swap="outerHTML show:none"`；无脚本时仍可整页回退。
+   - `web/app.py` 用 `_is_htmx(request)`（`HX-Request: true`）分流：HTMX 请求成功/失败都返回局部片段
+     200（不 303、不整页）；非 HTMX 保持原 303/400 行为与既有测试不变。成功/错误提示用 `.edit-toast`
+     固定浮层，不占文档流、不造成内容位移；`preview.html` 监听 `htmx:beforeSwap` / `htmx:afterSwap`
+     保存并恢复 `window.scrollX/scrollY`。
+
 ## Constitution Check
 
 | 原则 | 本 feature 如何满足 |
@@ -93,6 +103,11 @@ uv run teacher-tiku validate
 | `test_edit_does_not_change_seed_replay` | `seed` 不变；同 seed 重新 POST `/paper` 逐字节复现改卷前原卷 | US3 |
 | `test_edit_routes_reject_cross_origin_and_bad_id_in_chinese` | 跨源 403、非法 id 404/非法题号 404、中文提示 | US3 |
 | `test_edited_pages_keep_forbidden_terms_and_paths_out` | 改卷后页面无 `FORBIDDEN_TERMS` 与绝对路径；既有 `test_web.py` 全绿不放宽 | 硬规则 |
+| `test_edit_forms_use_htmx_partial_swap_and_preserve_scroll` | 表单带 `hx-post`/`hx-target="#preview-content"`/`hx-swap="outerHTML show:none"` 且保留普通表单 action；页面含 `htmx:beforeSwap/afterSwap` 滚动恢复 | US4 |
+| `test_htmx_delete_returns_fragment_without_full_page_flash` | HTMX 删题返回 200 局部片段（无整页外壳）、题量/总分/提示更新、JSON 落盘 | US4 |
+| `test_htmx_replace_returns_fragment_with_new_question` | HTMX 换题返回 200 局部片段、新题干在片段内且旧题干消失 | US4 |
+| `test_htmx_edit_failure_returns_fragment_and_keeps_paper_unchanged` | HTMX 失败（无候选/删空大题）返回 200 局部片段 + 中文错误、原卷与 `.docx` 不变 | US4 |
+| `test_non_htmx_edit_keeps_redirect_fallback` | 非 HTMX 请求仍 303 重定向（无脚本回退） | US4 |
 
 ## Project Structure
 

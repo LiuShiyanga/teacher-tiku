@@ -320,14 +320,13 @@ def create_app(
         return redirect(f"/paper/{paper_id}", code=303)
 
     # ---- GET /paper/<id>：文字版内容预览（只读 paper.json，同步瞬时返回） ----
-    def _render_preview(
+    def _preview_context(
         paper_id: str,
         paper: Paper,
         *,
         edit_error: str | None = None,
         edit_notice: str | None = None,
-        status: int = 200,
-    ):
+    ) -> dict:
         degraded = [
             {
                 "number": question.number,
@@ -336,22 +335,78 @@ def create_app(
             }
             for question, note in degraded_questions(paper)
         ]
-        html = render_template(
-            "preview.html",
-            paper=paper,
-            paper_id=paper_id,
-            preview_sections=_preview_sections(paper),
-            degraded=degraded,
-            exam_label=_exam_label(paper),
-            academic_year=paper.academic_year or "—",
-            created_at=_created_at_label(out_root, paper_id),
+        return {
+            "paper": paper,
+            "paper_id": paper_id,
+            "preview_sections": _preview_sections(paper),
+            "degraded": degraded,
+            "exam_label": _exam_label(paper),
+            "academic_year": paper.academic_year or "—",
+            "created_at": _created_at_label(out_root, paper_id),
             # 示例卷是固定样例：旧版页面硬规则要求示例预览不出现内部术语 seed；
             # 真实组卷才展示本次 seed，方便老师「再来一套同款」时复现。
-            seed_display=paper.seed if paper.exam and paper.seed is not None else None,
-            edit_error=edit_error,
-            edit_notice=edit_notice,
+            "seed_display": paper.seed
+            if paper.exam and paper.seed is not None
+            else None,
+            "edit_error": edit_error,
+            "edit_notice": edit_notice,
+        }
+
+    def _render_preview(
+        paper_id: str,
+        paper: Paper,
+        *,
+        edit_error: str | None = None,
+        edit_notice: str | None = None,
+        status: int = 200,
+    ):
+        html = render_template(
+            "preview.html",
+            **_preview_context(
+                paper_id, paper, edit_error=edit_error, edit_notice=edit_notice
+            ),
         )
         return html, status
+
+    def _render_preview_fragment(
+        paper_id: str,
+        paper: Paper,
+        *,
+        edit_error: str | None = None,
+        edit_notice: str | None = None,
+    ):
+        return render_template(
+            "_preview_content.html",
+            **_preview_context(
+                paper_id, paper, edit_error=edit_error, edit_notice=edit_notice
+            ),
+        )
+
+    def _edit_outcome(
+        paper_id: str,
+        paper: Paper,
+        *,
+        notice_code: str | None = None,
+        number: int | None = None,
+        error: str | None = None,
+    ):
+        if _is_htmx(request):
+            notice = (
+                _edit_notice_text(notice_code, number)
+                if notice_code is not None and number is not None
+                else None
+            )
+            return (
+                _render_preview_fragment(
+                    paper_id, paper, edit_error=error, edit_notice=notice
+                ),
+                200,
+            )
+        if error is not None:
+            return _render_preview(paper_id, paper, edit_error=error, status=400)
+        return redirect(
+            f"/paper/{paper_id}?notice={notice_code}&number={number}", code=303
+        )
 
     @app.get("/paper/<paper_id>")
     def preview_paper(paper_id: str):
@@ -365,11 +420,11 @@ def create_app(
         try:
             updated = delete_paper_question(paper, number)
         except (PaperEditError, ReplacementUnavailable) as exc:
-            return _render_preview(paper_id, paper, edit_error=str(exc), status=400)
+            return _edit_outcome(paper_id, paper, error=str(exc))
         save_error = _save_edited_paper(out_root, paper_id, updated)
         if save_error is not None:
-            return _render_preview(paper_id, paper, edit_error=save_error, status=400)
-        return redirect(f"/paper/{paper_id}?notice=deleted&number={number}", code=303)
+            return _edit_outcome(paper_id, paper, error=save_error)
+        return _edit_outcome(paper_id, updated, notice_code="deleted", number=number)
 
     # ---- POST /paper/<id>/question/<number>/replace：同知识点换一题 ----
     @app.post("/paper/<paper_id>/question/<int:number>/replace")
@@ -378,11 +433,11 @@ def create_app(
         try:
             updated = replace_paper_question(repo, paper, number)
         except (PaperEditError, ReplacementUnavailable) as exc:
-            return _render_preview(paper_id, paper, edit_error=str(exc), status=400)
+            return _edit_outcome(paper_id, paper, error=str(exc))
         save_error = _save_edited_paper(out_root, paper_id, updated)
         if save_error is not None:
-            return _render_preview(paper_id, paper, edit_error=save_error, status=400)
-        return redirect(f"/paper/{paper_id}?notice=replaced&number={number}", code=303)
+            return _edit_outcome(paper_id, paper, error=save_error)
+        return _edit_outcome(paper_id, updated, notice_code="replaced", number=number)
 
     # ---- GET /paper/<id>/docx：下载（中文文件名不乱码） ----------------
     @app.get("/paper/<paper_id>/docx")
@@ -495,15 +550,27 @@ def _parse_units(text: str) -> list[int] | None:
     return units or None
 
 
-def _edit_notice(request) -> str | None:
-    code = (request.args.get("notice") or "").strip()
+def _is_htmx(request) -> bool:
+    return (request.headers.get("HX-Request") or "").strip().lower() == "true"
+
+
+def _edit_notice_text(code: str | None, number: int | None) -> str | None:
+    if code is None or number is None:
+        return None
     template = _EDIT_NOTICES.get(code)
     if template is None:
+        return None
+    return template.format(number=number)
+
+
+def _edit_notice(request) -> str | None:
+    code = (request.args.get("notice") or "").strip()
+    if code not in _EDIT_NOTICES:
         return None
     number_text = (request.args.get("number") or "").strip()
     if not number_text.isdigit():
         return None
-    return template.format(number=int(number_text))
+    return _edit_notice_text(code, int(number_text))
 
 
 def _seed_text(request) -> str:

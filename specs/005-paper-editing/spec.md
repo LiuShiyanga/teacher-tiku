@@ -42,6 +42,12 @@
 - 页面文案面向老师：预览页与错误提示不新增 `FORBIDDEN_TERMS` 内部词，不出现本机绝对路径；按钮文案固定为「删除本题」「换一题」。
 - `web/` 不得 `import docx` / `lxml`；不改 `render/`、`data/` 与既有配比语义。
 
+### US4（P1）：改卷交互不整页刷新、不跳回顶部
+
+- 预览页题目操作表单同时带普通 POST `action` 与 HTMX 属性（`hx-post`、`hx-target="#preview-content"`、`hx-swap="outerHTML show:none"`）；点击「换一题」「删除本题」只局部替换 `#preview-content`（题目区 + 侧栏题量/总分 + 提示），不整页重载、不闪烁。
+- 服务端收到 `HX-Request: true` 时：成功与失败都返回 `_preview_content.html` 局部片段（HTTP 200，不 303、不返回整页）；成功提示/中文错误提示用固定浮层显示，不改变文档流高度。非 HTMX 请求保持原有 303 重定向 / 400 整页行为作为回退。
+- 局部刷新前后在浏览器端保存并恢复 `window.scrollX` / `window.scrollY`，点击后页面停留在原位置，不跳回顶部。
+
 ## 验收（可执行）
 
 - `uv run pytest -q` 全绿（新增测试先红后绿，既有 `test_web.py` 不放宽）；`uv run ruff check .`、`uv run ruff format --check .` 通过；`uv run teacher-tiku validate` 0 错误 0 警告。

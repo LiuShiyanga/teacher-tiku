@@ -53,9 +53,18 @@
 - [x] T013 `README.md` 同步「当前状态」提到预览页可删题/换题（只改必要一句）
 - [x] T014 分两个 commit（`test: ...（红）`、`feat: ...（绿）`）推分支开 PR（标题带 LSYE-50，停在 open）
 
+### 追加（交互优化）：改卷局部刷新 + 不跳回顶部
+
+- [x] T015 先写失败测试：表单 HTMX 属性与滚动恢复脚本、HTMX 删题/换题返回局部片段（不整页、不 303）、
+  HTMX 失败返回局部片段 + 中文错误且原卷不变、非 HTMX 保持 303 回退
+- [x] T016 实现：拆 `templates/_preview_content.html` + `web/app.py` 的 `HX-Request` 片段分流 +
+  固定提示浮层 `.edit-toast` + `preview.html` 的 `htmx:beforeSwap/afterSwap` 滚动位置保存/恢复
+- [x] T017 全量 `pytest -q`、`ruff check .`、格式检查与 `teacher-tiku validate` 通过
+
 ## Dependencies & Execution Order
 
-T001–T003（红）→ T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014。
+T001–T003（红）→ T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014；
+追加 T015（红）→ T016 → T017。
 
 ## Notes
 
