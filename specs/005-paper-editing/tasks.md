@@ -69,10 +69,16 @@
   动画/reduced-motion
 - [x] T020 全量 `pytest -q`、`ruff check .`、格式检查与 `teacher-tiku validate` 通过
 
+### 追加（提示框配色）：成功绿色 / 失败红色
+
+- [x] T021 先写失败测试：CSS 需含 `--success`（浅色/暗色）、成功卡片侧边与图标用 `--success`、失败用 `--vermilion`
+- [x] T022 实现：`app.css` 新增 `--success` token 并区分 `.toast-card.is-success` / `.is-error` 的强调线与图标颜色
+- [x] T023 全量 `pytest -q`、`ruff check .`、格式检查与 `teacher-tiku validate` 通过
+
 ## Dependencies & Execution Order
 
 T001–T003（红）→ T004 → T005 → T006 → T007 → T008 → T009 → T010 → T011 → T012 → T013 → T014；
-追加 T015（红）→ T016 → T017；追加二 T018（红）→ T019 → T020。
+追加 T015（红）→ T016 → T017；追加二 T018（红）→ T019 → T020；追加三 T021（红）→ T022 → T023。
 
 ## Notes
 

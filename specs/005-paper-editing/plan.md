@@ -67,7 +67,9 @@
    - `preview.html` 脚本在首次加载与 `htmx:afterSwap` 后调用 `scheduleToastDismiss()`：到点加
      `.is-leaving` 触发 650ms `toast-out` 淡出，随后从 DOM 移除；`prefers-reduced-motion: reduce`
      下关闭动画但仍按时移除。
-   - `.edit-toast` 固定底部居中、`pointer-events: none`、圆角纸张卡片 + 左侧强调线 + 柔和阴影。
+   - `.edit-toast` 固定底部居中、`pointer-events: none`、圆角纸张卡片 + 左侧强调线 + 柔和阴影；
+     成功卡片（`.is-success`）侧边与图标用绿色 `--success`（浅色 `#2F7D4F` / 暗色 `#7CC49A`），
+     失败卡片（`.is-error`）侧边与图标用红色 `--vermilion`。
 
 ## Constitution Check
 
@@ -120,6 +122,7 @@ uv run teacher-tiku validate
 | `test_success_toast_has_auto_dismiss_and_polished_card` | 成功提示带 `data-dismiss-ms="3200"`、`toast-card is-success`、图标 | US4 |
 | `test_error_toast_stays_longer_and_uses_error_style` | 错误提示带 `data-dismiss-ms="5200"`、`toast-card is-error`、图标 | US4 |
 | `test_preview_scripts_and_css_dismiss_toast_with_slow_fade` | 页面含自动淡出脚本（`is-leaving`/`setTimeout`），CSS 含卡片样式、进出场动画与 reduced-motion | US4 |
+| `test_toast_success_uses_green_and_error_uses_red` | CSS 定义 `--success`（含暗色），成功卡片/图标用 `--success`，失败卡片/图标用 `--vermilion` | US4 |
 
 ## Project Structure
 
