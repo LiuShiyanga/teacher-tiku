@@ -4,7 +4,7 @@
 # 的执行方式。键刻意带上 grade / volume / unit：同一册里《古诗三首》在第一单元和第六
 # 单元各有一篇，只用课文名做键会撞车。
 #
-# 目前填第一到第四单元（第二轮期中卷范围）与第七单元（样例 + 铺量范围）。
+# 目前填第一到第八单元（第五、六、八单元已补映射，题目待铺量；第七单元是样例 + 铺量范围）。
 # 新增课文时先补这里，再写题。
 #
 # 挂载口径：
@@ -311,4 +311,159 @@ mappings:
     knowledge_points:
       - word-meaning
       - idiom-usage
+      - read-infer
+
+  # ---------------- 第五单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 5
+    lesson: 夏天里的成长
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 5
+    lesson: 盼
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 5
+    lesson: 习作例文
+    knowledge_points:
+      - writing-narrative
+
+  # ---------------- 第六单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 6
+    lesson: 古诗三首
+    knowledge_points:
+      - pinyin-tone
+      - pinyin-duoyin
+      - char-write
+      - word-meaning
+      - wenyan-recite
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 6
+    lesson: 只有一个地球
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 6
+    lesson: 青山不老
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 6
+    lesson: 三黑和土地
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 6
+    lesson: 语文园地六
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
+      - read-infer
+
+  # ---------------- 第八单元 ----------------
+  - grade: 6
+    volume: 1
+    unit: 8
+    lesson: 少年闰土
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 8
+    lesson: 好的故事
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 8
+    lesson: 我的伯父鲁迅先生
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - idiom-usage
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 8
+    lesson: 有的人——纪念鲁迅有感
+    knowledge_points:
+      - pinyin-tone
+      - char-write
+      - word-meaning
+      - sentence-imitate
+      - read-extract
+      - read-infer
+
+  - grade: 6
+    volume: 1
+    unit: 8
+    lesson: 语文园地八
+    knowledge_points:
+      - idiom-usage
+      - word-meaning
+      - sentence-imitate
       - read-infer
