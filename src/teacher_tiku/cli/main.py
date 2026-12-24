@@ -31,6 +31,7 @@ from teacher_tiku.render.docx import (
     UnsupportedAnswerAreaError,
     degraded_questions,
     format_unsupported,
+    render_answer_key,
     render_paper,
     unsupported_questions,
 )
@@ -192,6 +193,14 @@ def build_parser() -> argparse.ArgumentParser:
     render_paper_cmd.add_argument(
         "--out", default=DEFAULT_PAPER_DOCX_OUT, help=f"输出 .docx 路径（默认 {DEFAULT_PAPER_DOCX_OUT}）"
     )
+    render_paper_cmd.add_argument(
+        "--answer-key-out",
+        default=None,
+        help=(
+            "同时另写一份独立的「参考答案与解析」.docx 到这个路径"
+            "（默认不生成；--out 仍只输出不含答案的学生卷）"
+        ),
+    )
 
     web_cmd = subparsers.add_parser(
         "web",
@@ -226,7 +235,12 @@ def main(argv: list[str] | None = None) -> int:
 
     # 渲染只需要一份 Paper JSON，不需要题库数据根目录。
     if args.command == "render-paper":
-        return _render_paper_file(source=Path(args.source), out=Path(args.out))
+        answer_key_out = Path(args.answer_key_out) if args.answer_key_out else None
+        return _render_paper_file(
+            source=Path(args.source),
+            out=Path(args.out),
+            answer_key_out=answer_key_out,
+        )
 
     # Web 界面自己建应用（延迟导入 flask：不用界面的人不必加载它）。
     if args.command == "web":
@@ -549,7 +563,9 @@ def _cmd_build_paper(repo, args) -> int:
     return EXIT_OK
 
 
-def _render_paper_file(*, source: Path, out: Path) -> int:
+def _render_paper_file(
+    *, source: Path, out: Path, answer_key_out: Path | None = None
+) -> int:
     try:
         paper = read_paper_json(source)
     except Exception as exc:  # noqa: BLE001 —— PaperFileError 是 ValueError 子类，统一给人话
@@ -574,6 +590,13 @@ def _render_paper_file(*, source: Path, out: Path) -> int:
         f"已生成试卷：{target}"
         f"（{len(paper.sections)} 个部分 / {paper.question_count} 个小题 / 共 {paper.total_score:g} 分）"
     )
+    if answer_key_out is not None:
+        try:
+            answer_target = render_answer_key(paper, answer_key_out)
+        except OSError as exc:
+            print(f"错误：写不了答案文件 {answer_key_out}（{exc}）", file=sys.stderr)
+            return EXIT_ERROR
+        print(f"已生成参考答案与解析：{answer_target}")
     for question, note in degraded_questions(paper):
         print(f"提示：第 {question.number} 题（{question.question_type}）{note}")
     return EXIT_OK

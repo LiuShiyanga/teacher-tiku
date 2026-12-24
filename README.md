@@ -10,7 +10,7 @@
 
 ## 当前状态
 
-题库 + 组卷 + Word 导出已经串起来：数据模型、样例题库、校验脚本、校对口、按范围取题、**组卷引擎**（配比在数据里）、**`Paper` → `.docx` 入口**、**只绑本机的出卷界面**（选范围 → 生成 → 文字预览（可删题、同知识点换一题）→ 下载 Word；排版以 Word 打开为准）。版式（作文格、米字格、得分框、密封线、部分层编号）仍在推进（feature 004）。
+题库 + 组卷 + Word 导出已经串起来：数据模型、样例题库、校验脚本、校对口、按范围取题、**组卷引擎**（配比在数据里）、**`Paper` → `.docx` 入口**（学生卷默认不含答案；`render-paper --answer-key-out PATH` 可另写一份独立「参考答案与解析」文件）、**只绑本机的出卷界面**（选范围 → 生成 → 文字预览（在对应位置显示答案，可删题、同知识点换一题）→ **一次点击下载空白试卷与参考答案两份独立 Word**，并保留两个单独下载入口；排版以 Word 打开为准）。版式（作文格、米字格、得分框、密封线、部分层编号）仍在推进（feature 004）。
 
 - [x] 技术选型 ADR（**暂定**：Word/WPS 渲染已实测通过，物理打印未验）：`docs/adr/0001-技术选型.md`
 - [x] 需求基线与卷式规格：`docs/需求基线.md`、`docs/卷式规格.md`
@@ -22,8 +22,8 @@
 - [x] 题库数据层：教材目录、知识点、题型白名单、六上第七单元样例题库（21 题 / 8 种题型）
 - [x] 校验脚本 + 校对口（`review export / apply / stats`）+ 按范围取题（`select`，只出 approved）
 - [x] 组卷引擎（`build-paper`：`data/config/paper-profiles.yaml` 配比 → `Paper` JSON，seed 可复现）
-- [x] Word 导出入口（`render-paper`：`Paper` JSON → `.docx`；未支持的作答区先报错并点名题号）
-- [x] 出卷界面（`teacher-tiku web`：浏览器里选范围 → 生成 → 文字预览 → 下载 Word；默认只绑 127.0.0.1，见 ADR 0003；PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准；LSYE-50 起支持预览页手动删题与同知识点换一题）
+- [x] Word 导出入口（`render-paper`：`Paper` JSON → 学生卷 `.docx`；未支持的作答区先报错并点名题号；`--answer-key-out PATH` 另写一份独立「参考答案与解析」`.docx`）
+- [x] 出卷界面（`teacher-tiku web`：浏览器里选范围 → 生成 → 文字预览（**含答案，在对应位置显示**）→ 一次点击下载空白试卷与参考答案两份独立 Word（保留单独下载回退入口）；feature 006 起学生卷不含答案；默认只绑 127.0.0.1，见 ADR 0003；PDF 预览已移除（LSYE-47）：Web 只做文字预览 + 下载 Word，排版以 Word 打开为准；LSYE-50 起支持预览页手动删题与同知识点换一题）
 - [x] Word 导出 spike（田字格 / 米字格 / 四线格 / 页码 / 跨页，Word 2021 LTSC 与 WPS 12.1 已实测；物理打印待有打印机时补）
 - [ ] 题库铺量（六上全 8 个单元 → 一册 250–300 题；见 ADR 0002 §12）
 - [ ] 卷式版式（作文格 / 米字格 / 得分框 / 密封线 / 三层编号，feature 004）
@@ -36,6 +36,7 @@ uv run teacher-tiku validate                                        # 校验整�
 uv run teacher-tiku select --grade 6 --volume 1 --paper-type final --unit 7 --type T7
 uv run teacher-tiku build-paper --grade 6 --volume 1 --exam midterm --out out/paper.json
 uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx
+uv run teacher-tiku render-paper --in out/paper.json --out out/paper.docx --answer-key-out out/paper-answer.docx  # 另写独立答案文件
 uv run teacher-tiku web --host 127.0.0.1 --port 8000             # 浏览器界面（只绑本机）
 uv run teacher-tiku review stats                                    # 各单元 草稿/已审/驳回 计数
 uv run teacher-tiku check-docs                                      # ADR 0002 字段清单 ↔ schema

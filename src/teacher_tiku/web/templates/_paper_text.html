@@ -13,10 +13,20 @@
   </div>
   {% else %}
   <div class="sheet-question">
-    <p class="stem">{{ block.number }}. {{ block.stem }}<span class="score">（{{ block.score_text }} 分）</span></p>
-    {% for option in block.options %}<p class="option">{{ option }}</p>{% endfor %}
-    {% if block.pinyin_hints %}
+    <p class="stem">{{ block.number }}. {{ block.stem_display }}<span class="score">（{{ block.score_text }} 分）</span></p>
+    {% for option in block.options %}<p class="option{% if option == block.correct_option %} option-correct{% endif %}">{{ option }}{% if option == block.correct_option %}<span class="option-answer">（正确答案）</span>{% endif %}</p>{% endfor %}
+    {% if block.pinyin_pairs %}
+    <div class="sheet-pinyin-pairs">
+      <p class="sheet-pinyin">拼音提示与答案：</p>
+      {% for pair in block.pinyin_pairs %}
+      <span class="pinyin-pair">{% if pair.hint %}<span class="pinyin-hint">{{ pair.hint }}</span>{% endif %}{% if pair.answer %}<span class="preview-answer"><span class="answer-tag">答案</span><span class="answer-text">{{ pair.answer }}</span></span>{% endif %}</span>
+      {% endfor %}
+    </div>
+    {% elif block.pinyin_hints %}
     <p class="sheet-pinyin">拼音提示：{% for hint in block.pinyin_hints %}<span class="pinyin-hint">{{ hint }}</span>{% endfor %}</p>
+    {% endif %}
+    {% if not block.pinyin_pairs %}
+    <p class="preview-answer{% if block.answer_is_empty %} is-empty{% endif %}"><span class="answer-tag">答案</span><span class="answer-text">{{ block.answer }}</span></p>
     {% endif %}
     {% if block.answer_area_hint %}<p class="sheet-area">作答区：{{ block.answer_area_hint }}</p>{% endif %}
     <div class="question-actions">

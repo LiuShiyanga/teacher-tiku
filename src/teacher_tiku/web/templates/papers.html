@@ -2,7 +2,7 @@
 {% block title %}历史试卷｜小学语文出卷工具{% endblock %}
 {% block content %}
 <h1 class="display">历史试卷</h1>
-<p class="lede">按生成时间倒序排列。点试卷名可以再看一遍卷面，也可以直接下载 Word。</p>
+<p class="lede">按生成时间倒序排列。点试卷名可以再看一遍卷面；点击下载一次得到空白试卷与参考答案两份 Word。</p>
 
 {% if entries %}
 <ul class="paper-list">
@@ -12,7 +12,13 @@
       <a class="paper-title" href="/paper/{{ entry.id }}">{{ entry.title }}</a>
       <div class="paper-row-meta">{{ entry.created_at }}，{{ entry.count }} 题，满分 {{ "%g"|format(entry.score) }} 分</div>
     </div>
-    <a class="button ghost small" href="/paper/{{ entry.id }}/docx">下载 Word 试卷</a>
+    <div class="paper-row-actions">
+      <a class="button ghost small" href="/paper/{{ entry.id }}/docx"
+         data-download-both data-blank-url="/paper/{{ entry.id }}/docx"
+         data-answer-url="/paper/{{ entry.id }}/answer-docx">下载 Word 试卷</a>
+      <a class="button ghost small" href="/paper/{{ entry.id }}/docx">单独下载空白试卷</a>
+      <a class="button ghost small" href="/paper/{{ entry.id }}/answer-docx">单独下载参考答案</a>
+    </div>
   </li>
   {% endfor %}
 </ul>

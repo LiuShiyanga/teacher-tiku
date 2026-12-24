@@ -138,6 +138,7 @@ def _paper_question_from_bank(
         number=number,
         stem=bank_question.stem,
         answer=bank_question.answer,
+        explanation=bank_question.explanation,
         question_type=spec.name,
         answer_area=spec.answer_area,
         score=float(bank_question.score),
