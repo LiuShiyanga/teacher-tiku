@@ -170,11 +170,13 @@ def test_each_pinyin_cell_holds_one_syllable_and_one_grid_below(
 def test_all_units_1_to_4_t2_questions_render_per_syllable(
     repo, tmp_path: Path
 ) -> None:
-    """1–4 单元 32 道 T2 一起排：每个音节一格、每个字一田字格。"""
+    """六上 1–4 单元 32 道 T2 一起排：每个音节一格、每个字一田字格。"""
     t2s = [
         question
         for question in repo.questions()
-        if question.type_code == "T2" and question.unit in (1, 2, 3, 4)
+        if (question.grade, question.volume) == (6, 1)
+        and question.type_code == "T2"
+        and question.unit in (1, 2, 3, 4)
     ]
     assert len(t2s) == 32, f"1–4 单元应有 32 道 T2，实测 {len(t2s)}"
     questions = [

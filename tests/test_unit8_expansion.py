@@ -278,7 +278,9 @@ class TestUnit8Expansion:
         # LSYE-60 之后第八单元已无 draft，导出要显式带上 approved 才能回到 37 行；
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "review-unit8.csv"
-        outcome = export_drafts(repo, out, unit=8, include_approved=True)
+        outcome = export_drafts(
+            repo, out, grade=6, volume=1, unit=8, include_approved=True
+        )
         assert outcome.count == 37, (
             f"第八单元已审 CSV 应为 37 行，实际 {outcome.count} 行"
         )
@@ -286,4 +288,7 @@ class TestUnit8Expansion:
         assert len(rows) == 37
         assert [row["id"] for row in rows] == sorted(ALL_IDS)
         assert {row["单元"] for row in rows} == {"第8单元"}
-        assert export_drafts(repo, tmp_path / "drafts.csv", unit=8).count == 0
+        assert (
+            export_drafts(repo, tmp_path / "drafts.csv", grade=6, volume=1, unit=8).count
+            == 0
+        )

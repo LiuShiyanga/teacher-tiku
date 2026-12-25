@@ -284,10 +284,15 @@ class TestUnit6Expansion:
         # LSYE-60 之后第六单元已无 draft，导出要显式带上 approved 才能回到 37 行；
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "review-unit6.csv"
-        outcome = export_drafts(repo, out, unit=6, include_approved=True)
+        outcome = export_drafts(
+            repo, out, grade=6, volume=1, unit=6, include_approved=True
+        )
         assert outcome.count == 37
         rows = csv_io.read_csv(out)
         assert len(rows) == 37
         assert [row["id"] for row in rows] == ALL_IDS
         assert {row["单元"] for row in rows} == {"第6单元"}
-        assert export_drafts(repo, tmp_path / "drafts.csv", unit=6).count == 0
+        assert (
+            export_drafts(repo, tmp_path / "drafts.csv", grade=6, volume=1, unit=6).count
+            == 0
+        )
