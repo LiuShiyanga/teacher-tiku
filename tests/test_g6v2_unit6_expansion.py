@@ -4,15 +4,16 @@
 `data/questions/grade-6-vol-2/unit-6.yaml` 落地之前应当变红，数据写完后转绿。
 
 覆盖口径：
-- 常规 35 道（g6v2u6-001…035），id 连续；全部 draft、[final]、generated 且可溯源，
-  无审校字段；
+- 常规 35 道（g6v2u6-001…035），id 连续；全部 approved、[final]、generated 且可溯源，
+  带审校字段；
 - 35 道逐类命中题型配额与难度配比（easy:medium:hard = 9:17:9）；
 - 综合性学习三个板块（综合性学习·难忘小学生活 / 回忆往事 / 依依惜别）全覆盖，
   lesson 与六下教材目录逐字一致；
 - 本单元没有固定默写文本，T7 为 0；不产出 T15；
 - T2/T3 拼音与 pypinyin/白名单一致；选择题四选项唯一正确、多空用全角「；」；
 - 整库 validate 0 error / 0 warning；
-- review export（grade 6 / volume 2 / unit 6）导出 35 行待审题。
+- review export（grade 6 / volume 2 / unit 6）导出 35 行已审题（需显式 include_approved=True）；
+- 产品主人确认 CSV 无误后已按 LSYE-69 批复回写为 approved，本单元当前无 draft。
 """
 
 from __future__ import annotations
@@ -94,7 +95,7 @@ class TestG6v2Unit6Expansion:
         ids = sorted(question.id for question in _unit6_questions(repo))
         assert ids == ALL_IDS, f"id 不连续或有缺题：{ids}"
 
-    def test_every_question_is_final_draft_generated_and_unreviewed(self, repo):
+    def test_every_question_is_final_approved_generated_and_reviewed(self, repo):
         questions = _unit6_questions(repo)
         assert len(questions) == 35, f"第六单元应有 35 道题，实际 {len(questions)} 道"
         for question in questions:
@@ -102,15 +103,15 @@ class TestG6v2Unit6Expansion:
             assert question.paper_types == [PaperType.FINAL], (
                 f"{question.id} 不在期中范围，paper_types 应为 [final]"
             )
-            assert question.review_status is ReviewStatus.DRAFT
+            assert question.review_status is ReviewStatus.APPROVED
             assert question.source is QuestionSource.GENERATED
             assert question.generated_by is not None, f"{question.id} 缺 generated_by"
             assert question.generated_by.prompt_version == "qbank-v1"
             assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
             assert question.generated_at is not None, f"{question.id} 缺 generated_at"
             assert question.created_at is not None, f"{question.id} 缺 created_at"
-            assert question.reviewed_by is None, f"{question.id} 不应有 reviewed_by"
-            assert question.reviewed_at is None, f"{question.id} 不应有 reviewed_at"
+            assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+            assert question.reviewed_at is not None, f"{question.id} 缺审定时间"
 
     def test_type_quota_is_hit_exactly_and_t7_is_zero(self, repo):
         counts = Counter(question.type_code for question in _unit6_questions(repo))
@@ -219,11 +220,19 @@ class TestG6v2Unit6Expansion:
             issue.message for issue in report.issues if issue.rule == "stem.duplicate"
         ] == []
 
-    def test_review_export_unit6_has_35_draft_rows(self, repo, tmp_path: Path):
+    def test_review_export_unit6_has_35_approved_rows(self, repo, tmp_path: Path):
         out = tmp_path / "review-unit6.csv"
-        outcome = export_drafts(repo, out, grade=6, volume=2, unit=6)
-        assert outcome.count == 35, f"第六单元应导出 35 行待审题，实际 {outcome.count}"
+        outcome = export_drafts(
+            repo, out, grade=6, volume=2, unit=6, include_approved=True
+        )
+        assert outcome.count == 35, f"第六单元应导出 35 行已审题，实际 {outcome.count}"
         rows = csv_io.read_csv(out)
         assert len(rows) == 35
         assert [row["id"] for row in rows] == ALL_IDS
         assert {row["单元"] for row in rows} == {"第6单元"}
+        assert (
+            export_drafts(
+                repo, tmp_path / "drafts.csv", grade=6, volume=2, unit=6
+            ).count
+            == 0
+        )
