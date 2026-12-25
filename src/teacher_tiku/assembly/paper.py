@@ -86,23 +86,55 @@ class QuestionGap:
         )
 
 
-class InsufficientQuestionsError(PaperAssemblyError):
-    """题量不足：一次列全所有缺题条目，一条也不瞒。"""
+@dataclass(frozen=True)
+class UnitCoverageGap:
+    """单元覆盖缺口（LSYE-79）：哪个单元在候选池有可用题却无法选进卷面。"""
 
-    def __init__(self, gaps: list[QuestionGap], scope: str = "") -> None:
+    unit: int
+    available: int
+    note: str = ""
+
+    def render(self) -> str:
+        detail = f"候选池有 {self.available} 题"
+        if self.note:
+            detail = f"{detail}；{self.note}"
+        return f"  - 第 {self.unit} 单元未覆盖（{detail}）"
+
+
+class InsufficientQuestionsError(PaperAssemblyError):
+    """题量不足或单元覆盖约束无法满足：一次列全所有缺口，一条也不瞒。"""
+
+    def __init__(
+        self,
+        gaps: list[QuestionGap],
+        scope: str = "",
+        unit_gaps: list[UnitCoverageGap] | None = None,
+    ) -> None:
         self.gaps = list(gaps)
+        self.unit_gaps = list(unit_gaps or [])
         self.scope = scope
         super().__init__(self.render())
 
     def render(self) -> str:
-        headline = "组卷失败：题库 approved 题不足"
-        if self.scope:
-            headline += f"（范围：{self.scope}）"
-        lines = [
-            f"{headline}，按规则不静默减分、也不换低分题凑数。",
-            f"缺题清单（共 {len(self.gaps)} 条，部分 / 题型）：",
-        ]
-        lines.extend(gap.render() for gap in self.gaps)
+        if self.gaps:
+            headline = "组卷失败：题库 approved 题不足"
+            if self.scope:
+                headline += f"（范围：{self.scope}）"
+            lines = [
+                f"{headline}，按规则不静默减分、也不换低分题凑数。",
+                f"缺题清单（共 {len(self.gaps)} 条，部分 / 题型）：",
+            ]
+            lines.extend(gap.render() for gap in self.gaps)
+        else:
+            headline = "组卷失败：无法满足单元覆盖约束"
+            if self.scope:
+                headline += f"（范围：{self.scope}）"
+            lines = [
+                f"{headline}，按规则不静默忽略覆盖约束、也不减分、不换低分题凑数。",
+            ]
+        if self.unit_gaps:
+            lines.append(f"未覆盖单元（共 {len(self.unit_gaps)} 条）：")
+            lines.extend(gap.render() for gap in self.unit_gaps)
         lines.append(
             "补齐方式：按 ADR 0002 §12 铺题；或调整 data/config/paper-profiles.yaml 的配比"
             "（改数据不改代码）。"
@@ -156,55 +188,20 @@ def build_paper(
     )
 
     rng = random.Random(actual_seed)
-    used: set[str] = set()
-    gaps: list[QuestionGap] = []
-    picked_by_section: list[list[Question]] = []
+    curriculum = repo.curriculum_of(grade, volume)
+    scope_units = unit_list or (
+        [unit.unit for unit in curriculum.units] if curriculum is not None else []
+    )
     # 题目 id → 配比项 type_code：`--types` 允许同分值替代题型时，大题仍按原配比项归类。
-    item_type_by_question_id: dict[str, str] = {}
-
-    for section in profile.sections:
-        picked_section: list[Question] = []
-        for item in section.items:
-            allowed = _allowed_type_codes(repo, item, type_codes)
-            pool = [
-                question
-                for code in allowed
-                for question in pools.get(code, ())
-                if question.score == item.score and question.id not in used
-            ]
-            pool.sort(key=lambda question: question.id)
-            picked, available = _pick_whole_material_groups(pool, item.count, rng)
-            if picked is None:
-                note = _gap_note(allowed, item, type_codes)
-                if len(pool) >= item.count:
-                    note = _append_note(
-                        note,
-                        f"池中 {len(pool)} 题按材料分组后无法整篇凑足 {item.count} 题"
-                        f"（整篇最多取 {available} 题），不跨篇拼半篇",
-                    )
-                gaps.append(
-                    QuestionGap(
-                        section_title=section.title,
-                        type_code=item.type_code,
-                        type_name=_type_name(repo, item.type_code),
-                        needed=item.count,
-                        available=available,
-                        required_score=item.score,
-                        note=note,
-                    )
-                )
-                continue
-            used.update(question.id for question in picked)
-            for question in picked:
-                item_type_by_question_id[question.id] = item.type_code
-            picked_section.extend(picked)
-        # 同一篇材料的小题必须连续排（D：一题一作答区后，材料正文只印一次，
-        # 若小题被随机打散，正文会插到别篇小题中间）。选题阶段已按整篇材料成组，
-        # 这里再稳定排一次，兜住跨配比项引用同一材料的情况。
-        picked_by_section.append(_group_by_material(picked_section))
-
-    if gaps:
-        raise InsufficientQuestionsError(gaps, scope=_unit_label(unit_list))
+    picked_by_section, item_type_by_question_id = _select_questions(
+        repo,
+        profile=profile,
+        pools=pools,
+        scope_units=scope_units,
+        type_codes=type_codes,
+        rng=rng,
+        scope_label=_unit_label(unit_list),
+    )
 
     # ADR 0002 §5 硬规则 2：正式产物前再断言一次（selection 已只给 approved，这里兜底）。
     assert_exportable([question for picked in picked_by_section for question in picked])
@@ -280,6 +277,343 @@ def build_paper(
 
 
 # ---- 内部：范围、配比、选题 ------------------------------------------------
+
+
+@dataclass
+class _ItemPlan:
+    """一个配比项的候选池与整篇材料分组（覆盖约束求解的输入）。"""
+
+    section_index: int
+    section_title: str
+    item: ProfileItem
+    allowed: list[str]
+    pool: list[Question]
+    groups: list[list[Question]]
+
+
+def _select_questions(
+    repo: Repository,
+    *,
+    profile: PaperProfile,
+    pools: dict[str, list[Question]],
+    scope_units: list[int],
+    type_codes: set[str] | None,
+    rng: random.Random,
+    scope_label: str,
+) -> tuple[list[list[Question]], dict[str, str]]:
+    """选题：在既有题量/整篇材料约束上，增加「单元覆盖」约束（LSYE-79）。
+
+    覆盖规则：在本次选题范围（显式 units / 配比 default_units / 期末全册）内，
+    凡候选池里存在可用题（approved、卷型、题型/分值可被配比项或 --types 同分替代
+    选中）的单元，卷面至少有 1 题来自该单元。
+
+    实现：
+    1. 沿用既有口径先逐项检查题量/整篇分组，缺题清单原样报错；
+    2. 把每个单元是否被覆盖编码成掩码，每个配比项用「整篇材料分组」做
+       0/1 子集和 DP（题数恰好 = count），记录可达到的覆盖掩码；
+    3. 跨配比项再做一次掩码 DP，找到能覆盖全部必需单元的整组选题；
+       达到不了就抛 `InsufficientQuestionsError` 并点名未覆盖单元；
+    4. 同 seed 的 `rng.shuffle` 消费顺序固定，输出逐字节可复现。
+    """
+    plans: list[_ItemPlan] = []
+    for section_index, section in enumerate(profile.sections):
+        for item in section.items:
+            allowed = _allowed_type_codes(repo, item, type_codes)
+            pool = [
+                question
+                for code in allowed
+                for question in pools.get(code, ())
+                if question.score == item.score
+            ]
+            pool.sort(key=lambda question: question.id)
+            plans.append(
+                _ItemPlan(
+                    section_index=section_index,
+                    section_title=section.title,
+                    item=item,
+                    allowed=allowed,
+                    pool=pool,
+                    groups=_material_groups(pool),
+                )
+            )
+
+    # 1) 既有口径的题量/整篇分组缺口检查（不消耗 rng，保持缺题清单原样可读）。
+    gaps: list[QuestionGap] = []
+    for plan in plans:
+        item = plan.item
+        picked, available = _pick_whole_material_groups(
+            plan.pool, item.count, random.Random(0)
+        )
+        if picked is not None:
+            continue
+        note = _gap_note(plan.allowed, item, type_codes)
+        if len(plan.pool) >= item.count:
+            note = _append_note(
+                note,
+                f"池中 {len(plan.pool)} 题按材料分组后无法整篇凑足 {item.count} 题"
+                f"（整篇最多取 {available} 题），不跨篇拼半篇",
+            )
+        gaps.append(
+            QuestionGap(
+                section_title=plan.section_title,
+                type_code=item.type_code,
+                type_name=_type_name(repo, item.type_code),
+                needed=item.count,
+                available=available,
+                required_score=item.score,
+                note=note,
+            )
+        )
+    if gaps:
+        raise InsufficientQuestionsError(gaps, scope=scope_label)
+
+    # 2) 覆盖约束只要求「候选池里真有可用题」的范围内单元。
+    candidate_units = {question.unit for plan in plans for question in plan.pool}
+    required_units = sorted(unit for unit in scope_units if unit in candidate_units)
+    unit_bit = {unit: 1 << index for index, unit in enumerate(required_units)}
+    full_mask = (1 << len(required_units)) - 1
+
+    # 3) 每个配比项的材料组只打乱一次；同 seed 消费顺序固定。
+    shuffled_groups: list[list[list[Question]]] = []
+    for plan in plans:
+        groups = [list(group) for group in plan.groups]
+        rng.shuffle(groups)
+        shuffled_groups.append(groups)
+
+    # 4) 常态下各配比项题池互不相交（配比禁止重复 (type_code, score)），可直接
+    #    做全局掩码 DP；只有 --types 同分替代让多项共享同一题池时才回退到带
+    #    used 集合的回溯，避免同一道题被两项抽中。
+    chosen_groups, reachable = _solve_selection(
+        plans, shuffled_groups, unit_bit, full_mask
+    )
+    if chosen_groups is None:
+        _raise_coverage_failure(
+            plans,
+            required_units,
+            reachable,
+            scope_label=scope_label,
+            shared_pool=_pools_overlap(plans),
+        )
+
+    assert chosen_groups is not None
+    picked_by_section: list[list[Question]] = [[] for _ in profile.sections]
+    item_type_by_question_id: dict[str, str] = {}
+    for plan, groups in zip(plans, chosen_groups, strict=True):
+        picked = [question for group in groups for question in group]
+        for question in picked:
+            item_type_by_question_id[question.id] = plan.item.type_code
+        picked_by_section[plan.section_index].extend(picked)
+    # 同一篇材料的小题必须连续排（D：一题一作答区后，材料正文只印一次，
+    # 若小题被随机打散，正文会插到别篇小题中间）。选题阶段已按整篇材料成组，
+    # 这里再稳定排一次，兜住跨配比项引用同一材料的情况。
+    return (
+        [_group_by_material(picked) for picked in picked_by_section],
+        item_type_by_question_id,
+    )
+
+
+def _solve_selection(
+    plans: list[_ItemPlan],
+    shuffled_groups: list[list[list[Question]]],
+    unit_bit: dict[int, int],
+    full_mask: int,
+) -> tuple[list[list[list[Question]]] | None, dict[int, object]]:
+    """求解满足题量/整篇分组/单元覆盖的选题；失败返回 `(None, 可达掩码)`。"""
+    if _pools_overlap(plans):
+        return _solve_with_shared_pool(plans, shuffled_groups, unit_bit, full_mask)
+    return _solve_with_global_dp(plans, shuffled_groups, unit_bit, full_mask)
+
+
+def _solve_with_global_dp(
+    plans: list[_ItemPlan],
+    shuffled_groups: list[list[list[Question]]],
+    unit_bit: dict[int, int],
+    full_mask: int,
+) -> tuple[list[list[list[Question]]] | None, dict[int, object]]:
+    item_options: list[dict[int, list[int]]] = []
+    for plan, groups in zip(plans, shuffled_groups, strict=True):
+        item_options.append(
+            _item_selection_options(groups, plan.item.count, unit_bit)
+        )
+
+    layers: list[dict[int, object]] = [{0: None}]
+    reachable: dict[int, object] = layers[0]
+    for options in item_options:
+        next_reachable: dict[int, object] = {}
+        for prev_mask in reachable:
+            for option_mask in options:
+                combined = prev_mask | option_mask
+                if combined not in next_reachable:
+                    next_reachable[combined] = (prev_mask, option_mask)
+        layers.append(next_reachable)
+        reachable = next_reachable
+    if full_mask not in reachable:
+        return None, reachable
+
+    selected_masks = [0] * len(plans)
+    cursor = full_mask
+    for index in range(len(plans), 0, -1):
+        parent = layers[index][cursor]
+        assert isinstance(parent, tuple)
+        prev_mask, option_mask = parent
+        selected_masks[index - 1] = option_mask
+        cursor = prev_mask
+    chosen_groups = [
+        [
+            shuffled_groups[i][group_index]
+            for group_index in item_options[i][selected_masks[i]]
+        ]
+        for i in range(len(plans))
+    ]
+    return chosen_groups, reachable
+
+
+def _solve_with_shared_pool(
+    plans: list[_ItemPlan],
+    shuffled_groups: list[list[list[Question]]],
+    unit_bit: dict[int, int],
+    full_mask: int,
+) -> tuple[list[list[list[Question]]] | None, dict[int, object]]:
+    """--types 同分替代导致跨项共享题池时的回溯求解（避免重复用题）。"""
+    suffix_ids: list[set[str]] = [set() for _ in range(len(plans) + 1)]
+    for index in range(len(plans) - 1, -1, -1):
+        suffix_ids[index] = suffix_ids[index + 1] | {
+            question.id
+            for group in shuffled_groups[index]
+            for question in group
+        }
+    failed: set[tuple[int, int, frozenset[str]]] = set()
+
+    def search(
+        index: int, covered: int, used_ids: frozenset[str]
+    ) -> list[list[list[Question]]] | None:
+        if index == len(plans):
+            return [] if covered == full_mask else None
+        relevant_used = frozenset(
+            used_id for used_id in used_ids if used_id in suffix_ids[index]
+        )
+        key = (index, covered, relevant_used)
+        if key in failed:
+            return None
+        groups = [
+            group
+            for group in shuffled_groups[index]
+            if not any(question.id in used_ids for question in group)
+        ]
+        options = _item_selection_options(
+            groups, plans[index].item.count, unit_bit
+        )
+        ordered = sorted(
+            options,
+            key=lambda mask: (-((mask & ~covered).bit_count()), mask),
+        )
+        for option_mask in ordered:
+            chosen = [groups[group_index] for group_index in options[option_mask]]
+            next_used = used_ids | {
+                question.id for group in chosen for question in group
+            }
+            tail = search(index + 1, covered | option_mask, next_used)
+            if tail is not None:
+                return [chosen, *tail]
+        failed.add(key)
+        return None
+
+    result = search(0, 0, frozenset())
+    if result is None:
+        return None, {}
+    return result, {full_mask: None}
+
+
+def _item_selection_options(
+    groups: list[list[Question]],
+    count: int,
+    unit_bit: dict[int, int],
+) -> dict[int, list[int]]:
+    """单配比项的 0/1 子集和 DP：返回 覆盖掩码 -> 组下标列表（题数恰好 count）。"""
+    states: dict[tuple[int, int], tuple[tuple[int, int], int] | None] = {
+        (0, 0): None
+    }
+    for index, group in enumerate(groups):
+        size = len(group)
+        if size <= 0 or size > count:
+            continue
+        group_mask = 0
+        for question in group:
+            bit = unit_bit.get(question.unit)
+            if bit:
+                group_mask |= bit
+        snapshot = list(states.items())
+        for (total, mask), _parent in snapshot:
+            new_total = total + size
+            if new_total > count:
+                continue
+            new_key = (new_total, mask | group_mask)
+            if new_key not in states:
+                states[new_key] = ((total, mask), index)
+
+    options: dict[int, list[int]] = {}
+    for (total, mask), _parent in list(states.items()):
+        if total != count:
+            continue
+        chosen: list[int] = []
+        cursor = (total, mask)
+        while cursor != (0, 0):
+            state_parent = states[cursor]
+            assert state_parent is not None
+            previous, group_index = state_parent
+            chosen.append(group_index)
+            cursor = previous
+        chosen.reverse()
+        options[mask] = chosen
+    return options
+
+
+def _pools_overlap(plans: list[_ItemPlan]) -> bool:
+    seen: set[str] = set()
+    for plan in plans:
+        ids = {question.id for question in plan.pool}
+        if seen & ids:
+            return True
+        seen |= ids
+    return False
+
+
+def _raise_coverage_failure(
+    plans: list[_ItemPlan],
+    required_units: list[int],
+    reachable: dict[int, object],
+    *,
+    scope_label: str,
+    shared_pool: bool,
+) -> None:
+    best_mask = 0
+    if reachable:
+        best_mask = max(reachable, key=lambda mask: (mask.bit_count(), -mask))
+    note = (
+        "在 --types 同分替代共享题池的情况下，无法在满足题量且不重复用题的前提下覆盖"
+        if shared_pool
+        else "按当前配比与整篇材料分组无法在满足题量/分值的前提下选入卷面"
+    )
+    unit_gaps: list[UnitCoverageGap] = []
+    for index, unit in enumerate(required_units):
+        if best_mask & (1 << index):
+            continue
+        ids = {
+            question.id
+            for plan in plans
+            for question in plan.pool
+            if question.unit == unit
+        }
+        unit_gaps.append(
+            UnitCoverageGap(unit=unit, available=len(ids), note=note)
+        )
+    if not unit_gaps:
+        # 兜底：full_mask 不可达时必有缺口；清单不能为空。
+        unit_gaps = [
+            UnitCoverageGap(unit=unit, available=0, note=note)
+            for unit in required_units
+        ]
+    raise InsufficientQuestionsError([], scope=scope_label, unit_gaps=unit_gaps)
 
 
 def _pick_whole_material_groups(
