@@ -201,7 +201,12 @@ def test_question_stems_get_8pt_and_16pt_after_answer_area(tmp_path: Path) -> No
 
 
 def test_midterm_question_stems_use_new_spacing_values(repo, tmp_path: Path) -> None:
-    """真实期中卷：全部 26 道题干的段前只出现 160 / 320 twips，不再出现旧值 60 / 120。"""
+    """真实期中卷：全部 26 道题干的段前只出现 160 / 320 twips，不再出现旧值 60 / 120。
+
+    LSYE-75 后每个配比项是一个独立大题（带大题标题）：跨大题时，新大题标题之后的第 1 题
+    恢复为普通题干段前 8pt（160 twips）；只有同一大题内上一题有作答区时下一题才 16pt
+    （320 twips），如 T7 的第 8 → 第 9 题。
+    """
     _path, root = _render(_midterm(repo), tmp_path, "midterm-spacing.docx")
     stems = _stem_paragraphs(root)
 
@@ -218,18 +223,27 @@ def test_midterm_question_stems_use_new_spacing_values(repo, tmp_path: Path) -> 
     }
     assert not unexpected, f"题干段前出现非新值：{unexpected}"
 
-    # Q1 是 T2 田字格题；Q2 紧跟在 Q1 的作答区（田字格表）后，应拿到 16pt。
+    # Q1（T2 田字格）与 Q2（T4 选择）分属两个大题：各自在大题标题后都是 8pt。
     q1 = next(text for text in befores if text.startswith("1. "))
     q2 = next(text for text in befores if text.startswith("2. "))
     q3 = next(text for text in befores if text.startswith("3. "))
+    q8 = next(text for text in befores if text.startswith("8. "))
+    q9 = next(text for text in befores if text.startswith("9. "))
     assert befores[q1] == str(NEW_QUESTION_BEFORE_TWIPS), (
         f"第 1 题题干段前：{befores[q1]}"
     )
-    assert befores[q2] == str(NEW_AFTER_AREA_BEFORE_TWIPS), (
-        f"第 1 题作答区 → 第 2 题题干应为 16pt：{befores[q2]}"
+    assert befores[q2] == str(NEW_QUESTION_BEFORE_TWIPS), (
+        f"第 2 题在大题「二、…」标题之后（与第 1 题分属不同大题），"
+        f"题干段前应为 8pt：{befores[q2]}"
     )
     assert befores[q3] == str(NEW_QUESTION_BEFORE_TWIPS), (
         f"第 2 题是选择题（无作答区），第 3 题题干段前应为 8pt：{befores[q3]}"
+    )
+    assert befores[q8] == str(NEW_QUESTION_BEFORE_TWIPS), (
+        f"第 8 题在大题「三、…」标题之后，题干段前应为 8pt：{befores[q8]}"
+    )
+    assert befores[q9] == str(NEW_AFTER_AREA_BEFORE_TWIPS), (
+        f"同一大题内第 8 题有横线作答区 → 第 9 题题干应为 16pt：{befores[q9]}"
     )
 
 

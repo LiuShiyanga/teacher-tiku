@@ -286,6 +286,9 @@ def test_build_paper_is_config_driven(data_copy):
     target = next(item for item in raw["profiles"] if item["id"] == "g6v1-midterm")
     accumulate = target["sections"][0]
     accumulate["items"] = [{"type_code": "T2", "count": 5, "score": 6}]
+    accumulate["blocks"] = [
+        {"instruction": "我会看拼音，写词语。", "type_codes": ["T2"]}
+    ]
     accumulate["score"] = 30
     profile_path.write_text(
         yaml.safe_dump(raw, allow_unicode=True, sort_keys=False),

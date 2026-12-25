@@ -236,17 +236,32 @@ def test_material_title_after_question_without_answer_area_stays_8pt(
 def test_real_midterm_material_titles_get_16pt_after_previous_answer_area(
     repo, tmp_path: Path
 ) -> None:
-    """真实期中卷：首篇材料 8pt；其后两篇材料紧跟作答区，段前 16pt；材料后第一题 8pt。"""
+    """真实期中卷：大题标题后的首篇材料 8pt；同一大题内紧跟作答区的材料 16pt。
+
+    LSYE-75 后阅读部分分成两个大题：T13（草原、狼牙山）与 T14（猫）。T13 大题标题后的
+    首篇材料 8pt，同一大题内第二篇材料紧跟作答区 16pt；T14 大题标题后的首篇材料按
+    卷式规格 §6 恢复基础 8pt（不再跨过大题标题继承上一题的作答区段后）。
+    """
     paper = _midterm(repo)
     reading_section = next(section for section in paper.sections if section.materials)
     materials = {material.id: material for material in reading_section.materials}
     _path, root = _render(paper, tmp_path, "midterm-material-transition.docx")
 
+    block_by_number = {
+        number: index
+        for index, block in enumerate(reading_section.blocks)
+        for number in block.question_numbers
+    }
     printed: set[str] = set()
     previous_has_area = False
+    current_block: int | None = None
     title_transitions: list[tuple[str, str]] = []
     first_question_numbers: list[int] = []
     for question in reading_section.questions:
+        block_index = block_by_number.get(question.number)
+        if block_index != current_block:
+            current_block = block_index
+            previous_has_area = False
         if question.material_id and question.material_id not in printed:
             material = materials[question.material_id]
             assert material.title is not None
@@ -275,7 +290,7 @@ def test_real_midterm_material_titles_get_16pt_after_previous_answer_area(
     assert title_transitions == [
         ("草原（节选）", BASE_MATERIAL_TITLE_BEFORE_TWIPS),
         ("狼牙山五壮士（节选）", AFTER_AREA_MATERIAL_TITLE_BEFORE_TWIPS),
-        ("猫（节选）", AFTER_AREA_MATERIAL_TITLE_BEFORE_TWIPS),
+        ("猫（节选）", BASE_MATERIAL_TITLE_BEFORE_TWIPS),
     ], f"真实期中卷阅读材料标题段前不符合预期：{title_transitions}"
     assert len(first_question_numbers) == 3, (
         f"真实期中卷应有三篇材料各带第一道小题，实测 {first_question_numbers}"

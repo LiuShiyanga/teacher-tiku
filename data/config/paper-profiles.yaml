@@ -6,6 +6,9 @@
 # 结构：一份卷 = 若干「部分」（sections）；一个部分 = 若干「题型条目」（items）。
 #   部分 score = 该部分所有 items 的 count × score 之和
 #   满分 total_score = 所有部分 score 之和（V1 固定 100 分）
+#   每个部分另可带 `blocks`（LSYE-75，产品主人 2026-12-25 确认「按推荐方案」）：
+#   每个配比项对应一个大题，`blocks` 按卷面顺序列出大题指导语与归入该大题的 type_codes；
+#   大题标题由组卷按「中文序号 + 指导语 + （N分）」生成，文案只写在本文件，不进代码。
 #
 # 约束（`teacher-tiku validate` 与组卷入口都会校验，违反即报错，不静默改分）：
 #   1. 每个部分 score == Σ(count × score)，否则配比自相矛盾。
@@ -72,17 +75,27 @@ profiles:
           - {type_code: T4, count: 6, score: 2}   # 单项选择题
           - {type_code: T7, count: 4, score: 2}   # 古诗文默写
           - {type_code: T5, count: 2, score: 2}   # 选择正确读音
+        blocks:
+          - {instruction: 我会看拼音，写词语。, type_codes: [T2]}
+          - {instruction: 我会认真读题，选择正确的答案。, type_codes: [T4]}
+          - {instruction: 我会根据积累，填写古诗文名句。, type_codes: [T7]}
+          - {instruction: 我会选择正确的读音或字形。, type_codes: [T5]}
       - key: reading
         title: 阅读
         score: 40
         items:
           - {type_code: T13, count: 8, score: 3}  # 课内阅读：2 篇 × 4 小题 × 3 分
           - {type_code: T14, count: 4, score: 4}  # 课外阅读：1 篇 × 4 小题 × 4 分
+        blocks:
+          - {instruction: 我会阅读课文片段，回答问题。, type_codes: [T13]}
+          - {instruction: 我会阅读短文，回答问题。, type_codes: [T14]}
       - key: expression
         title: 表达
         score: 30
         items:
           - {type_code: T16, count: 1, score: 30}   # 习作
+        blocks:
+          - {instruction: 我会根据要求，完成习作。, type_codes: [T16]}
 
   # ---------------- 六年级上册 × 期末 ----------------
   - id: g6v1-final
@@ -103,6 +116,13 @@ profiles:
           - {type_code: T7, count: 3, score: 2}   # 古诗文默写
           - {type_code: T6, count: 1, score: 2}   # 词语辨析
           - {type_code: T8, count: 1, score: 3}   # 句子练习
+        blocks:
+          - {instruction: 我会正确、工整地抄写句子。, type_codes: [T1]}
+          - {instruction: 我会看拼音，写词语。, type_codes: [T2]}
+          - {instruction: 我会认真读题，选择正确的答案。, type_codes: [T4]}
+          - {instruction: 我会根据积累，填写古诗文名句。, type_codes: [T7]}
+          - {instruction: 我会根据语境，选择合适的词语。, type_codes: [T6]}
+          - {instruction: 我会按要求完成句子练习。, type_codes: [T8]}
       - key: reading
         title: 阅读
         score: 40
@@ -111,11 +131,18 @@ profiles:
           - {type_code: T13, count: 4, score: 3}  # 课内阅读：1 篇 × 4 小题 × 3 分
           - {type_code: T14, count: 4, score: 4}  # 课外阅读：1 篇 × 4 小题 × 4 分
           - {type_code: T15, count: 1, score: 6}   # 整本书阅读
+        blocks:
+          - {instruction: 我会阅读材料，完成下面各题。, type_codes: [T12]}
+          - {instruction: 我会阅读课文片段，回答问题。, type_codes: [T13]}
+          - {instruction: 我会阅读短文，回答问题。, type_codes: [T14]}
+          - {instruction: 我会根据整本书的内容，回答问题。, type_codes: [T15]}
       - key: expression
         title: 表达
         score: 30
         items:
           - {type_code: T16, count: 1, score: 30}  # 习作
+        blocks:
+          - {instruction: 我会根据要求，完成习作。, type_codes: [T16]}
 
   # ---------------- 六年级下册 × 期中（暂定：按六上同构，等六下期中真实样卷） ----------------
   - id: g6v2-midterm
@@ -137,17 +164,27 @@ profiles:
           - {type_code: T4, count: 6, score: 2}
           - {type_code: T7, count: 4, score: 2}
           - {type_code: T5, count: 2, score: 2}
+        blocks:
+          - {instruction: 我会看拼音，写词语。, type_codes: [T2]}
+          - {instruction: 我会认真读题，选择正确的答案。, type_codes: [T4]}
+          - {instruction: 我会根据积累，填写古诗文名句。, type_codes: [T7]}
+          - {instruction: 我会选择正确的读音或字形。, type_codes: [T5]}
       - key: reading
         title: 阅读
         score: 40
         items:
           - {type_code: T13, count: 8, score: 3}
           - {type_code: T14, count: 4, score: 4}
+        blocks:
+          - {instruction: 我会阅读课文片段，回答问题。, type_codes: [T13]}
+          - {instruction: 我会阅读短文，回答问题。, type_codes: [T14]}
       - key: expression
         title: 表达
         score: 30
         items:
           - {type_code: T16, count: 1, score: 30}
+        blocks:
+          - {instruction: 我会根据要求，完成习作。, type_codes: [T16]}
 
   # ---------------- 六年级下册 × 期末（LSYE-64 按 3 份六下期末样卷校准：36/34/30） ----------------
   - id: g6v2-final
@@ -168,6 +205,13 @@ profiles:
           - {type_code: T7, count: 4, score: 2}   # 默写：南通 7 / 江宁 11 / 建邺 15 分，取 8 分
           - {type_code: T6, count: 1, score: 2}   # 词语辨析：江宁 Q8 2 分
           - {type_code: T8, count: 1, score: 3}   # 句子练习：江宁 Q10 仿写 2 分，按题库 3 分档
+        blocks:
+          - {instruction: 我会正确、工整地抄写句子。, type_codes: [T1]}
+          - {instruction: 我会看拼音，写词语。, type_codes: [T2]}
+          - {instruction: 我会认真读题，选择正确的答案。, type_codes: [T4]}
+          - {instruction: 我会根据积累，填写古诗文名句。, type_codes: [T7]}
+          - {instruction: 我会根据语境，选择合适的词语。, type_codes: [T6]}
+          - {instruction: 我会按要求完成句子练习。, type_codes: [T8]}
       - key: reading
         title: 阅读
         score: 34
@@ -176,8 +220,14 @@ profiles:
           - {type_code: T13, count: 4, score: 3}  # 课内阅读：三份样卷均未单独设（0/3），保留 V1 能力
           - {type_code: T14, count: 4, score: 4}  # 课外阅读：江宁 2 篇 32 / 南通 20 / 建邺 15 分
           # 不排 T15 整本书阅读：三份六下期末样卷均无该板块（0/3）；题型白名单保留 T15。
+        blocks:
+          - {instruction: 我会阅读材料，完成下面各题。, type_codes: [T12]}
+          - {instruction: 我会阅读课文片段，回答问题。, type_codes: [T13]}
+          - {instruction: 我会阅读短文，回答问题。, type_codes: [T14]}
       - key: expression
         title: 表达
         score: 30
         items:
           - {type_code: T16, count: 1, score: 30}  # 习作：建邺 33（含书写3）/ 南通 36（含书写6）/ 江宁 30；T16 上限 30，书写分暂不单列
+        blocks:
+          - {instruction: 我会根据要求，完成习作。, type_codes: [T16]}

@@ -27,10 +27,11 @@ class Layout:
     margin_right_cm: float = 2.0
     footer_distance_cm: float = 1.5
 
-    # 字号（卷式规格 §6：主标题 18pt、副标题 12pt、部分标题 15pt、大题/题干 12pt）
+    # 字号（卷式规格 §6：主标题 18pt、副标题 12pt、部分标题 15pt、大题标题 14pt、题干 12pt）
     title_size_pt: float = 18.0
     subtitle_size_pt: float = 12.0
     section_size_pt: float = 15.0
+    block_size_pt: float = 14.0
     instruction_size_pt: float = 10.5
     question_size_pt: float = 12.0
     notice_size_pt: float = 9.0
@@ -43,14 +44,17 @@ class Layout:
     pinyin_line_pt: float = 14.0
 
     # 大段间距与固定行距（卷式规格 §6：主标题固定 26pt、副标题固定 22pt、
-    # 部分标题固定 24pt、段前 12pt / 段后 6pt；副标题段后 10pt）
+    # 部分标题固定 24pt、段前 12pt / 段后 6pt；大题标题固定 24pt、段前 6pt 段后 3pt）
     section_space_before_pt: float = 12.0
     section_space_after_pt: float = 6.0
+    block_space_before_pt: float = 6.0
+    block_space_after_pt: float = 3.0
     title_line_pt: float = 26.0
     title_space_after_pt: float = 6.0
     subtitle_line_pt: float = 22.0
     subtitle_space_after_pt: float = 10.0
     section_line_pt: float = 24.0
+    block_line_pt: float = 24.0
     # LSYE-48（2026-12-15 产品主人要求）：题与题之间太挤，题干段前 3pt → 8pt、
     # 作答区段后 6pt → 8pt。作答区是表格（表格没有段落 w:after），渲染时把「作答区段后」
     # 叠加到下一题题干的 w:before 上：上一题有作答区时净间距 8 + 8 = 16pt（原实现只在

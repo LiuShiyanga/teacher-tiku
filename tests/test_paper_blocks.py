@@ -397,11 +397,15 @@ def test_render_final_paper_big_question_headings_match_spec(
     assert (
         texts.index("第一部分 积累与运用（30分）")
         < texts.index("一、我会正确、工整地抄写句子。（3分）")
-        < texts.index("二、我会看拼音，写词语。（6分）")
         < texts.index("1. " + final_paper.sections[0].questions[0].stem)
+        < texts.index("二、我会看拼音，写词语。（6分）")
     )
     assert texts.index("十一、我会根据要求，完成习作。（30分）") < texts.index(
         "23. " + final_paper.sections[-1].questions[0].stem
+    )
+    essay_heading = _paragraph_by_text(root, "十一、我会根据要求，完成习作。（30分）")
+    assert essay_heading.find(f"{W}pPr/{W}pageBreakBefore") is not None, (
+        "习作大题整块起新页（§7.5 作文格与题干同页），避免作文格被挤到下一页"
     )
 
 
