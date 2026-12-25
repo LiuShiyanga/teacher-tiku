@@ -1,2 +1,2 @@
 <input id="units" name="units" value="{{ units }}" placeholder="不填为全册，例如 1,2,3,4" autocomplete="off">
-<p class="field-note">不填表示全册（第 1–8 单元）；期中卷默认只考前四个单元，可以按需要改。</p>
+<p class="field-note">不填表示全册{% if unit_range %}（{{ unit_range }}）{% endif %}；期中卷默认只考前四个单元，可以按需要改。</p>

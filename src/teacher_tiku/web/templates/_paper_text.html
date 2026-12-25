@@ -3,7 +3,7 @@
   <p class="sheet-meta">{{ paper.grade }}　{{ paper.unit }}</p>
   {% if paper.notice %}<p class="sheet-notice">{{ paper.notice }}</p>{% endif %}
   {% for section in preview_sections %}
-  <h3>{{ section.number }}、{{ section.title }}</h3>
+  <h3>{{ section.heading }}</h3>
   {% if section.instruction %}<p class="sheet-instruction">{{ section.instruction }}</p>{% endif %}
   {% for block in section.blocks %}
   {% if block.kind == "material" %}
@@ -11,9 +11,11 @@
     {% if block.title %}<p class="material-title">{{ block.title }}</p>{% endif %}
     <p class="material-body">{{ block.body }}</p>
   </div>
+  {% elif block.kind == "block" %}
+  <h4 class="sheet-block-heading">{{ block.heading }}</h4>
   {% else %}
   <div class="sheet-question">
-    <p class="stem">{{ block.number }}. {{ block.stem_display }}<span class="score">（{{ block.score_text }} 分）</span></p>
+    <p class="stem">{{ block.number }}. {{ block.stem_display }}{% if block.show_score %}<span class="score">（{{ block.score_text }} 分）</span>{% endif %}</p>
     {% for option in block.options %}<p class="option{% if option == block.correct_option %} option-correct{% endif %}">{{ option }}{% if option == block.correct_option %}<span class="option-answer">（正确答案）</span>{% endif %}</p>{% endfor %}
     {% if block.pinyin_pairs %}
     <div class="sheet-pinyin-pairs">

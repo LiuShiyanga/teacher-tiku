@@ -1171,3 +1171,325 @@ def test_preview_shows_materials_pinyin_answer_areas_and_disclaimer(
     download = client.get(f"/paper/{paper_id}/docx")
     assert download.status_code == 200
     assert "wordprocessingml" in download.headers["Content-Type"]
+
+
+# --------------------------------------------------------------------------
+# LSYE-80：范围提示按册次目录派生 + 预览展示 §3.1 大题层
+# --------------------------------------------------------------------------
+
+FINAL_6_1_FORM = {
+    "grade_volume": "6-1",
+    "exam": "final",
+    "academic_year": "2026-2027",
+    "units": "",
+    "seed": "42",
+}
+FINAL_6_2_FORM = {**FINAL_6_1_FORM, "grade_volume": "6-2"}
+
+EXPECTED_G6V2_FINAL_BLOCK_HEADINGS = [
+    "一、我会正确、工整地抄写句子。（3分）",
+    "二、我会看拼音，写词语。（6分）",
+    "三、我会认真读题，选择正确的答案。（14分）",
+    "四、我会根据积累，填写古诗文名句。（8分）",
+    "五、我会根据语境，选择合适的词语。（2分）",
+    "六、我会按要求完成句子练习。（3分）",
+    "七、我会阅读材料，完成下面各题。（6分）",
+    "八、我会阅读课文片段，回答问题。（12分）",
+    "九、我会阅读短文，回答问题。（16分）",
+    "十、我会根据要求，完成习作。（30分）",
+]
+
+
+def test_home_units_hint_uses_six_up_curriculum(client):
+    html = client.get("/").get_data(as_text=True)
+
+    assert "第 1–8 单元" in html
+    assert "第 1–7 单元" not in html
+    assert (
+        "不填表示全册（第 1–8 单元）；期中卷默认只考前四个单元，可以按需要改。" in html
+    )
+
+
+def test_home_and_scope_units_hint_follow_selected_volume(client):
+    home_six_down = client.get("/?grade_volume=6-2&exam=final").get_data(as_text=True)
+    assert "第 1–7 单元" in home_six_down
+    assert "第 1–8 单元" not in home_six_down
+    assert "古诗词诵读" in home_six_down
+    assert "期中卷默认只考前四个单元，可以按需要改。" in home_six_down
+
+    scope_six_down = client.get(
+        "/scope?grade_volume=6-2&exam=final"
+    ).get_data(as_text=True)
+    assert "第 1–7 单元" in scope_six_down
+    assert "第 1–8 单元" not in scope_six_down
+
+    scope_six_up = client.get("/scope?grade_volume=6-1&exam=final").get_data(
+        as_text=True
+    )
+    assert "第 1–8 单元" in scope_six_up
+    assert "第 1–7 单元" not in scope_six_up
+
+    scope_midterm = client.get("/scope?grade_volume=6-1&exam=midterm").get_data(
+        as_text=True
+    )
+    assert 'value="1,2,3,4"' in scope_midterm
+    assert "第 1–8 单元" in scope_midterm
+
+
+def test_units_hint_is_derived_from_curriculum_data(data_copy: Path, out_dir: Path):
+    path = data_copy / "curriculum" / "grade-6-vol-1.yaml"
+    document = yaml.safe_load(path.read_text(encoding="utf-8"))
+    document["units"].append({"unit": 9, "title": "第九单元", "lessons": []})
+    path.write_text(
+        yaml.safe_dump(document, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    html = _app(data_copy, out_dir).test_client().get("/").get_data(as_text=True)
+    assert "第 1–9 单元" in html
+    assert "第 1–8 单元" not in html
+
+
+def test_units_hint_falls_back_when_curriculum_is_missing(
+    data_copy: Path, out_dir: Path
+):
+    (data_copy / "curriculum" / "grade-6-vol-1.yaml").unlink()
+    client = _app(data_copy, out_dir).test_client()
+
+    for response in (
+        client.get("/"),
+        client.get("/scope?grade_volume=6-1&exam=final"),
+    ):
+        assert response.status_code == 200
+        html = response.get_data(as_text=True)
+        assert "不填表示全册" in html
+        assert "期中卷默认只考前四个单元，可以按需要改。" in html
+        assert "第 1–8 单元" not in html
+
+
+def test_form_error_page_still_renders_units_hint(client):
+    response = client.post("/paper", data={**MIDTERM_FORM, "academic_year": "坏了"})
+
+    assert response.status_code == 400
+    html = response.get_data(as_text=True)
+    assert "不填表示全册" in html
+    assert "期中卷默认只考前四个单元，可以按需要改。" in html
+
+
+def _block_headings_from_payload(payload: dict) -> list[str]:
+    return [
+        f"{block['number']}、{block['instruction']}（{block['score']:g}分）"
+        for section in payload["sections"]
+        for block in section["blocks"]
+    ]
+
+
+def _preview_stem_numbers(html: str) -> list[int]:
+    return [int(number) for number in re.findall(r'<p class="stem">(\d+)\. ', html)]
+
+
+def _assert_preview_blocks_match_payload(html: str, payload: dict) -> None:
+    headings = _block_headings_from_payload(payload)
+    assert headings
+    positions = [html.index(heading) for heading in headings]
+    assert positions == sorted(positions)
+    for section in payload["sections"]:
+        materials = {item["id"]: item for item in section.get("materials", [])}
+        questions = {item["number"]: item for item in section["questions"]}
+        printed: set[str] = set()
+        for block in section["blocks"]:
+            for number in block["question_numbers"]:
+                material_id = questions[number].get("material_id")
+                if not material_id or material_id in printed:
+                    continue
+                printed.add(material_id)
+                body = materials[material_id]["body"]
+                stem_marker = f'<p class="stem">{number}. '
+                assert body in html
+                assert html.count(body) == 1
+                assert html.index(body) < html.index(stem_marker)
+
+
+def test_preview_g6v2_final_shows_part_and_big_question_layers(client, out_dir: Path):
+    paper_id = _generated_id(client, FINAL_6_2_FORM)
+    payload = _payload(out_dir, paper_id)
+
+    response = client.get(f"/paper/{paper_id}")
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+
+    for part in (
+        "第一部分 积累与运用（36分）",
+        "第二部分 阅读（34分）",
+        "第三部分 表达（30分）",
+    ):
+        assert part in html
+    assert "<h3>一、积累与运用</h3>" not in html
+
+    headings = _block_headings_from_payload(payload)
+    assert headings == EXPECTED_G6V2_FINAL_BLOCK_HEADINGS
+    for heading in EXPECTED_G6V2_FINAL_BLOCK_HEADINGS:
+        assert heading in html
+    assert html.count('class="sheet-block-heading"') == 10
+    _assert_preview_blocks_match_payload(html, payload)
+
+    assert _preview_stem_numbers(html) == list(range(1, 26))
+    assert '<span class="score">' not in html
+    assert "（3 分）" not in html
+
+    assert "sheet-pinyin-pairs" in html
+    assert "fén shāo" in html
+    assert "焚烧" in html
+    assert "preview-answer" in html
+    assert "（正确答案）" in html
+    assert "option-correct" in html
+    assert "作答区：" in html
+    assert "田字格 ×" in html
+    assert "作文格 ×460 格" in html
+    assert f'hx-post="/paper/{paper_id}/question/1/replace"' in html
+    assert f'hx-post="/paper/{paper_id}/question/1/delete"' in html
+    assert 'hx-target="#preview-content"' in html
+    assert 'id="preview-content"' in html
+    assert 'class="paper-sheet"' in html
+
+    lowered = html.lower()
+    assert "题库" not in lowered
+    assert "seed" not in lowered
+
+
+def test_preview_g6v1_final_shows_eleven_big_question_blocks(client, out_dir: Path):
+    paper_id = _generated_id(client, FINAL_6_1_FORM)
+    payload = _payload(out_dir, paper_id)
+
+    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    for part in (
+        "第一部分 积累与运用（30分）",
+        "第二部分 阅读（40分）",
+        "第三部分 表达（30分）",
+    ):
+        assert part in html
+    assert "<h3>一、积累与运用</h3>" not in html
+
+    headings = _block_headings_from_payload(payload)
+    assert len(headings) == 11
+    assert headings[0] == "一、我会正确、工整地抄写句子。（3分）"
+    assert headings[-1] == "十一、我会根据要求，完成习作。（30分）"
+    for heading in headings:
+        assert heading in html
+    assert html.count('class="sheet-block-heading"') == 11
+    _assert_preview_blocks_match_payload(html, payload)
+
+    assert _preview_stem_numbers(html) == list(range(1, 24))
+    assert '<span class="score">' not in html
+
+
+def test_preview_fragment_after_delete_resyncs_big_questions(client, out_dir: Path):
+    paper_id = _generated_id(client, FINAL_6_2_FORM)
+    before = _payload(out_dir, paper_id)
+    deleted_stem = before["sections"][0]["questions"][13]["stem"]
+    assert any(
+        "我会根据语境，选择合适的词语。" in heading
+        for heading in _block_headings_from_payload(before)
+    )
+
+    response = client.post(
+        f"/paper/{paper_id}/question/14/delete", headers={"HX-Request": "true"}
+    )
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    updated = _payload(out_dir, paper_id)
+
+    assert updated["total_score"] == 98
+    assert sum(len(section["questions"]) for section in updated["sections"]) == 24
+    headings = _block_headings_from_payload(updated)
+    assert len(headings) == 9
+    for heading in headings:
+        assert heading in html
+    assert [
+        block["number"]
+        for section in updated["sections"]
+        for block in section["blocks"]
+    ] == ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
+    assert "我会根据语境，选择合适的词语。" not in html
+    assert deleted_stem not in html
+    assert "第一部分 积累与运用（34分）" in html
+    assert "第二部分 阅读（34分）" in html
+    assert "第三部分 表达（30分）" in html
+    assert headings[-1] == "九、我会根据要求，完成习作。（30分）"
+    assert html.index(headings[-1]) < html.index('<p class="stem">24. ')
+    assert _preview_stem_numbers(html) == list(range(1, 25))
+    assert html.count('class="sheet-block-heading"') == 9
+    assert "满分</dt><dd>98 分</dd>" in html
+    assert "已删除原第 14 题" in html
+    assert '<span class="score">' not in html
+    _assert_preview_blocks_match_payload(html, updated)
+
+
+def test_preview_fragment_after_replace_keeps_big_question_structure(
+    client, out_dir: Path
+):
+    paper_id = _generated_id(client, FINAL_6_2_FORM)
+    before = _payload(out_dir, paper_id)
+    old_stem = before["sections"][0]["questions"][2]["stem"]
+    old_headings = _block_headings_from_payload(before)
+
+    response = client.post(
+        f"/paper/{paper_id}/question/3/replace", headers={"HX-Request": "true"}
+    )
+    assert response.status_code == 200
+    html = response.get_data(as_text=True)
+    after = _payload(out_dir, paper_id)
+
+    new_stem = after["sections"][0]["questions"][2]["stem"]
+    assert new_stem != old_stem
+    assert new_stem in html
+    assert old_stem not in html
+    assert _block_headings_from_payload(after) == old_headings
+    assert html.count('class="sheet-block-heading"') == 10
+    assert _preview_stem_numbers(html) == list(range(1, 26))
+    assert "已为第 3 题换上同知识点的新题。" in html
+    assert '<span class="score">' not in html
+    _assert_preview_blocks_match_payload(html, after)
+
+
+def test_preview_without_blocks_keeps_legacy_two_layer_display(
+    data_copy: Path, out_dir: Path
+):
+    paper_id = _preview_fixture_paper(out_dir)
+    client = _app(data_copy, out_dir).test_client()
+
+    html = client.get(f"/paper/{paper_id}").get_data(as_text=True)
+
+    assert "一、看拼音，写词语" in html
+    assert "二、阅读" in html
+    assert "三、习作" in html
+    assert "第一部分" not in html
+    assert 'class="sheet-block-heading"' not in html
+    assert '<span class="score">（3 分）</span>' in html
+    assert '<span class="score">（4 分）</span>' in html
+    assert '<span class="score">（30 分）</span>' in html
+
+
+def test_preview_old_paper_json_without_blocks_field_keeps_legacy(
+    data_copy: Path, out_dir: Path
+):
+    paper_id = _preview_fixture_paper(out_dir)
+    path = out_dir / "papers" / f"{paper_id}.json"
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    for section in payload["sections"]:
+        section.pop("blocks", None)
+    path.write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    html = _app(data_copy, out_dir).test_client().get(
+        f"/paper/{paper_id}"
+    ).get_data(as_text=True)
+
+    assert "一、看拼音，写词语" in html
+    assert "第一部分" not in html
+    assert '<span class="score">（30 分）</span>' in html
