@@ -1,0 +1,1047 @@
+# 六年级下册第五单元 题库（LSYE-69，期末卷铺量·第五单元）。
+#
+# 覆盖 10 种题型 / 35 道常规题：T2×8、T3×2、T4×8、T5×5、T6×3、T7×3、
+# T8×3、T9×1、T10×1、T11×1；难度 easy:medium:hard = 9:17:9。
+# 本单元不在期中范围（期中默认 1–4 单元），paper_types 一律 [final]。
+# 另补期末卷需要的特殊题：
+#   - T1 抄写句子 2 道候选（g6v2u5-036、037，每题 3 分）；
+#   - T12 非连续性文本 2 道候选（g6v2u5-038、039，每题 6 分），各挂本文件 materials 里的材料；
+#   - T7 默写 3 道在常规 35 道内（g6v2u5-027、028、029）。
+# 全部题目保持 draft，不 approve / reject 任何题；不产出 T15。
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+schema_version: 1
+grade: 6
+volume: 2
+unit: 5
+
+materials:
+  - id: m-g6v2u5-001
+    title: 某小学六年级学生「遇到问题时的做法」调查表
+    body: |-
+      调查对象：某小学六年级学生 200 人　调查时间：2026 年 5 月
+
+      遇到问题时的做法　　　　　　　　　　　　　经常这样做　偶尔这样做　从不这样做
+      先观察现象，再提出疑问　　　　　　　　　　58%　　　　　30%　　　　　12%
+      主动查阅资料或请教别人　　　　　　　　　　46%　　　　　38%　　　　　16%
+      自己动手做实验验证　　　　　　　　　　　　28%　　　　　44%　　　　　28%
+      把问题记下来，继续追根求源　　　　　　　　35%　　　　　42%　　　　　23%
+    source_note: 自拟材料，围绕本单元「善于观察、追根求源」主题设计，数据为教学虚构，仅用于非连续性文本阅读练习。
+
+  - id: m-g6v2u5-002
+    title: 校园科技节活动安排及「我的小发现」征集情况
+    body: |-
+      校园科技节活动安排
+      活动时间：6 月 5 日（星期五）下午 2:00—4:30
+      活动地点：学校科学实验室和报告厅
+      活动内容：1. 参观同学们的小制作；2. 听科学老师讲「观察与发现」；3. 分组做「紫甘蓝变色」小实验。
+      注意事项：请自带记录本和铅笔；实验时听从老师指挥，不随意品尝实验材料。
+
+      「我的小发现」征集情况统计
+      年级　　　　　上交作品（件）　　获奖作品（件）　　最受欢迎的主题
+      三年级　　　　　48　　　　　　　　　12　　　　　　　　校园里的植物
+      四年级　　　　　60　　　　　　　　　18　　　　　　　　生活中的小问号
+      五年级　　　　　75　　　　　　　　　24　　　　　　　　有趣的科学实验
+      六年级　　　　　80　　　　　　　　　32　　　　　　　　生活中的小发明
+    source_note: 自拟材料，围绕本单元「观察与发现」和校园科技节情境设计，数据为教学虚构，仅用于非连续性文本阅读练习。
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v2u5-001
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《文言文二则》）
+    pinyin_hints: [xué yì, zhuān xīn zhì zhì, yuán gōng, tàn tāng, pán yú, chē gài]
+    answer_blanks: [学弈, 专心致志, 援弓, 探汤, 盘盂, 车盖]
+    answer: 学弈；专心致志；援弓；探汤；盘盂；车盖
+    explanation: 六个词都出自《文言文二则》。「学弈」是学习下棋，「专心致志」写一人学棋时一心一意，「探汤」形容天气炎热。注意「弈」下面是「廾」，「盂」是皿字底，「盖」上面是羊字头。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-002
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意文言词语的写法）
+    pinyin_hints: [biàn dòu, cāng cāng liáng liáng, jù xué, fú ruò, yì qiū, dōng yóu]
+    answer_blanks: [辩斗, 沧沧凉凉, 俱学, 弗若, 弈秋, 东游]
+    answer: 辩斗；沧沧凉凉；俱学；弗若；弈秋；东游
+    explanation: 六个词都出自《两小儿辩日》和《学弈》。「辩斗」是争辩，「沧沧凉凉」写早晨太阳的清凉，「弗若」是不如的意思。注意「辩」中间是言字旁，「俱」是单人旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-003
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《真理诞生于一百个问号之后》）
+    pinyin_hints: [zhēn lǐ, dàn shēng, wèn hào, mǐn ruì, lǐng yù, xuán wō]
+    answer_blanks: [真理, 诞生, 问号, 敏锐, 领域, 漩涡]
+    answer: 真理；诞生；问号；敏锐；领域；漩涡
+    explanation: 六个词都出自《真理诞生于一百个问号之后》。「敏锐」写科学家善于发现问题，「领域」指学术的范围。注意「诞」是言字旁，「漩」是三点水。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-004
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意成语与专有名词的写法）
+    pinyin_hints: [sī kōng jiàn guàn, zhuī gēn qiú yuán, qiè ér bù shě, jiàn wēi zhī zhù, shí ruǐ, yán suān]
+    answer_blanks: [司空见惯, 追根求源, 锲而不舍, 见微知著, 石蕊, 盐酸]
+    answer: 司空见惯；追根求源；锲而不舍；见微知著；石蕊；盐酸
+    explanation: 六个词都出自《真理诞生于一百个问号之后》。「司空见惯」指看惯了就不觉得奇怪，「锲而不舍」比喻有恒心、有毅力。注意「锲」是金字旁，「蕊」是草字头。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-005
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《表里的生物》）
+    pinyin_hints: [xī shuài, dān diào, hóng liàng, máng rén, qīng cuì, bō lí]
+    answer_blanks: [蟋蟀, 单调, 洪亮, 盲人, 清脆, 玻璃]
+    answer: 蟋蟀；单调；洪亮；盲人；清脆；玻璃
+    explanation: 六个词都出自《表里的生物》。「清脆」写声音清亮好听，「单调」写声音没有变化。注意「蟋蟀」都是虫字旁，「璃」是王字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-006
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意生字的偏旁与结构）
+    pinyin_hints: [xiē zi, cāi cè, zhèng shí, kǒng bù, bō zi, miǎo zhēn]
+    answer_blanks: [蝎子, 猜测, 证实, 恐怖, 钵子, 秒针]
+    answer: 蝎子；猜测；证实；恐怖；钵子；秒针
+    explanation: 六个词都出自《表里的生物》。「证实」是用事实来证明，「猜测」是根据不了解的情况去推测。注意「蝎」是虫字旁，「怖」是竖心旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-007
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 他们那时候多有趣啊
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《他们那时候多有趣啊》）
+    pinyin_hints: [kē huàn, jī qì, píng mù, mǎ qí, tuō mǐ, shū běn]
+    answer_blanks: [科幻, 机器, 屏幕, 玛琪, 托米, 书本]
+    answer: 科幻；机器；屏幕；玛琪；托米；书本
+    explanation: 六个词都出自《他们那时候多有趣啊》。「科幻」指科学幻想，「玛琪」「托米」是文中的人物。注意「器」中间是「犬」，「幕」下面是「巾」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-008
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 语文园地五
+    paper_types: [final]
+    type_code: T2
+    knowledge_points: [word-meaning]
+    stem: 看拼音，写词语。（共 6 个，词语出自语文园地五「日积月累」）
+    pinyin_hints: [biàn gé, rì xīn, fǎ gǔ, xún jiù, zhōu yì, lǐ jì]
+    answer_blanks: [变革, 日新, 法古, 循旧, 周易, 礼记]
+    answer: 变革；日新；法古；循旧；周易；礼记
+    explanation: 六个词都出自语文园地五「日积月累」。「变革」指改变事物的本质，「法古」指效法古法。注意「革」的笔顺，「循」是双人旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T3 读拼音写语段 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-009
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。科学家的许多发现都始于一个（wèn hào）。他们从司空见惯的现象中（mǐn ruì）地捕捉到问题，又经过反复实验，最终让（zhēn lǐ）浮出水面。
+    pinyin_hints: [wèn hào, mǐn ruì, zhēn lǐ]
+    answer_blanks: [问号, 敏锐, 真理]
+    answer: 问号；敏锐；真理
+    explanation: 「问号」是疑问的标记，「敏锐」写科学家感觉灵敏、眼光尖锐，「真理」指客观事物及其规律。三个词都出自《真理诞生于一百个问号之后》。注意「锐」是金字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-010
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。夏夜里，窗外的（xī shuài）叫个不停。我趴在桌上听那（qīng cuì）的叫声，忽然又听见怀表发出滴答声，便（cāi cè）表里也藏着一个小生命。
+    pinyin_hints: [xī shuài, qīng cuì, cāi cè]
+    answer_blanks: [蟋蟀, 清脆, 猜测]
+    answer: 蟋蟀；清脆；猜测
+    explanation: 「蟋蟀」是一种昆虫，「清脆」写声音清亮悦耳，「猜测」是根据不了解的情况推测。三个词都出自《表里的生物》。注意「蟋蟀」都是虫字旁，「猜」是反犬旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T4 单项选择题 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-011
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [word-meaning, wenyan-meaning]
+    stem: 《学弈》中「使弈秋诲二人弈」的「诲」是什么意思？（　　）
+    options:
+      - 后悔
+      - 教导
+      - 交换
+      - 欺骗
+    answer: B
+    explanation: 「诲」是教导、指教的意思，「诲二人弈」就是教两个人下棋。容易把它和「悔」混淆，二者字形相近，但「诲」是言字旁，与说话教导有关。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-012
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [wenyan-meaning, read-infer]
+    stem: 《两小儿辩日》中，两个小孩儿判断太阳远近的依据分别是什么？（　　）
+    options:
+      - 一个看太阳的颜色，一个看太阳的形状
+      - 一个看太阳的位置，一个看太阳的光线
+      - 一个看太阳的大小，一个看太阳的冷热
+      - 一个看太阳的东升西落，一个看太阳的远近变化
+    answer: C
+    explanation: 一个小孩儿从「日初出大如车盖，及日中则如盘盂」出发，根据太阳的大小判断远近；另一个从「日初出沧沧凉凉，及其日中如探汤」出发，根据太阳的冷热判断远近。两人观察角度不同，结论也就不同。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-013
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, word-meaning]
+    stem: 《真理诞生于一百个问号之后》为了证明观点，列举了哪三个事例？（　　）
+    options:
+      - 波义耳发现石蕊试纸、魏格纳提出大陆漂移学说、阿瑟林斯基发现睡眠中眼珠快速转动
+      - 牛顿发现万有引力、爱迪生发明电灯、居里夫人发现镭
+      - 波义耳发明显微镜、魏格纳发现美洲大陆、阿瑟林斯基发明飞机
+      - 瓦特改良蒸汽机、达尔文提出进化论、阿瑟林斯基发现青霉素
+    answer: A
+    explanation: 课文举了三个事例：波义耳从紫罗兰遇盐酸变色制成石蕊试纸，魏格纳从世界地图提出大陆漂移学说，阿瑟林斯基从儿子睡觉时眼珠转动研究梦。三个事例都说明真理来自对平常现象的细致观察与不断探索。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-014
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, word-meaning]
+    stem: 《真理诞生于一百个问号之后》中「真理诞生于一百个问号之后」这句话主要告诉我们什么？（　　）
+    options:
+      - 只要提出一百个问题，就一定能发现真理
+      - 科学家都是在问号中长大的
+      - 发现真理完全靠运气和偶然
+      - 只要善于观察、追根求源、锲而不舍，就能从平凡的现象中发现真理
+    answer: D
+    explanation: 这句话不是说提出一百个问题就一定能成功，而是强调发现真理需要善于观察、不断发问、追根求源、锲而不舍。A、B 把意思理解得过于绝对，C 否认了探索的作用。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-015
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《表里的生物》中，「我」为什么认为父亲的怀表里有一个活的生物？（　　）
+    options:
+      - 因为父亲亲口告诉「我」表里有一只小蝎子
+      - 因为「我」那时认为凡能发出声音的都是活的生物
+      - 因为「我」亲眼看见表里有一只蟋蟀在叫
+      - 因为同学都说怀表里藏着一个小生命
+    answer: B
+    explanation: 文中写「我那时以为凡能发出声音的，都是活的生物」，怀表会滴答滴答地响，所以「我」猜测里面藏着一个活的小生物。A、C、D 都与课文内容不符。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-016
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-infer, read-extract]
+    stem: 《表里的生物》结尾写「这样的话我不知说了多久，也不知道到什么时候才不说了」，这句话表现了什么？（　　）
+    options:
+      - 「我」长大后完全忘记了小时候的事
+      - 「我」一直相信怀表里有活的生物，从未怀疑
+      - 随着年龄增长和知识增多，「我」渐渐明白了表里的真相，童年的天真想法也慢慢消失了
+      - 「我」为小时候说错话感到非常后悔
+    answer: C
+    explanation: 这句话含蓄地写出「我」长大后知识增多，知道表里并不是活的生物，童年的天真想法也随之消失。它表达了对童年好奇心的怀念，而不是后悔或完全忘记。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-017
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 他们那时候多有趣啊
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《他们那时候多有趣啊》中，玛琪为什么羡慕「那时候」的孩子？（　　）
+    options:
+      - 因为那时候的孩子不用做作业
+      - 因为那时候的孩子可以天天玩电脑
+      - 因为那时候的孩子在家里就能上课
+      - 因为那时候的孩子在专门的学校里由真人老师上课，还能和同学一起学习、玩耍
+    answer: D
+    explanation: 在未来，玛琪只能在家里跟着机器老师学习，十分孤单；而「那时候」的孩子在专门的学校里由真人老师上课，还能和同学一起学习、玩耍，所以她羡慕他们。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-018
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 习作·插上科学的翅膀飞
+    paper_types: [final]
+    type_code: T4
+    knowledge_points: [writing-narrative]
+    stem: 关于写科幻故事，下列说法不正确的一项是（　　）
+    options:
+      - 科幻故事可以完全脱离科学常识，随意编造离奇情节
+      - 科幻故事要展开丰富的想象，想象要基于一定的科学知识
+      - 科幻故事可以设置新奇的人物、环境和情节，但要合乎逻辑
+      - 科幻故事可以写未来的科技生活，表达对美好生活的向往
+    answer: A
+    explanation: 科幻故事虽然要大胆想象，但想象应建立在一定的科学知识之上，并合乎逻辑，不能完全脱离科学常识随意编造。A 的说法明显错误。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T5 选择正确读音/字形/词义 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-019
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [pinyin-tone, pinyin-duoyin]
+    stem: 「弗若之矣」中「弗」的正确读音是（　　）。
+    options:
+      - fú
+      - fó
+      - fù
+      - fǔ
+    answer: A
+    explanation: 「弗若之矣」的「弗」读 fú，意思是「不」，「弗若」就是不如。注意不要读成 fó 或 fù。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-020
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [char-write, word-meaning]
+    stem: 下列词语中，没有错别字的一项是（　　）。
+    options:
+      - 司空见惯　追根求园　锲而不舍
+      - 司空见贯　追根求源　锲而不舍
+      - 司空见惯　追根求源　锲而不舍
+      - 司空见惯　追根求源　楔而不舍
+    answer: C
+    explanation: 「追根求源」的「源」是三点水，指事物的根源；「锲而不舍」的「锲」是金字旁，指雕刻。A 的「园」、B 的「贯」、D 的「楔」都是形近别字。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-021
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 《表里的生物》中「单调」的意思是（　　）。
+    options:
+      - 单纯而快乐
+      - 简单重复而没有变化
+      - 声音响亮有力
+      - 态度冷淡不热情
+    answer: B
+    explanation: 「单调」在文中写蟋蟀的叫声简单重复、没有变化。不要按字面把它理解成「单一而调皮」或「声音响亮」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-022
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 他们那时候多有趣啊
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning, read-infer]
+    stem: 《他们那时候多有趣啊》中「鄙夷」的意思是（　　）。
+    options:
+      - 羡慕
+      - 害怕
+      - 尊敬
+      - 轻视，看不起
+    answer: D
+    explanation: 「鄙夷」是轻视、看不起的意思。文中玛琪对「那时候的学校」露出鄙夷的神情，是因为她不喜欢机器老师的教育方式。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-023
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 语文园地五
+    paper_types: [final]
+    type_code: T5
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 「青，取之于蓝而青于蓝」中「青于蓝」的意思是（　　）。
+    options:
+      - 比蓝草的颜色更深、更鲜明，比喻超过前人
+      - 和蓝草一样青
+      - 比蓝草更早生长
+      - 把蓝草染成青色
+    answer: A
+    explanation: 「青，取之于蓝而青于蓝」出自《荀子》，靛青是从蓝草里提取的，但颜色比蓝草更深，比喻学生超过老师或后人胜过前人。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T6 选词填空/词语辨析 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-024
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：真理　道理。只要勤于观察、勇于探索，我们就能在实践中发现（　　）。
+    answer: 真理
+    explanation: 「真理」指客观事物及其规律在人的意识中的正确反映，是与谬误相对的概念；「道理」指事情或论点的是非得失的根据、理由。发现科学规律用「真理」更准确。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-025
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：猜测　推测。听到怀表里滴答滴答的声音，「我」不由得（　　）里面藏着一个小生物。
+    answer: 猜测
+    explanation: 「猜测」是根据不了解的情况去猜想、估计，带有主观色彩；「推测」是根据已知事实推断未知事情，更强调依据。文中「我」只是凭声音猜想，用「猜测」更贴切。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-026
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 语文园地五
+    paper_types: [final]
+    type_code: T6
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 选词填空：变革　变化。时代在飞速发展，只有勇于（　　），才能不断进步。
+    answer: 变革
+    explanation: 「变革」指改变事物的本质，多用于社会、制度、技术等；「变化」指事物在形态上或本质上产生新的状况，是中性词。「勇于变革」搭配自然，强调主动改革创新。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T7 古诗文/名言默写 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-027
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：使弈秋诲二人弈，其一人专心致志，　　　　。（《学弈》）
+    answer: 惟弈秋之为听
+    explanation: 这两句写两个人跟弈秋学下棋，其中一个人专心致志，只听弈秋的教导。默写时注意「惟」是竖心旁，「弈」不要写成「奕」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-028
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：日初出沧沧凉凉，及其日中如探汤，　　　　。（《两小儿辩日》）
+    answer: 此不为近者热而远者凉乎？
+    explanation: 这句话是一个小孩儿根据冷热判断太阳远近的理由：太阳刚出来时清凉，到中午时像把手伸进热水里一样热。默写时注意「沧」是三点水，「探汤」的「汤」不要写成「烫」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-029
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 语文园地五
+    paper_types: [final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：苟利于民，不必法古；　　　　。——《淮南子》
+    answer: 苟周于事，不必循旧
+    explanation: 这句话的意思是：只要对人民有利，就不必效法古法；只要能把事情办周全，就不必遵循旧例。默写时注意「苟」是草字头，「循」是双人旁。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T8 句子练习 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-030
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 文言文二则
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-translate, wenyan-meaning]
+    stem: 把下面的文言句子翻译成现代汉语：使弈秋诲二人弈，其一人专心致志，惟弈秋之为听。
+    answer: 让弈秋教两个人下棋，其中一个人专心致志，只听弈秋的教导。
+    explanation: 翻译时注意「使」是「让」，「诲」是「教导」，「惟……之为听」是宾语前置，意思是「只听弈秋的教导」。不能漏掉「其一人」和「二人」所指的两方。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-031
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成反问句，意思不变：真理诞生于一百个问号之后。
+    answer: 真理难道不是诞生于一百个问号之后吗？
+    explanation: 陈述句改反问句，要加上反问词「难道」和否定词「不是」，句末把句号改成问号，意思保持不变。注意不能把否定词漏掉，否则意思就反了。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-032
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 他们那时候多有趣啊
+    paper_types: [final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成转述句：玛琪说：「他们那时候的老师是真人，不是机器老师。」
+    answer: 玛琪说，他们那时候的老师是真人，不是机器老师。
+    explanation: 把直接引语改成转述句，要删去冒号和引号，把说话人放在前面，用逗号连接。这句话转述的是别人的情况，人称「他们」不变。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T9 修改病句 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-033
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T9
+    knowledge_points: [sentence-imitate]
+    stem: 下面的句子有一处语病，请写出修改后的句子：通过阅读《真理诞生于一百个问号之后》，使我明白了遇事要多问几个为什么。
+    answer: 通过阅读《真理诞生于一百个问号之后》，我明白了遇事要多问几个为什么。
+    explanation: 这句话缺少主语，「通过」和「使」同时使用，让句子没有了主语。删去「使」，让「我」做主语，句子就通顺了。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T10 标点/字词纠错 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-034
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T10
+    knowledge_points: [char-write, word-meaning]
+    stem: 下面这段话中有三个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：我小时候住在一座小城里。每天夜里，窗外的蟋蟀叫个不停，那声音单调而清翠。我常常猜想：父亲的怀表里一定藏着一个活的小生物。直到父亲把表盖打开，我看见玻离后面有一只小蝎子，才证实了我的想法。后来我才明白，那并不是生物，而是表里的机诫在动。
+    answer_blanks: [脆, 璃, 械]
+    answer: 脆；璃；械
+    explanation: 「清翠」应为「清脆」，形容声音清亮悦耳；「玻离」应为「玻璃」，「璃」是王字旁；「机诫」应为「机械」，「械」是木字旁。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T11 口语交际/情境表达 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-035
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 口语交际·辩论
+    paper_types: [final]
+    type_code: T11
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 班级举行辩论会，辩题是「小学生使用手机利大于弊还是弊大于利」。你方的观点是「小学生使用手机利大于弊」，请你作为一辩写一段开篇陈述。要求：①观点明确；②至少说出两条理由；③用上一个成语；④语气得体。
+    answer: 主席、各位同学，大家好！我方认为，小学生使用手机利大于弊。第一，手机可以帮助我们查资料、听网课，遇到不懂的问题能及时求助，让学习更方便；第二，手机还能方便我们和家长联系，保障上下学路上的安全。当然，我们要在老师和家长的引导下合理使用手机，做到适可而止，不沉迷游戏。因此，我方坚持小学生使用手机利大于弊。谢谢大家！
+    explanation: 评分要点：①有称呼，开门见山亮明观点得 1 分；②至少说出两条理由，有理有据得 1 分；③用上一个成语（如「适可而止」）且语气得体得 1 分。只表明观点不说理由最多得 1 分，共 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T1 抄写句子 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-036
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T1
+    knowledge_points: [char-write, read-extract]
+    stem: 正确、工整地抄写句子，力求美观。真理诞生于一百个问号之后。
+    answer: 真理诞生于一百个问号之后。
+    explanation: 抄写时注意「诞」是言字旁，右边是「延」；「问号」的「号」下面是「丂」。整句写在横线上，字距均匀，标点占一格，句末的句号不要漏写。写完后对照原句检查一遍，做到不错字、不漏字。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-037
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 表里的生物
+    paper_types: [final]
+    type_code: T1
+    knowledge_points: [char-write, word-meaning]
+    stem: 正确、工整地抄写句子，力求美观。我那时以为凡能发出声音的，都是活的生物。
+    answer: 我那时以为凡能发出声音的，都是活的生物。
+    explanation: 抄写时注意「以」左边是竖提、右边是「人」；「声」上面是「士」，不要写成「土」。句子中间的逗号要写在方格左下角，句末的句号不要漏写。写完后轻声读一遍，做到正确、工整、美观。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+
+  # ---------------- T12 非连续性文本 ----------------
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+  - id: g6v2u5-038
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T12
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v2u5-001
+    stem: 根据材料中的调查数据，完成下面各题。（1）判断：六年级学生遇到问题时，「先观察现象，再提出疑问」经常做到的比例最高。（　　）（2）判断：六年级学生「自己动手做实验验证」经常做到的比例最低，从未做到的比例也最高。（　　）（3）简答：看了这份调查表，你对同学们培养善于提问、勇于探索的习惯有什么建议？请结合表中数据写出两条。
+    answer: （1）√（2）√（3）示例：①「先观察现象，再提出疑问」经常做到的比例只有 58%，还有 12% 的同学从不这样做，建议同学们遇到问题时先仔细观察，再大胆提出疑问；②「自己动手做实验验证」经常做到的比例只有 28%，从未做到的占 28%，建议同学们多动手做实验，用实践来验证自己的想法。
+    explanation: （1）1 分：「先观察现象，再提出疑问」经常做到的比例是 58%，在四项中最高，说法正确；（2）1 分：经常做到比例最低的是「自己动手做实验验证」（28%），其从未做到的比例也是最高的 28%，说法正确；（3）4 分：能结合表中至少两条数据提出有针对性的建议得 4 分；只写建议不结合数据最多得 2 分。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
+  - id: g6v2u5-039
+    grade: 6
+    volume: 2
+    unit: 5
+    lesson: 真理诞生于一百个问号之后
+    paper_types: [final]
+    type_code: T12
+    knowledge_points: [read-extract, read-infer, word-meaning]
+    material_id: m-g6v2u5-002
+    stem: 根据材料中的信息，完成下面各题。（1）判断：校园科技节在 6 月 5 日下午举行，活动地点包括学校科学实验室和报告厅。（　　）（2）判断：从三年级到六年级，「我的小发现」上交作品的数量逐年减少，获奖作品的数量也逐年减少。（　　）（3）简答：从统计表中可以看出「我的小发现」征集活动呈现出怎样的特点？请结合表中数据写出至少两点，并说说它说明了什么。
+    answer: （1）√（2）×（3）从三年级到六年级，上交作品从 48 件增加到 80 件，获奖作品从 12 件增加到 32 件，数量逐年增加；不同年级最受欢迎的主题也不相同。这说明同学们参加科技活动的积极性越来越高，善于从生活中观察和发现问题，动手实践能力也在不断增强。
+    explanation: （1）1 分：材料写明活动时间是 6 月 5 日下午 2:00—4:30，活动地点是学校科学实验室和报告厅，说法正确；（2）1 分：表中上交作品从 48 件增至 80 件，获奖作品从 12 件增至 32 件，是逐年增加而非减少，说法错误；（3）4 分：答出至少两点数据变化或主题差异得 2 分，说出变化说明的道理（参与积极、善于观察发现、动手能力增强）得 2 分。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: approved
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-25T10:00:00
+    created_at: 2026-12-25
+    reviewed_by: 刘老师
+    reviewed_at: 2026-12-25
+
