@@ -337,7 +337,14 @@ def test_midterm_reading_has_eight_subquestions_and_three_materials(repo, tmp_pa
         for paragraph in root.iter(f"{W}p")
     ]
     for material in reading.materials:
-        assert sum(text.count(material.body) for text in texts) == 1
+        # 材料正文按自然段逐段印出（LSYE-72：《猫（节选）》含 3 个自然段）：
+        # 每个自然段必须原样出现一次，不能合并、不能漏段或重复。
+        paragraphs = material.body.splitlines()
+        assert paragraphs, f"{material.id} 材料正文为空"
+        for paragraph in paragraphs:
+            assert sum(text.count(paragraph) for text in texts) == 1, (
+                f"材料 {material.id} 的自然段应原样出现一次：{paragraph[:20]}"
+            )
 
     # 每道阅读小题自己的作答区：2–3 行横线（F）。
     blocks = _body_blocks(root)
