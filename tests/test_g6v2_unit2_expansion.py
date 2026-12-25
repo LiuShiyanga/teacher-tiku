@@ -6,17 +6,20 @@
 覆盖 issue 里写死的口径：
 - 常规 35 道（g6v2u2-001…035）逐类命中题型配额与难度配比 9:17:9；
 - 课文覆盖：第二单元目录内 7 个课文/板块全部有题，lesson 与教材目录逐字一致；
-- `paper_types` 一律 `[midterm, final]`，全部 `draft` / `generated` 且可溯源，未审；
+- `paper_types` 一律 `[midterm, final]`，全部 `approved` / `generated` 且可溯源，
+  审定人刘老师、审定日期 2026-12-25（LSYE-76 审核回写）；
 - T13 课内阅读 1 篇 × 4 小题（g6v2u2-036..039，每题 3 分，共享 material_id）；
 - T16 习作 1 道（g6v2u2-040，30 分，answer 存评分要点与参考思路，不编范文）；
 - T7 默写 3 道，答案逐字命中第二单元固定文本库；
 - 不产出 T15（LSYE-64 校准后六下期末不排整本书阅读）；
-- 整库 validate 0 error / 0 warning；`review export --unit 2` 导出 40 行 draft。
+- 整库 validate 0 error / 0 warning；`review export --unit 2` 默认 0 行，
+  `include_approved=True` 导出 40 行已审题。
 """
 
 from __future__ import annotations
 
 from collections import Counter
+from datetime import date
 from pathlib import Path
 
 import yaml
@@ -95,21 +98,23 @@ def _reading(word: str) -> str:
     return " ".join(item[0] for item in syllables if item and item[0])
 
 
-def _assert_draft_generated(question) -> None:
+def _assert_approved_generated(question) -> None:
     assert question.paper_types == [PaperType.MIDTERM, PaperType.FINAL], (
         f"{question.id} 的 paper_types 应为 [midterm, final]"
     )
     assert question.source is QuestionSource.GENERATED
-    assert question.review_status is ReviewStatus.DRAFT, (
-        f"{question.id} 应保持 draft，不得 approve/reject"
+    assert question.review_status is ReviewStatus.APPROVED, (
+        f"{question.id} 应已回写为 approved"
     )
     assert question.generated_by is not None, f"{question.id} 缺 generated_by"
     assert question.generated_by.prompt_version == "qbank-v1"
     assert question.generated_by.model.strip(), f"{question.id} 缺模型名"
     assert question.generated_at is not None, f"{question.id} 缺 generated_at"
     assert question.created_at is not None, f"{question.id} 缺 created_at"
-    assert question.reviewed_by is None, f"{question.id} 未审，不应有 reviewed_by"
-    assert question.reviewed_at is None, f"{question.id} 未审，不应有 reviewed_at"
+    assert question.reviewed_by == "刘老师", f"{question.id} 缺审定人"
+    assert question.reviewed_at == date(2026, 12, 25), (
+        f"{question.id} 的审定日期应为 2026-12-25"
+    )
 
 
 class TestG6V2Unit2Expansion:
@@ -162,11 +167,11 @@ class TestG6V2Unit2Expansion:
                 f"{question.id} 的 lesson {question.lesson!r} 与教材目录不一致"
             )
 
-    def test_regular_and_special_questions_are_draft_generated(self, repo):
+    def test_regular_and_special_questions_are_approved_generated(self, repo):
         questions = _all_unit2(repo)
         assert len(questions) == 40
         for question in questions:
-            _assert_draft_generated(question)
+            _assert_approved_generated(question)
 
     def test_knowledge_points_are_subsets_of_each_lesson_mapping(self, repo):
         questions = _all_unit2(repo)
@@ -276,7 +281,7 @@ class TestG6V2Unit2Expansion:
                 assert marker not in question.stem and marker not in question.answer
             assert question.answer.strip(), f"{question_id} 缺答案"
             assert question.explanation.strip(), f"{question_id} 缺解析"
-            _assert_draft_generated(question)
+            _assert_approved_generated(question)
 
         covered = set().union(
             *(set(by_id[question_id].knowledge_points) for question_id in T13_IDS)
@@ -292,7 +297,7 @@ class TestG6V2Unit2Expansion:
         assert question.score == 30
         assert question.lesson == T16_LESSON
         assert question.material_id is None
-        _assert_draft_generated(question)
+        _assert_approved_generated(question)
         assert "题目" in question.stem
         assert "不少于450字" in question.stem
         for keyword in ("评分要点", "内容", "结构", "语言", "书写"):
@@ -335,12 +340,21 @@ class TestG6V2Unit2Expansion:
         ]
         assert duplicates == []
 
-    def test_review_export_unit2_has_40_draft_rows(self, tmp_path: Path):
+    def test_review_export_unit2_has_0_draft_and_40_approved_rows(self, tmp_path: Path):
         repo = load_repository(REPO_ROOT / "data")
+        draft_out = tmp_path / "review-unit2-drafts.csv"
+        drafts = export_drafts(
+            repo, draft_out, grade=6, volume=2, unit=2, include_approved=False
+        )
+        assert drafts.count == 0, f"第二单元应无待审题，实际 {drafts.count} 行"
+        assert csv_io.read_csv(draft_out) == []
+
         out = tmp_path / "review-unit2.csv"
-        outcome = export_drafts(repo, out, unit=2, include_approved=False)
+        outcome = export_drafts(
+            repo, out, grade=6, volume=2, unit=2, include_approved=True
+        )
         assert outcome.count == EXPECTED_EXPORT_ROWS, (
-            f"第二单元应有 {EXPECTED_EXPORT_ROWS} 行待审题，实际 {outcome.count}"
+            f"第二单元应有 {EXPECTED_EXPORT_ROWS} 行已审题，实际 {outcome.count}"
         )
         rows = csv_io.read_csv(out)
         assert len(rows) == EXPECTED_EXPORT_ROWS
