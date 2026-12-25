@@ -25,6 +25,7 @@ from docx.shared import Cm, Emu, Pt
 from teacher_tiku.models.paper import (
     AnswerArea,
     Paper,
+    PaperBlock,
     PaperMaterial,
     PaperSection,
     Question,
@@ -170,13 +171,16 @@ def render_paper(
     _write_seal_line(document, paper, layout)
     _write_header(document, paper, layout)
     show_part_title = paper.exam in _PART_TITLE_EXAMS
+    has_prior_content = False
     for paper_section in paper.sections:
         _write_section(
             document,
             paper_section,
             layout,
             show_part_title=show_part_title,
+            force_essay_new_page=has_prior_content,
         )
+        has_prior_content = has_prior_content or bool(paper_section.questions)
     _write_footer(document, paper, layout)
     # Word 要求正文以段落收尾；这道空段落也让「最后一题」的表格不顶到分节符。
     # 压到 1pt：表格行高改 atLeast 后最后一行更贴近页底，默认 12pt 空段落会把
@@ -581,15 +585,25 @@ def _write_section(
     layout: Layout,
     *,
     show_part_title: bool = False,
+    force_essay_new_page: bool = False,
 ) -> None:
-    """一个大题：部分标题/大题标题（加粗、固定段前段后与固定 24pt 行距）+ 指导语。"""
+    """部分标题（加粗、固定段前段后与固定 24pt 行距）+ 可选指导语 + 大题/小题。"""
+    essay_section_start = (
+        force_essay_new_page
+        and bool(paper_section.blocks)
+        and _block_has_essay(
+            paper_section, paper_section.blocks[0]
+        )
+    )
     heading = document.add_paragraph()  # type: ignore[attr-defined]
     if show_part_title:
         heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
     heading.paragraph_format.space_before = Pt(layout.section_space_before_pt)
     heading.paragraph_format.space_after = Pt(layout.section_space_after_pt)
     heading.paragraph_format.line_spacing = Pt(layout.section_line_pt)
-    heading.paragraph_format.keep_with_next = True
+    # 习作大题整块强制起新页时，部分标题不 keepNext 到下一页（避免把部分标题也拖过去后
+    # 超出 A4 版心，导致作文格与题干再次分页；分页结果由 test_seal_line 的 LO 实测覆盖）。
+    heading.paragraph_format.keep_with_next = not essay_section_start
     ooxml.add_run(
         heading,
         _section_heading_text(paper_section, show_part_title=show_part_title),
@@ -611,14 +625,117 @@ def _write_section(
             size_pt=layout.instruction_size_pt,
         )
 
-    if _is_compact(paper_section, layout):
+    if paper_section.blocks:
+        _write_blocks(
+            document,
+            paper_section,
+            layout,
+            force_essay_new_page=force_essay_new_page,
+        )
+        return
+
+    if _is_compact_questions(paper_section.questions, layout):
         _write_compact_questions(document, paper_section.questions, layout)
         return
 
-    materials_by_id = {material.id: material for material in paper_section.materials}
+    _write_section_questions(
+        document,
+        paper_section,
+        paper_section.questions,
+        layout,
+        printed_materials=set(),
+    )
+
+
+def _block_has_essay(paper_section: PaperSection, block: PaperBlock) -> bool:
+    """该大题是否含作文格题（卷式规格 §7.5：作文格必须整块起新页、题干与格同页）。"""
+    numbers = set(block.question_numbers)
+    return any(
+        question.number in numbers
+        and question.answer_area is AnswerArea.ESSAY_GRID
+        for question in paper_section.questions
+    )
+
+
+def _write_blocks(
+    document: object,
+    paper_section: PaperSection,
+    layout: Layout,
+    *,
+    force_essay_new_page: bool = False,
+) -> None:
+    """三层编号（卷式规格 §3.1）：部分标题之后逐大题输出 `一、指导语（N分）` + 小题。
+
+    材料在同部分跨大题只印一次；每个大题开始前重置「上一题有作答区」状态，
+    保证大题标题后第一题的题干段前恢复为普通 8pt（大题标题段后 3pt 由标题自身承担）。
+    含作文格的大题在已有前置内容时强制起新页：习作大题标题 + 题干 + 题目留白 + 23×20
+    作文格（§7.5）必须同页；不强制起新页时会被分页拆成「题干在前一页、格子在后一页」。
+    """
+    questions_by_number = {
+        question.number: question for question in paper_section.questions
+    }
     printed_materials: set[str] = set()
+    for block in paper_section.blocks:
+        block_questions = [questions_by_number[n] for n in block.question_numbers]
+        _write_block_heading(
+            document,
+            block,
+            layout,
+            page_break_before=force_essay_new_page
+            and _block_has_essay(paper_section, block),
+        )
+        if _is_compact_questions(block_questions, layout):
+            _write_compact_questions(document, block_questions, layout)
+            continue
+        show_score = len({question.score for question in block_questions}) > 1
+        _write_section_questions(
+            document,
+            paper_section,
+            block_questions,
+            layout,
+            printed_materials=printed_materials,
+            show_score=show_score,
+        )
+
+
+def _write_block_heading(
+    document: object,
+    block: PaperBlock,
+    layout: Layout,
+    *,
+    page_break_before: bool = False,
+) -> None:
+    """大题标题（卷式规格 §3.1 / §6）：宋体 14pt 加粗左对齐，固定 24pt，段前 6pt 段后 3pt。"""
+    heading = document.add_paragraph()  # type: ignore[attr-defined]
+    heading.paragraph_format.space_before = Pt(layout.block_space_before_pt)
+    heading.paragraph_format.space_after = Pt(layout.block_space_after_pt)
+    heading.paragraph_format.line_spacing = Pt(layout.block_line_pt)
+    heading.paragraph_format.keep_with_next = True
+    if page_break_before:
+        heading.paragraph_format.page_break_before = True
+    ooxml.add_run(
+        heading,
+        f"{block.number}、{block.instruction}（{block.score:g}分）",
+        east_asia=layout.font_title,
+        latin=layout.font_title_latin,
+        size_pt=layout.block_size_pt,
+        bold=True,
+    )
+
+
+def _write_section_questions(
+    document: object,
+    paper_section: PaperSection,
+    questions: list[Question],
+    layout: Layout,
+    *,
+    printed_materials: set[str],
+    show_score: bool = False,
+) -> None:
+    """按卷面顺序写一组小题：材料按首次引用打印一次，保持题与题/材料间距口径。"""
+    materials_by_id = {material.id: material for material in paper_section.materials}
     previous_has_area = False
-    for question in paper_section.questions:
+    for question in questions:
         material_id = question.material_id
         if material_id and material_id not in printed_materials:
             material = materials_by_id.get(material_id)
@@ -644,6 +761,7 @@ def _write_section(
             space_before_pt=_question_space_before_pt(
                 layout, previous_has_area=previous_has_area
             ),
+            show_score=show_score,
         )
         previous_has_area = question.answer_area is not AnswerArea.NONE
 
@@ -705,7 +823,7 @@ def _write_material(
 _COMPACT_AREAS = frozenset({AnswerArea.TIANZIGE, AnswerArea.PINYIN_GRID})
 
 
-def _is_compact(paper_section: PaperSection, layout: Layout) -> bool:
+def _is_compact_questions(questions: list[Question], layout: Layout) -> bool:
     """田字格 / 四线三格这类小作答区，一行放多题，避免「一行只放一题、整页空白」。
 
     带 `pinyin_hints` 的 T2 不并排：它要按「拼音 + 田字格」占满一行（一行最多 8 格），
@@ -713,9 +831,9 @@ def _is_compact(paper_section: PaperSection, layout: Layout) -> bool:
     """
     return (
         layout.compact_columns > 1
-        and len(paper_section.questions) > 1
-        and all(q.answer_area in _COMPACT_AREAS for q in paper_section.questions)
-        and not any(q.type_code == "T2" and q.pinyin_hints for q in paper_section.questions)
+        and len(questions) > 1
+        and all(q.answer_area in _COMPACT_AREAS for q in questions)
+        and not any(q.type_code == "T2" and q.pinyin_hints for q in questions)
     )
 
 
@@ -773,20 +891,29 @@ def _pinyin_syllables(stem: str) -> list[str]:
 
 
 def _write_question(
-    document: object, question: Question, layout: Layout, *, space_before_pt: float
+    document: object,
+    question: Question,
+    layout: Layout,
+    *,
+    space_before_pt: float,
+    show_score: bool = False,
 ) -> None:
     """一道小题：题号 + 题干，选项逐条成行，紧跟作答区；题干与作答区不分页（keepNext）。
 
     题干固定行距 20pt（LSYE-49）：不再继承 Normal 的 1.5 倍行距，收紧题干与本题作答区
     之间的空隙；只改题干段落，选项/材料/卷头/大题标题保持各自原参数。
+    同一大题内每题分值不同时（卷式规格 §3.2 第二种写法），在题干末尾标本题分。
     """
     paragraph = document.add_paragraph()  # type: ignore[attr-defined]
     paragraph.paragraph_format.space_before = Pt(space_before_pt)
     paragraph.paragraph_format.line_spacing = Pt(layout.question_line_pt)
     paragraph.paragraph_format.keep_with_next = True
+    stem_text = f"{question.number}. {question.stem}"
+    if show_score:
+        stem_text = f"{stem_text}（{question.score:g}分）"
     ooxml.add_run(
         paragraph,
-        f"{question.number}. {question.stem}",
+        stem_text,
         east_asia=layout.font_body,
         latin=layout.font_body_latin,
         size_pt=layout.question_size_pt,

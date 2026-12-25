@@ -6,8 +6,9 @@
 
 from __future__ import annotations
 
+from teacher_tiku.assembly.numbering import chinese_number
 from teacher_tiku.data.repository import Repository
-from teacher_tiku.models.paper import Paper, PaperMaterial, PaperSection
+from teacher_tiku.models.paper import Paper, PaperBlock, PaperMaterial, PaperSection
 from teacher_tiku.models.paper import Question as PaperQuestion
 from teacher_tiku.selection.replacement import (
     choose_replacement,
@@ -38,20 +39,24 @@ def delete_question(paper: Paper, number: int) -> Paper:
         else:
             kept = list(section.questions)
         renumbered: list[PaperQuestion] = []
+        number_map: dict[int, int] = {}
         for question in kept:
             next_number += 1
+            number_map[question.number] = next_number
             renumbered.append(question.model_copy(update={"number": next_number}))
         materials = _rebuild_materials(kept, section.materials)
+        blocks = _blocks_after_delete(section.blocks, number_map, renumbered)
         new_sections.append(
             PaperSection(
                 number=section.number,
                 title=section.title,
                 instruction=section.instruction,
                 materials=materials,
+                blocks=blocks,
                 questions=renumbered,
             )
         )
-    return _validated_paper(paper, new_sections)
+    return _validated_paper(paper, _renumber_blocks(new_sections))
 
 
 def replace_question(repo: Repository, paper: Paper, number: int) -> Paper:
@@ -99,6 +104,7 @@ def replace_question(repo: Repository, paper: Paper, number: int) -> Paper:
                     title=section.title,
                     instruction=section.instruction,
                     materials=materials,
+                    blocks=_blocks_with_rescored_questions(section.blocks, questions),
                     questions=questions,
                 )
             )
@@ -149,6 +155,79 @@ def _paper_question_from_bank(
         answer_blanks=list(bank_question.answer_blanks),
         pinyin_hints=list(bank_question.pinyin_hints),
     )
+
+
+def _blocks_after_delete(
+    blocks: list[PaperBlock],
+    number_map: dict[int, int],
+    renumbered: list[PaperQuestion],
+) -> list[PaperBlock]:
+    """删题后同步大题：小题号按重排映射更新、重算分值；整题删空的大题移除。"""
+    if not blocks:
+        return []
+    score_by_number = {question.number: question.score for question in renumbered}
+    updated: list[PaperBlock] = []
+    for block in blocks:
+        numbers = [
+            number_map[number]
+            for number in block.question_numbers
+            if number in number_map
+        ]
+        if not numbers:
+            continue
+        updated.append(
+            block.model_copy(
+                update={
+                    "question_numbers": numbers,
+                    "score": round(sum(score_by_number[n] for n in numbers), 2),
+                }
+            )
+        )
+    return updated
+
+
+def _blocks_with_rescored_questions(
+    blocks: list[PaperBlock], questions: list[PaperQuestion]
+) -> list[PaperBlock]:
+    """换题后同步大题分值（题号不变；换上的同题型/同分题仍属于原大题）。"""
+    if not blocks:
+        return []
+    score_by_number = {question.number: question.score for question in questions}
+    return [
+        block.model_copy(
+            update={
+                "score": round(
+                    sum(
+                        score_by_number[n]
+                        for n in block.question_numbers
+                        if n in score_by_number
+                    ),
+                    2,
+                )
+            }
+        )
+        for block in blocks
+    ]
+
+
+def _renumber_blocks(sections: list[PaperSection]) -> list[PaperSection]:
+    """全卷大题中文序号连续（删空一个大题后，后续大题重新从 一 起连续编号）。"""
+    if not any(section.blocks for section in sections):
+        return sections
+    counter = 0
+    result: list[PaperSection] = []
+    for section in sections:
+        if not section.blocks:
+            result.append(section)
+            continue
+        renumbered: list[PaperBlock] = []
+        for block in section.blocks:
+            counter += 1
+            renumbered.append(
+                block.model_copy(update={"number": chinese_number(counter)})
+            )
+        result.append(section.model_copy(update={"blocks": renumbered}))
+    return result
 
 
 def _rebuild_materials(

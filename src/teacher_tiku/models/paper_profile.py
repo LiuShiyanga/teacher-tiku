@@ -61,6 +61,39 @@ class ProfileItem(_StrictModel):
         return round(self.count * self.score, 2)
 
 
+class ProfileBlock(_StrictModel):
+    """一个大题（卷式规格 §3.1）：指导语 + 归入本大题的配比项题型。"""
+
+    instruction: str = Field(
+        min_length=1,
+        description="卷面大题标题的指导语（末尾句号），如「我会看拼音，写词语。」",
+    )
+    type_codes: list[str] = Field(
+        min_length=1,
+        description="归入本大题的配比项题型编码；每个配比项恰好归入一个大题",
+    )
+
+    @field_validator("instruction")
+    @classmethod
+    def _check_instruction(cls, value: str) -> str:
+        if not value.endswith("。"):
+            raise ValueError(f"大题指导语必须以句号结尾：{value!r}")
+        if len(value.rstrip("。")) > 20:
+            raise ValueError(f"大题指导语不得超过 20 个汉字：{value!r}")
+        return value
+
+    @field_validator("type_codes")
+    @classmethod
+    def _check_type_codes(cls, value: list[str]) -> list[str]:
+        for code in value:
+            if not code.startswith("T") or not code[1:].isdigit():
+                raise ValueError(f"题型编码格式非法：{code!r}，应形如 T4")
+        duplicates = sorted({code for code in value if value.count(code) > 1})
+        if duplicates:
+            raise ValueError(f"同一大题里题型编码重复：{'、'.join(duplicates)}")
+        return value
+
+
 class ProfileSection(_StrictModel):
     """试卷的一个部分（积累与运用 / 阅读 / 表达）。"""
 
@@ -68,6 +101,13 @@ class ProfileSection(_StrictModel):
     title: str = Field(min_length=1, description="卷面显示的部分名，如「积累与运用」")
     score: float = Field(gt=0, description="该部分总分")
     items: list[ProfileItem] = Field(min_length=1)
+    blocks: list[ProfileBlock] = Field(
+        default_factory=list,
+        description=(
+            "本部分的大题列表（卷式规格 §3.1）：每个 block 含指导语文案与归入它的 "
+            "type_codes；为空表示该配比不启用大题层（旧自定义配比/测试夹具兼容）"
+        ),
+    )
 
     @property
     def subtotal(self) -> float:
@@ -192,7 +232,41 @@ class PaperProfileTable(_StrictModel):
                         issues.extend(
                             _item_problems(profile, section, item, question_types)
                         )
+
+                issues.extend(_block_problems(profile, section))
         return issues
+
+
+def _block_problems(profile: PaperProfile, section: ProfileSection) -> list[str]:
+    """大题数据自洽性：为空不启用；非空时必须恰好覆盖本部分每个配比项一次。"""
+    if not section.blocks:
+        return []
+    where = f"{profile.id} / {section.title}"
+    issues: list[str] = []
+    item_codes = [item.type_code for item in section.items]
+    duplicates = sorted({code for code in item_codes if item_codes.count(code) > 1})
+    if duplicates:
+        issues.append(
+            f"{where}：同一题型的配比项重复（{'、'.join(duplicates)}），"
+            "大题无法按题型归类"
+        )
+    known = set(item_codes)
+    declared: list[str] = []
+    for block in section.blocks:
+        for code in block.type_codes:
+            if code not in known:
+                issues.append(
+                    f"{where}：大题「{block.instruction}」引用了本部分 items 里"
+                    f"没有的题型 {code}"
+                )
+            declared.append(code)
+    repeated = sorted({code for code in declared if declared.count(code) > 1})
+    if repeated:
+        issues.append(f"{where}：同一配比项被归入多个大题：{'、'.join(repeated)}")
+    missing = [code for code in item_codes if code not in declared]
+    if missing:
+        issues.append(f"{where}：以下配比项没有归入任何大题：{'、'.join(missing)}")
+    return issues
 
 
 def _item_problems(

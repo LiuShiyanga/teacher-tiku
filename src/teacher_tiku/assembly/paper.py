@@ -28,11 +28,12 @@ from pydantic import ValidationError
 from teacher_tiku.assembly.numbering import chinese_number
 from teacher_tiku.data.repository import Repository
 from teacher_tiku.models.enums import PaperType
-from teacher_tiku.models.paper import Paper, PaperMaterial, PaperSection
+from teacher_tiku.models.paper import Paper, PaperBlock, PaperMaterial, PaperSection
 from teacher_tiku.models.paper import Question as PaperQuestion
 from teacher_tiku.models.paper_profile import (
     PaperProfile,
     ProfileItem,
+    ProfileSection,
     normalize_academic_year,
 )
 from teacher_tiku.models.question import Question
@@ -158,6 +159,8 @@ def build_paper(
     used: set[str] = set()
     gaps: list[QuestionGap] = []
     picked_by_section: list[list[Question]] = []
+    # 题目 id → 配比项 type_code：`--types` 允许同分值替代题型时，大题仍按原配比项归类。
+    item_type_by_question_id: dict[str, str] = {}
 
     for section in profile.sections:
         picked_section: list[Question] = []
@@ -192,6 +195,8 @@ def build_paper(
                 )
                 continue
             used.update(question.id for question in picked)
+            for question in picked:
+                item_type_by_question_id[question.id] = item.type_code
             picked_section.extend(picked)
         # 同一篇材料的小题必须连续排（D：一题一作答区后，材料正文只印一次，
         # 若小题被随机打散，正文会插到别篇小题中间）。选题阶段已按整篇材料成组，
@@ -206,16 +211,21 @@ def build_paper(
 
     sections: list[PaperSection] = []
     number = 0
+    block_counter = 0
     for index, (profile_section, picked) in enumerate(
         zip(profile.sections, picked_by_section, strict=True), start=1
     ):
         paper_questions: list[PaperQuestion] = []
         materials: list[PaperMaterial] = []
         seen_materials: set[str] = set()
+        item_type_by_number: dict[int, str] = {}
         for bank_question in picked:
             number += 1
             spec = repo.question_types.get(bank_question.type_code)
             assert spec is not None  # _check_profile_config 已确保题型存在
+            item_type_by_number[number] = item_type_by_question_id.get(
+                bank_question.id, bank_question.type_code
+            )
             paper_questions.append(
                 PaperQuestion(
                     number=number,
@@ -236,12 +246,19 @@ def build_paper(
             if bank_question.material_id and bank_question.material_id not in seen_materials:
                 materials.append(_paper_material(repo, bank_question))
                 seen_materials.add(bank_question.material_id)
+        blocks, block_counter = _build_section_blocks(
+            profile_section,
+            item_type_by_number=item_type_by_number,
+            paper_questions=paper_questions,
+            start_index=block_counter,
+        )
         sections.append(
             PaperSection(
                 number=chinese_number(index),
                 title=profile_section.title,
                 instruction="",
                 materials=materials,
+                blocks=blocks,
                 questions=paper_questions,
             )
         )
@@ -326,6 +343,43 @@ def _material_groups(pool: list[Question]) -> list[list[Question]]:
 
 def _append_note(base: str, extra: str) -> str:
     return f"{base}；{extra}" if base else extra
+
+
+def _build_section_blocks(
+    profile_section: ProfileSection,
+    *,
+    item_type_by_number: dict[int, str],
+    paper_questions: list[PaperQuestion],
+    start_index: int,
+) -> tuple[list[PaperBlock], int]:
+    """按配比 `blocks` 生成组卷结果的大题结构：中文序号连续、分值按小题求和。
+
+    配比没有 `blocks`（旧自定义配比/测试夹具）时返回空列表，沿用原来的两层结构；
+    有 `blocks` 时每个大题的小题号顺序与卷面题序一致，由 `PaperSection` 校验兜底。
+    """
+    if not profile_section.blocks:
+        return [], start_index
+    counter = start_index
+    blocks: list[PaperBlock] = []
+    for profile_block in profile_section.blocks:
+        numbers = [
+            question.number
+            for question in paper_questions
+            if item_type_by_number.get(question.number) in profile_block.type_codes
+        ]
+        if not numbers:
+            continue
+        counter += 1
+        score_by_number = {q.number: q.score for q in paper_questions}
+        blocks.append(
+            PaperBlock(
+                number=chinese_number(counter),
+                instruction=profile_block.instruction,
+                score=round(sum(score_by_number[n] for n in numbers), 2),
+                question_numbers=numbers,
+            )
+        )
+    return blocks, counter
 
 
 def _group_by_material(questions: list[Question]) -> list[Question]:
