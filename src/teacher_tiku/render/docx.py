@@ -10,6 +10,7 @@ python-docx 与 lxml 组装 `w:*` 元素；其他业务代码只看到 `Paper` �
 from __future__ import annotations
 
 import io
+import re
 import unicodedata
 import zipfile
 from pathlib import Path
@@ -36,6 +37,9 @@ _SCORE_BOX_EXAMS = frozenset({"midterm", "final"})
 
 # 有密封线的卷型（卷式规格 §2 块 4 / §9）：期中/期末默认开；单元卷/专项卷/样例卷不排。
 _SEAL_LINE_EXAMS = frozenset({"midterm", "final"})
+
+# 有「第 X 部分」层的卷型（卷式规格 §3.1 / §11）：只有期中/期末卷设部分层。
+_PART_TITLE_EXAMS = frozenset({"midterm", "final"})
 
 # 卷头「班级：____ 姓名：____ 学号：____」的列宽（暂定）：标签 + 横线交替。
 _IDENTITY_WIDTHS_CM = (2.0, 3.2, 2.0, 3.2, 2.0, 3.2)
@@ -165,9 +169,15 @@ def render_paper(
     _configure_document(document, layout)
     _write_seal_line(document, paper, layout)
     _write_header(document, paper, layout)
+    show_part_title = paper.exam in _PART_TITLE_EXAMS
     for paper_section in paper.sections:
-        _write_section(document, paper_section, layout)
-    _write_footer(document, layout)
+        _write_section(
+            document,
+            paper_section,
+            layout,
+            show_part_title=show_part_title,
+        )
+    _write_footer(document, paper, layout)
     # Word 要求正文以段落收尾；这道空段落也让「最后一题」的表格不顶到分节符。
     # 压到 1pt：表格行高改 atLeast 后最后一行更贴近页底，默认 12pt 空段落会把
     # 末尾多挤出一张只有页眉/页脚的空白页（LSYE-41 实测）。
@@ -406,11 +416,24 @@ def _seal_line_segments(layout: Layout) -> list[tuple[str, bool]]:
     return segments
 
 
+def _subtitle_text(paper: Paper) -> str:
+    """卷头副标题（卷式规格 §2）：`（时间：90分钟　满分：100分）`。
+
+    旧 Paper JSON 与样例卷没有 `time_minutes`：不猜时间，兜底只写满分。
+    """
+    full_score = f"{paper.total_score:g}分"
+    if paper.time_minutes is None:
+        return f"（满分：{full_score}）"
+    return f"（时间：{paper.time_minutes}分钟　满分：{full_score}）"
+
+
 def _write_header(document: object, paper: Paper, layout: Layout) -> None:
-    """卷头：标题居中、年级册次与单元、班级姓名学号、样例提示。"""
+    """卷头：标题、副标题（时间/满分）、得分框、班级姓名学号、样例提示。"""
     title = document.add_paragraph()  # type: ignore[attr-defined]
     title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    title.paragraph_format.space_after = Pt(2)
+    title.paragraph_format.space_before = Pt(0)
+    title.paragraph_format.space_after = Pt(layout.title_space_after_pt)
+    title.paragraph_format.line_spacing = Pt(layout.title_line_pt)
     ooxml.add_run(
         title,
         paper.title,
@@ -422,10 +445,12 @@ def _write_header(document: object, paper: Paper, layout: Layout) -> None:
 
     subtitle = document.add_paragraph()  # type: ignore[attr-defined]
     subtitle.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    subtitle.paragraph_format.space_after = Pt(6)
+    subtitle.paragraph_format.space_before = Pt(0)
+    subtitle.paragraph_format.space_after = Pt(layout.subtitle_space_after_pt)
+    subtitle.paragraph_format.line_spacing = Pt(layout.subtitle_line_pt)
     ooxml.add_run(
         subtitle,
-        f"{paper.grade}　{paper.unit}",
+        _subtitle_text(paper),
         east_asia=layout.font_body,
         latin=layout.font_body_latin,
         size_pt=layout.subtitle_size_pt,
@@ -539,17 +564,35 @@ def _write_identity_row(document: object, layout: Layout) -> None:
         )
 
 
+def _section_heading_text(paper_section: PaperSection, *, show_part_title: bool) -> str:
+    """部分标题（卷式规格 §3.1）：期中/期末 `第一部分 积累与运用（30分）`。
+
+    单元/专项/样例卷不设「第 X 部分」层，仍按 `{number}、{title}` 起大题。
+    """
+    if not show_part_title:
+        return f"{paper_section.number}、{paper_section.title}"
+    score = round(sum(question.score for question in paper_section.questions), 2)
+    return f"第{paper_section.number}部分 {paper_section.title}（{score:g}分）"
+
+
 def _write_section(
-    document: object, paper_section: PaperSection, layout: Layout
+    document: object,
+    paper_section: PaperSection,
+    layout: Layout,
+    *,
+    show_part_title: bool = False,
 ) -> None:
-    """一个大题：序号 + 名称（加粗、固定段前段后）+ 指导语。"""
+    """一个大题：部分标题/大题标题（加粗、固定段前段后与固定 24pt 行距）+ 指导语。"""
     heading = document.add_paragraph()  # type: ignore[attr-defined]
+    if show_part_title:
+        heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
     heading.paragraph_format.space_before = Pt(layout.section_space_before_pt)
     heading.paragraph_format.space_after = Pt(layout.section_space_after_pt)
+    heading.paragraph_format.line_spacing = Pt(layout.section_line_pt)
     heading.paragraph_format.keep_with_next = True
     ooxml.add_run(
         heading,
-        f"{paper_section.number}、{paper_section.title}",
+        _section_heading_text(paper_section, show_part_title=show_part_title),
         east_asia=layout.font_title,
         latin=layout.font_title_latin,
         size_pt=layout.section_size_pt,
@@ -1248,8 +1291,15 @@ def _shrink_paragraph(paragraph: object) -> None:
         r_pr.append(element)
 
 
-def _write_footer(document: object, layout: Layout) -> None:
-    """页脚居中「第 X 页 共 Y 页」，X/Y 用 PAGE / NUMPAGES 域，重排后自动更新。"""
+def _footer_grade(grade: str) -> str:
+    """从 Paper.grade（如「六年级上册」）取页脚用的「{年级}」；取不到就原样使用。"""
+    text = grade.strip()
+    match = re.match(r"^(.+?年级)", text)
+    return match.group(1) if match else text
+
+
+def _write_footer(document: object, paper: Paper, layout: Layout) -> None:
+    """页脚居中「{年级}语文 第 X 页 （共 Y 页）」（卷式规格 §8），页码用域自动更新。"""
     page_section = document.sections[0]  # type: ignore[attr-defined]
     footer = page_section.footer
     footer.is_linked_to_previous = False
@@ -1263,8 +1313,8 @@ def _write_footer(document: object, layout: Layout) -> None:
         "latin": layout.font_pinyin_latin,
         "size_pt": layout.footer_size_pt,
     }
-    ooxml.add_run(paragraph, "第 ", **font)
+    ooxml.add_run(paragraph, f"{_footer_grade(paper.grade)}语文 第 ", **font)
     ooxml.add_field(paragraph, "PAGE", **font)
-    ooxml.add_run(paragraph, " 页 共 ", **font)
+    ooxml.add_run(paragraph, " 页 （共 ", **font)
     ooxml.add_field(paragraph, "NUMPAGES", **font)
-    ooxml.add_run(paragraph, " 页", **font)
+    ooxml.add_run(paragraph, " 页）", **font)

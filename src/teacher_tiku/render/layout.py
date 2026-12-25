@@ -1,8 +1,12 @@
 """排版参数（单位：厘米 / 磅）。
 
-全部为**暂定**值：按 `specs/001-sample-paper/spec.md` FR-006，1.5cm 田字格、2cm 页边距、
-字号只是 spike（LSYE-9）实测参数，等 `docs/卷式规格.md` 落到具体题型与真实卷式、
-并按 ADR 0001 §8.3 完成物理打印验收后再替换。改这里不影响数据结构。
+口径以 `docs/卷式规格.md` 为准：§1 页面与版心、§6 排版参数总表、§8 页脚。
+LSYE-70 按卷式规格对齐页边距/页脚距边界、主标题与副标题/部分标题/正文的字体字号
+（宋体、18/12/15/12pt）与固定行距；物理打印仍按 ADR 0001 §8.3 人工验收。
+
+注意：ADR 0001 §8.3 原写「正文/标题/拼音分别用楷体/黑体/宋体」，与卷式规格 §6
+的「宋体」口径冲突；按产品主人 2026-12-25 确认已统一为宋体，并同步 ADR 0001 §8.3
+（LSYE-70）。改这里不影响数据结构。
 """
 
 from __future__ import annotations
@@ -14,19 +18,19 @@ from dataclasses import dataclass
 class Layout:
     """一份试卷的排版参数；渲染器只读它，不读业务规则。"""
 
-    # 纸张与页边距（暂定：A4 + 2cm 四边，等 LSYE-8 卷式确认）
+    # 纸张与页边距（卷式规格 §1：A4，上 2.2 / 下 2.0 / 左右 2.0 cm；页脚距边界 1.5cm）
     page_width_cm: float = 21.0
     page_height_cm: float = 29.7
-    margin_top_cm: float = 2.0
+    margin_top_cm: float = 2.2
     margin_bottom_cm: float = 2.0
     margin_left_cm: float = 2.0
     margin_right_cm: float = 2.0
-    footer_distance_cm: float = 1.0
+    footer_distance_cm: float = 1.5
 
-    # 字号（暂定，按小学试卷可读性取整）
-    title_size_pt: float = 22.0
-    subtitle_size_pt: float = 14.0
-    section_size_pt: float = 14.0
+    # 字号（卷式规格 §6：主标题 18pt、副标题 12pt、部分标题 15pt、大题/题干 12pt）
+    title_size_pt: float = 18.0
+    subtitle_size_pt: float = 12.0
+    section_size_pt: float = 15.0
     instruction_size_pt: float = 10.5
     question_size_pt: float = 12.0
     notice_size_pt: float = 9.0
@@ -38,9 +42,15 @@ class Layout:
     # 拼音行固定行高：卷式规格 §6「拼音行不得小于 14pt」，再小会切掉声调/字身。
     pinyin_line_pt: float = 14.0
 
-    # 大段间距（暂定）
+    # 大段间距与固定行距（卷式规格 §6：主标题固定 26pt、副标题固定 22pt、
+    # 部分标题固定 24pt、段前 12pt / 段后 6pt；副标题段后 10pt）
     section_space_before_pt: float = 12.0
     section_space_after_pt: float = 6.0
+    title_line_pt: float = 26.0
+    title_space_after_pt: float = 6.0
+    subtitle_line_pt: float = 22.0
+    subtitle_space_after_pt: float = 10.0
+    section_line_pt: float = 24.0
     # LSYE-48（2026-12-15 产品主人要求）：题与题之间太挤，题干段前 3pt → 8pt、
     # 作答区段后 6pt → 8pt。作答区是表格（表格没有段落 w:after），渲染时把「作答区段后」
     # 叠加到下一题题干的 w:before 上：上一题有作答区时净间距 8 + 8 = 16pt（原实现只在
@@ -111,14 +121,15 @@ class Layout:
     seal_line_blank_chars: int = 4
     seal_line_notice: str = "密封线内不要答题"
 
-    # 中文字体：标题黑体、正文楷体、拼音宋体（ADR 0001 §8.3 第 4 条）。
+    # 中文字体（卷式规格 §6：标题/正文/拼音均为宋体；西文与数字用 Times New Roman）。
+    # ADR 0001 §8.3 已由产品主人 2026-12-25 确认并同步为同一口径（LSYE-70）。
     # `*_latin` 只影响西文/数字字形；中文必须靠 w:rFonts/@w:eastAsia，否则回退。
-    font_title: str = "黑体"
-    font_title_latin: str = "SimHei"
-    font_body: str = "楷体"
-    font_body_latin: str = "KaiTi"
+    font_title: str = "宋体"
+    font_title_latin: str = "Times New Roman"
+    font_body: str = "宋体"
+    font_body_latin: str = "Times New Roman"
     font_pinyin: str = "宋体"
-    font_pinyin_latin: str = "SimSun"
+    font_pinyin_latin: str = "Times New Roman"
 
     @property
     def content_width_cm(self) -> float:
@@ -130,5 +141,5 @@ class Layout:
         return self.page_height_cm - self.margin_top_cm - self.margin_bottom_cm
 
 
-# 默认排版参数：暂定，等物理打印验收（ADR 0001 §8.3）后定稿。
+# 默认排版参数：按 `docs/卷式规格.md` §1/§6/§8；物理打印仍由 ADR 0001 §8.3 人工验收。
 DEFAULT_LAYOUT = Layout()

@@ -182,6 +182,14 @@ class Paper(_StrictModel):
     academic_year: str = Field(
         default="", description="卷头主标题的学年，如 2025-2026；样例卷为空"
     )
+    time_minutes: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "考试时间（分钟），由组卷从配比 `time_minutes` 带出；旧 Paper JSON 与样例卷"
+            "没有该字段时为 None，卷头副标题兜底只写满分（LSYE-70）"
+        ),
+    )
     sections: list[PaperSection] = Field(min_length=1)
 
     @property

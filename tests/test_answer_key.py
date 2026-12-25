@@ -662,14 +662,18 @@ def test_answer_file_has_title_entries_order_and_no_student_only_elements(
     assert title_run is not None
     assert title_run.find(f"{W}rPr/{W}b") is not None
     title_font = title_run.find(f"{W}rPr/{W}rFonts")
-    assert title_font is not None and title_font.get(f"{W}eastAsia") == "黑体"
+    assert title_font is not None and title_font.get(f"{W}eastAsia") == "宋体", (
+        "答案文件标题复用 Layout.font_title，按卷式规格 §6 为宋体（LSYE-70）"
+    )
     answer_paragraph = _paragraph_by_text(
         root, f"第 1 题　答案：{paper.questions()[0].answer}"
     )
     answer_run = answer_paragraph.find(f"{W}r")
     assert answer_run is not None
     answer_font = answer_run.find(f"{W}rPr/{W}rFonts")
-    assert answer_font is not None and answer_font.get(f"{W}eastAsia") == "楷体"
+    assert answer_font is not None and answer_font.get(f"{W}eastAsia") == "宋体", (
+        "答案文件正文复用 Layout.font_body，按卷式规格 §6 为宋体（LSYE-70）"
+    )
     answer_size = answer_run.find(f"{W}rPr/{W}sz")
     assert answer_size is not None and answer_size.get(f"{W}val") == "24"
     answer_spacing = answer_paragraph.find(f"{W}pPr/{W}spacing")

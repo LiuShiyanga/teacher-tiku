@@ -268,17 +268,19 @@ def test_only_stem_paragraphs_are_tightened(tmp_path: Path) -> None:
     )
     assert material_body_spacing.get("lineRule") == "exact", material_body_spacing
 
-    heading = _paragraph_by_text(document, "一、积累与运用")
+    heading = _paragraph_by_text(document, "第一部分 积累与运用（6分）")
     heading_spacing = _spacing(heading)
-    assert "line" not in heading_spacing, (
-        f"大题标题不应被设题干固定行距：{heading_spacing}"
-    )
-    assert "lineRule" not in heading_spacing, heading_spacing
+    # LSYE-70：部分标题按卷式规格 §6 为固定行距 24pt（480 twips），不是题干的 20pt。
+    assert heading_spacing.get("line") == "480", heading_spacing
+    assert heading_spacing.get("lineRule") == "exact", heading_spacing
+    assert heading_spacing.get("line") != NEW_QUESTION_LINE_TWIPS, heading_spacing
 
     title = _paragraph_by_text(document, "2025-2026学年第一学期六年级语文期中试卷")
     title_spacing = _spacing(title)
-    assert "line" not in title_spacing, f"卷头标题不应被改行距：{title_spacing}"
-    assert "lineRule" not in title_spacing, title_spacing
+    # LSYE-70：主标题按卷式规格 §6 固定行距 26pt（520 twips），不是题干的 20pt。
+    assert title_spacing.get("line") == "520", title_spacing
+    assert title_spacing.get("lineRule") == "exact", title_spacing
+    assert title_spacing.get("line") != NEW_QUESTION_LINE_TWIPS, title_spacing
 
     notice = _paragraph_by_text(document, "本卷由题库自动组卷，印发前请老师校对。")
     notice_spacing = _spacing(notice)

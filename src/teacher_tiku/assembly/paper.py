@@ -244,6 +244,7 @@ def build_paper(
         seed=actual_seed,
         exam=paper_type.value,
         academic_year=year,
+        time_minutes=profile.time_minutes,
         sections=sections,
     )
     _check_result(paper, profile)
