@@ -26,7 +26,7 @@ from teacher_tiku.models.enums import PaperType
 from teacher_tiku.models.paper import AnswerArea, Paper, PaperSection, Question
 from teacher_tiku.render.docx import render_paper
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
-from tests.test_helpers import DATA_SRC
+from tests.test_helpers import DATA_SRC, REPO_ROOT
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 TWIPS_PER_CM = 566.929
@@ -119,6 +119,21 @@ def test_build_paper_carries_time_minutes_from_profile(final_docx) -> None:
     assert paper.schema_version == 1
     assert paper.time_minutes == 90
     assert paper.total_score == pytest.approx(100)
+
+
+def test_adr_section_8_3_font_wording_matches_paper_spec() -> None:
+    """产品主人确认统一字体口径（LSYE-70）：ADR 0001 §8.3 与卷式规格 §6 均为宋体。"""
+    adr = (REPO_ROOT / "docs" / "adr" / "0001-技术选型.md").read_text(encoding="utf-8")
+    normal_line = next(line for line in adr.splitlines() if "正常机器：" in line)
+    assert "宋体" in normal_line, normal_line
+    assert "Times New Roman" in normal_line, normal_line
+    assert "楷体" not in normal_line and "黑体" not in normal_line, normal_line
+
+    spec = (REPO_ROOT / "docs" / "卷式规格.md").read_text(encoding="utf-8")
+    stem_row = next(
+        line for line in spec.splitlines() if line.startswith("| 题干 / 正文 |")
+    )
+    assert "宋体" in stem_row, stem_row
 
 
 def test_header_title_and_subtitle_match_spec(final_docx) -> None:
