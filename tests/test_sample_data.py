@@ -19,12 +19,16 @@ def test_sample_bank_validates_with_zero_errors(repo):
 
 
 def test_sample_scope_is_grade6_vol1_unit7(repo):
-    """样例题库的范围是六上第七单元；第一到第四单元是铺量数据，不是样例。"""
-    questions = [question for question in repo.questions() if question.unit == 7]
+    """样例题库的范围是六上第七单元；第一到第四单元是铺量数据，六下是独立册次。"""
+    questions = [
+        question
+        for question in repo.questions()
+        if (question.grade, question.volume, question.unit) == (6, 1, 7)
+    ]
     assert questions, "样例题库是空的"
-    assert {question.grade for question in questions} == {6}
-    assert {question.volume for question in questions} == {1}
-    assert {question.unit for question in questions} == {7}
+    assert {
+        (question.grade, question.volume, question.unit) for question in questions
+    } == {(6, 1, 7)}
 
 
 def test_sample_bank_has_enough_questions_and_types(repo):
@@ -34,8 +38,16 @@ def test_sample_bank_has_enough_questions_and_types(repo):
 
 
 def test_sample_covers_approved_and_rejected_review_states(repo):
-    """LSYE-60 全量 approve 后库里已无 draft：样例题库覆盖已审与驳回两种状态。"""
-    states = {question.review_status for question in repo.questions()}
+    """样例题库（六上第七单元）覆盖已审与驳回两种状态，且不含 draft。
+
+    LSYE-60 全量 approve 后六上已无 draft；六下铺量带来的是独立的六下册次数据，
+    不应混入样例范围的断言。
+    """
+    states = {
+        question.review_status
+        for question in repo.questions()
+        if (question.grade, question.volume, question.unit) == (6, 1, 7)
+    }
     assert ReviewStatus.APPROVED in states
     assert ReviewStatus.REJECTED in states
     assert ReviewStatus.DRAFT not in states

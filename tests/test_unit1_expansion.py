@@ -159,10 +159,16 @@ class TestUnit1Expansion:
         # 显式 include_approved 才是 39 行。
         # 这条测的是「列冻结 + BOM/CRLF」，不是「还剩多少待审」。
         out = tmp_path / "out" / "review-2026-12-11-unit1.csv"
-        outcome = export_drafts(repo, out, unit=1, include_approved=True)
+        outcome = export_drafts(
+            repo, out, grade=6, volume=1, unit=1, include_approved=True
+        )
         assert outcome.count == 39
 
-        assert export_drafts(repo, tmp_path / "out" / "drafts.csv", unit=1).count == 0
+        assert (
+            export_drafts(repo, tmp_path / "out" / "drafts.csv", grade=6, volume=1, unit=1)
+            .count
+            == 0
+        )
 
         with out.open("r", encoding="utf-8-sig", newline="") as handle:
             rows = list(csv.reader(handle))

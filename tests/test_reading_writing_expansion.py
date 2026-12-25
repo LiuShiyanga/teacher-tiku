@@ -248,7 +248,9 @@ def test_review_export_carries_the_new_reading_and_essay_rows(repo, tmp_path):
     rows: list[dict[str, str]] = []
     for unit in (1, 2, 3):
         out = tmp_path / f"review-unit{unit}.csv"
-        outcome = export_drafts(repo, out, unit=unit, include_approved=True)
+        outcome = export_drafts(
+            repo, out, grade=6, volume=1, unit=unit, include_approved=True
+        )
         assert outcome.count > 0, f"第 {unit} 单元没有导出任何题"
         rows.extend(csv_io.read_csv(out))
 

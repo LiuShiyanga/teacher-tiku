@@ -288,11 +288,11 @@ def test_duplicate_row_ids_are_rejected(tmp_path, data_copy):
 
 def test_export_filters_by_unit(tmp_path, data_copy):
     out = tmp_path / "unit7.csv"
-    outcome = _export(data_copy, out, unit=7, include_approved=True)
+    outcome = _export(data_copy, out, grade=6, volume=1, unit=7, include_approved=True)
     assert outcome.count == 55, "第七单元 55 道已审题（draft 0）"
     rows = csv_io.read_csv(out)
     assert {row["单元"] for row in rows} == {"第7单元"}
-    assert _export(data_copy, tmp_path / "drafts.csv", unit=7).count == 0
+    assert _export(data_copy, tmp_path / "drafts.csv", grade=6, volume=1, unit=7).count == 0
 
 
 def test_export_on_unit_without_drafts_writes_header_only(tmp_path, data_copy):
@@ -341,7 +341,7 @@ def test_export_filters_by_grade_and_volume(tmp_path, data_copy):
 def test_export_inlines_pinyin_hints_at_stem_end(tmp_path, data_copy):
     """T2「看拼音，写词语」的题干末尾必须带出全部拼音，老师才核对得了答案。"""
     out = tmp_path / "unit7.csv"
-    _export(data_copy, out, unit=7, include_approved=True)
+    _export(data_copy, out, grade=6, volume=1, unit=7, include_approved=True)
     rows = csv_io.read_csv(out)
 
     question = load_repository(data_copy).by_id("g6v1u7-022").question
@@ -366,7 +366,7 @@ def test_pinyin_suffix_follows_period_without_extra_punctuation(data_copy):
 def test_export_keeps_stem_without_pinyin_hints_intact(tmp_path, data_copy):
     """无 pinyin_hints 的题型逐字不变（T4 等 14 列口径不动）。"""
     out = tmp_path / "unit7.csv"
-    _export(data_copy, out, unit=7, include_approved=True)
+    _export(data_copy, out, grade=6, volume=1, unit=7, include_approved=True)
     rows = csv_io.read_csv(out)
 
     question = load_repository(data_copy).by_id("g6v1u7-032").question
@@ -379,7 +379,7 @@ def test_export_keeps_stem_without_pinyin_hints_intact(tmp_path, data_copy):
 def test_export_does_not_repeat_pinyin_already_in_stem(tmp_path, data_copy):
     """T3 的语段本来就把拼音写在括号里：不重复追加，题干逐字不变。"""
     out = tmp_path / "unit7.csv"
-    _export(data_copy, out, unit=7, include_approved=True)
+    _export(data_copy, out, grade=6, volume=1, unit=7, include_approved=True)
     rows = csv_io.read_csv(out)
 
     question = load_repository(data_copy).by_id("g6v1u7-030").question
@@ -396,7 +396,7 @@ def test_apply_untouched_export_is_all_unchanged(tmp_path, data_copy):
     apply 若拿 CSV 题干去比原始 stem，这里会整批判「题干被并发改过」。
     """
     out = tmp_path / "unit7.csv"
-    outcome_export = _export(data_copy, out, unit=7, include_approved=True)
+    outcome_export = _export(data_copy, out, grade=6, volume=1, unit=7, include_approved=True)
     outcome = apply_review(load_repository(data_copy), out, reviewer="刘老师")
 
     assert outcome_export.count == 55
@@ -410,7 +410,7 @@ def test_apply_verdict_change_on_pinyin_row_succeeds(tmp_path, data_copy):
     """只改「审核结果」列：带拼音的 T2 行照常生效，不被显示口径误判成改动。"""
     out = tmp_path / "unit7.csv"
     _reopen_as_draft(data_copy, "g6v1u7-022")
-    _export(data_copy, out, unit=7)
+    _export(data_copy, out, grade=6, volume=1, unit=7)
     rows = csv_io.read_csv(out)
     _set(rows, "g6v1u7-022", 审核结果="approve")
     csv_io.write_csv(out, rows)
@@ -428,7 +428,7 @@ def test_apply_answer_change_on_row_without_pinyin_still_works(tmp_path, data_co
     """改「答案」列：既有语义不变（无拼音的行不会被新口径牵连）。"""
     out = tmp_path / "unit7.csv"
     _reopen_as_draft(data_copy, "g6v1u7-032")
-    _export(data_copy, out, unit=7)
+    _export(data_copy, out, grade=6, volume=1, unit=7)
     rows = csv_io.read_csv(out)
     _set(rows, "g6v1u7-032", 答案="B")
     csv_io.write_csv(out, rows)
@@ -445,7 +445,7 @@ def test_apply_detects_removed_pinyin_suffix_as_stem_edit(tmp_path, data_copy):
     """老师把附加的「（拼音：…）」删掉再交回：判题干被改动并指出行 id，且整体不落盘。"""
     out = tmp_path / "unit7.csv"
     _reopen_as_draft(data_copy, "g6v1u7-022", "g6v1u7-013")
-    _export(data_copy, out, unit=7)
+    _export(data_copy, out, grade=6, volume=1, unit=7)
     rows = csv_io.read_csv(out)
     edited = next(row for row in rows if row["id"] == "g6v1u7-022")
     edited["题干"] = edited["题干"].split("（拼音：")[0]
