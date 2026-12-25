@@ -153,7 +153,13 @@ def create_app(
     """
     app = Flask(__name__)
     repo = load_repository(data_dir)
-    out_root = Path(out_dir) if out_dir is not None else Path.cwd() / "out"
+    # 产物目录统一 resolve 成绝对路径：Flask `send_file` 会把相对路径拼到
+    # `app.root_path`，不 resolve 时相对 `out_dir` 的下载会找不到刚渲染的 `.docx`。
+    out_root = (
+        Path(out_dir).resolve()
+        if out_dir is not None
+        else (Path.cwd() / "out").resolve()
+    )
     today = today or date.today()
 
     # ---- 本机界面的同源校验：POST 必须是本机页面发来的 -----------------
@@ -345,7 +351,7 @@ def create_app(
             "academic_year": paper.academic_year or "—",
             "created_at": _created_at_label(out_root, paper_id),
             # 示例卷是固定样例：旧版页面硬规则要求示例预览不出现内部术语 seed；
-            # 真实组卷才展示本次 seed，方便老师「再来一套同款」时复现。
+            # 真实组卷才展示可复现的「本题组编号」（保留复现能力，页面不出现 seed）。
             "seed_display": paper.seed
             if paper.exam and paper.seed is not None
             else None,

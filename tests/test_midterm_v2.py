@@ -138,11 +138,12 @@ def test_t2_each_blank_has_pinyin_above_its_own_tianzige(repo, tmp_path: Path):
 
 
 def test_all_bank_t2_questions_render_every_blank(repo, tmp_path: Path):
-    """1–4 单元 32 道 T2 一起排：每个空都能找到拼音 + 对应田字格（A 的验收口径）。"""
+    """六上 1–4 单元 32 道 T2 一起排：每个空都能找到拼音 + 对应田字格（A 的验收口径）。"""
     t2s = [
         question
         for question in repo.questions()
-        if question.type_code == "T2"
+        if (question.grade, question.volume) == (6, 1)
+        and question.type_code == "T2"
         and question.unit in (1, 2, 3, 4)
         and question.review_status is ReviewStatus.APPROVED
     ]

@@ -1,0 +1,929 @@
+# 六年级下册第一单元题目（LSYE-67 铺量）。
+#
+# 常规 35 道（g6v2u1-001…035）：T2×8、T3×2、T4×7、T5×5、T6×4、T7×3、T8×3、
+# T9×1、T10×1、T11×1；难度 easy 9 / medium 17 / hard 9。
+# 常规 35 题课文覆盖：北京的春节 6、腊八粥 9、古诗三首 7、藏戏 8、语文园地一 3、
+# 口语交际·即兴发言 2；习作·家乡的风俗 由 T16（g6v2u1-040）覆盖。
+# T13 四道小题另挂在《北京的春节》，故该课文全单元共 10 题。
+# 卷型：第一单元在期中（1–4 单元）与期末（全册）范围，一律 [midterm, final]。
+# 特殊题：T13 课内阅读 1 篇 × 4 小题（materials/m-g6v2u1-001 + g6v2u1-036..039，
+# 每题 3 分）；T16 习作 1 道（g6v2u1-040，30 分）。按 LSYE-64 校准后的 g6v2 配比，
+# 本组不产出 T15（六下期末不排整本书阅读）。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+#   - 拼音（T2/T3）逐音节用 pypinyin 反查后写入，不手写声调；多音字走白名单。
+
+schema_version: 1
+grade: 6
+volume: 2
+unit: 1
+
+materials:
+  - id: m-g6v2u1-001
+    title: 北京的春节（节选）
+    body: |-
+      除夕真热闹。家家赶做年菜，到处是酒肉的香味。男女老少都穿起新衣，门外贴好红红的对联，屋里贴好各色的年画，哪一家都灯火通宵，不许间断，鞭炮声日夜不绝。在外边做事的人，除非万不得已，必定赶回家来，吃团圆饭，祭祖。这一夜，除了很小的孩子，没有什么人睡觉，都要守岁。
+      正月初一的光景与除夕截然不同：除夕，街上挤满了人；正月初一，铺户都上着板子，门前堆着昨夜燃放的爆竹纸皮，全城都在休息。
+      男人们午前到亲戚家、朋友家拜年。女人们在家中接待客人。城内城外有许多寺院开放，任人游览，小贩们在庙外摆摊，卖茶、食品和各种玩具。北城外的大钟寺、西城外的白云观、南城的火神庙（厂甸）是最有名的。可是，开庙最初的两三天，并不十分热闹，因为人们正忙着彼此贺年，无暇及此。到了初五初六，庙会开始风光起来，小孩子们特别热心去逛，为的是到城外看看野景，可以骑毛驴，还能买到那些新年特有的玩具。
+    source_note: 节选自统编版六年级下册第一单元《北京的春节》（老舍），仅节选除夕、正月初一两个部分，课文用字逐字照录。
+
+questions:
+  - id: g6v2u1-001
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《北京的春节》）
+    pinyin_hints: [là bā zhōu, là bā suàn, fěi cuì, bào zhú, chūn lián, wàn xiàng gēng xīn]
+    answer_blanks: [腊八粥, 腊八蒜, 翡翠, 爆竹, 春联, 万象更新]
+    answer: 腊八粥；腊八蒜；翡翠；爆竹；春联；万象更新
+    explanation: 「腊八粥」的「粥」是弓字旁加米；「腊八蒜」的「蒜」是草字头；「翡翠」两个字都是羽字头，读 fěi cuì；「万象更新」的「更」读 gēng，是改变、更换的意思。注意「爆竹」的「爆」是火字旁，不要写成「暴」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-002
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的写法）
+    pinyin_hints: [chū xún, jì zào, sǎo fáng, shǒu suì, bài nián, guàng miào huì]
+    answer_blanks: [初旬, 祭灶, 扫房, 守岁, 拜年, 逛庙会]
+    answer: 初旬；祭灶；扫房；守岁；拜年；逛庙会
+    explanation: 「初旬」的「旬」是包字头里一个「日」，表示十天；「祭灶」的「灶」是火字旁；「扫房」的「扫」是提手旁；「守岁」的「守」是宝盖头；「逛庙会」的「逛」是走之底，注意不要写成「狂」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-003
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《腊八粥》）
+    pinyin_hints: [nóng chóu, tàn qì, pàn wàng, fèi téng, kě kào, jīng yì]
+    answer_blanks: [浓稠, 叹气, 盼望, 沸腾, 可靠, 惊异]
+    answer: 浓稠；叹气；盼望；沸腾；可靠；惊异
+    explanation: 「浓稠」的「稠」是禾字旁，读 chóu；「叹气」的「叹」是口字旁；「沸腾」两个字都是三点水，「沸」读 fèi；「惊异」的「异」是「巳」不是「己」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-004
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，都是腊八粥里的食材）
+    pinyin_hints: [là ròu, nuò mǐ, hóng táng, chì dòu, huā shēng, xiǎo mǐ]
+    answer_blanks: [腊肉, 糯米, 红糖, 赤豆, 花生, 小米]
+    answer: 腊肉；糯米；红糖；赤豆；花生；小米
+    explanation: 「腊肉」的「腊」是月字旁；「糯米」的「糯」是米字旁，读 nuò；「红糖」的「糖」是米字旁；「赤豆」的「赤」上面是「土」；「花生」的「生」不要写成「升」。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-005
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《古诗三首》）
+    pinyin_hints: [hán shí, yù liǔ, là zhú, wǔ hóu, tiáo tiáo, jī zhù]
+    answer_blanks: [寒食, 御柳, 蜡烛, 五侯, 迢迢, 机杼]
+    answer: 寒食；御柳；蜡烛；五侯；迢迢；机杼
+    explanation: 「寒食」是节令名；「御柳」的「御」读 yù，指皇城中的柳树；「五侯」的「侯」不要写成「候」；「迢迢」两个字都是走之底，读 tiáo tiáo；「机杼」的「杼」是木字旁，读 zhù，指织布机上的梭子。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-006
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的偏旁）
+    pinyin_hints: [qì tì, sù shǒu, qī yā, guì huā, lěng lù, qiū sī]
+    answer_blanks: [泣涕, 素手, 栖鸦, 桂花, 冷露, 秋思]
+    answer: 泣涕；素手；栖鸦；桂花；冷露；秋思
+    explanation: 「泣涕」的「涕」是三点水，读 tì，指眼泪；「素手」的「素」是白字头；「栖鸦」的「栖」是木字旁，指鸟停在树上；「冷露」的「露」是雨字头；「秋思」的「思」是心字底。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-007
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《藏戏》）
+    pinyin_hints: [zhāo lái, tūn shì, yǎn yì, xióng hún, kuàng yě, kāi shān bí zǔ]
+    answer_blanks: [招徕, 吞噬, 演绎, 雄浑, 旷野, 开山鼻祖]
+    answer: 招徕；吞噬；演绎；雄浑；旷野；开山鼻祖
+    explanation: 「招徕」的「徕」是双人旁，指招揽；「吞噬」的「噬」是口字旁，读 shì；「演绎」的「绎」是绞丝旁；「雄浑」的「浑」是三点水；「开山鼻祖」的「祖」是示字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-008
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的写法）
+    pinyin_hints: [miàn jù, wǔ tái, bèi jǐng, chuán qí, jī liú, guān zhòng]
+    answer_blanks: [面具, 舞台, 背景, 传奇, 激流, 观众]
+    answer: 面具；舞台；背景；传奇；激流；观众
+    explanation: 「面具」的「具」里面是三横；「舞台」的「舞」下面是「舛」；「背景」的「景」上面是「日」；「传奇」的「传」是单人旁；「激流」的「激」是三点水。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-009
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。腊八这天，八儿（pàn wàng）着喝腊八粥。锅里的粥（nóng chóu）得像糊涂一样，栗子、饭豆都胀大了。八儿看得（jīng yì）极了，不住地咽着口水。
+    pinyin_hints: [pàn wàng, nóng chóu, jīng yì]
+    answer_blanks: [盼望, 浓稠, 惊异]
+    answer: 盼望；浓稠；惊异
+    explanation: 「盼望」的「盼」是目字旁，表示殷切地希望；「浓稠」的「稠」是禾字旁，形容液体很浓；「惊异」的「异」表示奇怪、意外。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-010
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。藏戏的面具运用象征、夸张的手法，使人物形象更加鲜明。艺人们（yǎn yì）藏戏时，只需要一鼓、一钹伴奏。雪山江河作（bèi jǐng），草原大地作舞台，一出戏往往要（lián xù）演上三五天。
+    pinyin_hints: [yǎn yì, bèi jǐng, lián xù]
+    answer_blanks: [演绎, 背景, 连续]
+    answer: 演绎；背景；连续
+    explanation: 「演绎」的「绎」是绞丝旁；「背景」的「景」上面是「日」，下面是「京」；「连续」的「续」是绞丝旁，表示一个接一个。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-011
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《北京的春节》中，作者详写的是（　　）。
+    options:
+      - 腊八、除夕、正月初一、元宵节这几个日子
+      - 从腊月初旬到正月十九的每一天
+      - 孩子们买杂拌儿和爆竹的经过
+      - 北京人逛庙会时赛骆驼的场面
+    answer: A
+    explanation: 课文按时间顺序写北京过春节的习俗，详写腊八、除夕、正月初一和元宵节四个日子，其他内容略写或一笔带过。B 项错在「每一天」，C、D 两项都是文中的略写内容。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-012
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《腊八粥》中，八儿「喜得快要发疯了」，主要是因为（　　）。
+    options: [天气特别炎热，他盼着早点下雨, 马上就能吃到盼望已久的腊八粥, 妈妈答应给他买一件新衣服, 家里的栗子比往年多了许多]
+    answer: B
+    explanation: 八儿从早上就盼着喝腊八粥，看到锅里叹气似的沸腾着的粥，想到马上就能吃上，所以「喜得快要发疯了」。A、C、D 三项都与课文内容不符。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-013
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 《寒食》中「日暮汉宫传蜡烛，轻烟散入五侯家」描写的情景是（　　）。
+    options:
+      - 皇宫里夜夜灯火通明
+      - 百姓在寒食节夜晚祭祖
+      - 寒食节禁火，傍晚宫中赐火给权贵之家
+      - 春天皇宫里烧纸钱的习俗
+    answer: C
+    explanation: 寒食节有禁火的习俗，傍晚时皇宫把蜡烛赐给权贵之家，轻烟飘进五侯府第。这两句诗写的是宫中赐火的情景，不是皇宫日常照明，也不是百姓祭祖。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-014
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, read-infer]
+    stem: 《迢迢牵牛星》中「盈盈一水间，脉脉不得语」表达的是（　　）。
+    options:
+      - 银河两岸风景十分优美
+      - 织女在河边快乐地唱歌
+      - 牛郎在河边焦急地等船
+      - 牛郎织女隔着银河相望，却不能说一句话，表现相思之苦
+    answer: D
+    explanation: 「盈盈」写银河清澈，「脉脉」写含情相视；牛郎织女只隔一条银河，却只能相望而不能说话。诗句表达的是相思而不能相聚的痛苦，不是写景或欢喜。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-015
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract, word-meaning]
+    stem: 《藏戏》中，藏戏面具用不同的颜色象征人物的性格。其中，红色面具代表（　　）。
+    options: [威严, 柔顺, 纯洁善良, 吉祥]
+    answer: A
+    explanation: 课文写藏戏面具的颜色有象征意义：红色代表威严，绿色代表柔顺，白色代表纯洁善良，黄色代表吉祥。所以红色面具对应的是威严。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-016
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 语文园地一
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [wenyan-recite, word-meaning]
+    stem: 《长歌行》中「少壮不努力，老大徒伤悲」告诉我们（　　）。
+    options:
+      - 年轻时不用着急，老了再学也不迟
+      - 要趁年轻努力学习，珍惜时间
+      - 只有年老时才会感到悲伤
+      - 春天播种，秋天自然会有收获
+    answer: B
+    explanation: 这两句诗的意思是：年轻力壮时不努力学习，到了年老时只能白白地悲伤。它劝告人们要珍惜青春、及时努力，并不是说老了再学也不迟。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-017
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 口语交际·即兴发言
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 班级举行读书节活动，你被临时请上台作即兴发言。下列做法最恰当的一项是（　　）。
+    options:
+      - 想到哪儿说到哪儿，越随意越好
+      - 照着稿子一字一句地念完
+      - 先快速想好要说的中心，再说清条理，语气自然
+      - 只和前排熟悉的两三个同学说话
+    answer: C
+    explanation: 即兴发言没有充分准备时间，要先迅速确定中心，围绕中心有条理地说，并注意场合和对象。随意说、照稿念、只对少数人说都不符合即兴发言的要求。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-018
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「翡翠」中「翡」的读音是（　　）。
+    options: [fēi, fèi, fú, fěi]
+    answer: D
+    explanation: 「翡」读 fěi，是上声；「翡翠」指一种绿色的玉，课文中用来形容腊八蒜泡好后的颜色。不要读成一声 fēi 或去声 fèi。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-019
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「浓稠」中「稠」的读音是（　　）。
+    options: [chóu, zhōu, chōu, zhóu]
+    answer: A
+    explanation: 「稠」读 chóu，二声，是禾字旁，形容液体很浓；不要读成「粥」的 zhōu，也不要读成 chōu。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-020
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「搅和」中「搅」的读音是（　　）。
+    options: [jiāo, jiǎo, jiào, rǎo]
+    answer: B
+    explanation: 「搅」读 jiǎo，三声，是提手旁，表示搅拌；不要读成一声 jiāo 或四声 jiào，也不要与「扰」的 rǎo 混淆。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-021
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「藏戏」中「藏」的读音是（　　）。
+    options: [cáng, zāng, zàng, càng]
+    answer: C
+    explanation: 「藏戏」是藏族的戏曲，这里的「藏」是民族名，读 zàng；表示躲藏、隐藏时读 cáng。多音字要根据词语的意思来确定读音。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-022
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「御柳」中「御」的读音是（　　）。
+    options: [yǔ, yú, yè, yù]
+    answer: D
+    explanation: 「御」读 yù，四声，是「御柳」的「御」，指与皇帝有关的。不要读成三声 yǔ，也不要与「语」的读音混淆。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-023
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 选词填空：万象更新　焕然一新。新年到了，家家户户贴春联、穿新衣，到处显出（　　）的气象。
+    answer: 万象更新
+    explanation: 「万象更新」指一切事物或景象都变得面目一新，多形容新春景象；「焕然一新」多形容面貌、环境等改变了样子。句中说「显出……的气象」，用「万象更新」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-024
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：浓稠　浓厚。锅里的腊八粥煮得又（　　）又香甜，八儿看得直咽口水。
+    answer: 浓稠
+    explanation: 「浓稠」形容液体很稠，与「粥」搭配；「浓厚」多形容烟雾、云层、气氛、兴趣等，不能形容粥的稠度。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-025
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 选词填空：肃然起敬　心惊胆战。看到藏戏艺人别无所求、一心为观众演戏的情景，人们不禁（　　）。
+    answer: 肃然起敬
+    explanation: 「肃然起敬」指产生恭敬、钦佩的感情；「心惊胆战」形容非常害怕。句中说人们对藏戏艺人心生敬意，用「肃然起敬」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-026
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 语文园地一
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：珍惜　爱惜。我们要（　　）时间，趁年轻努力学习。
+    answer: 珍惜
+    explanation: 「珍惜」多用于时间、友谊、机会等抽象事物；「爱惜」多用于具体物品，如爱惜粮食、爱惜公物。「时间」应与「珍惜」搭配。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-027
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：春城无处不飞花，　　　　。（《寒食》）
+    answer: 寒食东风御柳斜
+    explanation: 这两句出自韩翃《寒食》：春城无处不飞花，寒食东风御柳斜。写暮春时节长安城内落花飞舞、柳枝随风倾斜的景象。默写时注意「御」不要写成「卸」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-028
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：今夜月明人尽望，　　　　。（《十五夜望月》）
+    answer: 不知秋思落谁家
+    explanation: 这两句出自王建《十五夜望月》：今夜月明人尽望，不知秋思落谁家。写中秋之夜人们都在望月，不知这浓浓的秋思会落到谁家。默写时注意「谁」不要写成「准」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-029
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 语文园地一
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：少壮不努力，　　　　！（《长歌行》）
+    answer: 老大徒伤悲
+    explanation: 这两句出自语文园地一「日积月累」《长歌行》：少壮不努力，老大徒伤悲！劝人珍惜青春、及早努力。默写时注意「徒」不要写成「徙」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-030
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为转述句：妈妈对我说：「春节前我要把春联贴好，还要大扫除一次。」
+    answer: 妈妈对我说，春节前她要把春联贴好，还要大扫除一次。
+    explanation: 改转述句要改动三处：去掉冒号和引号，用逗号衔接；把第一人称「我」改成第三人称「她」；句末引号内的句号保留在句末。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-031
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 按要求缩句：八儿眼巴巴地看着锅里叹气似的沸腾着的腊八粥。
+    answer: 八儿看着腊八粥。
+    explanation: 缩句要保留主干、删去修饰：「眼巴巴地」是修饰「看着」的状语，「锅里叹气似的沸腾着的」是修饰「腊八粥」的定语，删去后剩下「八儿看着腊八粥」。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-032
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为被字句：咆哮的江水吞噬了许多涉水过江的百姓。
+    answer: 许多涉水过江的百姓被咆哮的江水吞噬了。
+    explanation: 改被字句要把接受动作的「许多涉水过江的百姓」提到前面，用「被」引出动作的发出者「咆哮的江水」，原句的「了」保留在句末。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-033
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 腊八粥
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：妈妈用勺子不停地搅和着锅里的腊八粥，生怕它不糊了。
+    answer: 妈妈用勺子不停地搅和着锅里的腊八粥，生怕它糊了。
+    explanation: 病因是否定不当：「生怕」本身表示担心出现不好的结果，后面再说「不糊」意思就反了，应删去「不」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-034
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 藏戏
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：藏戏的开山鼻组唐东杰布许下宏愿，发誓架桥，为民造福。演出时，艺人们别无所求，只要一鼓一钵伴奏；观众们从四面八方蜂涌而来，看得津律有味。
+    answer_blanks: [祖, 钹, 拥, 津]
+    answer: 祖；钹；拥；津
+    explanation: 「鼻组」应为「鼻祖」，祖是示字旁；「一钵」应为「一钹」，钹是金字旁，指一种打击乐器；「蜂涌」应为「蜂拥」，拥是提手旁；「津律有味」应为「津津有味」，两个字都是三点水。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-035
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 口语交际·即兴发言
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 学校正在举行「我最喜欢的一本课外书」读书交流会，主持人临时请你上台作即兴发言，向大家推荐一本书。请你说一段话，要求：①说清书名和推荐理由；②用上一个成语；③语气自然，不少于两句话。
+    answer: 大家好！我向大家推荐《鲁滨逊漂流记》。鲁滨逊流落荒岛后没有放弃，而是靠自己的双手顽强地生活了二十多年，这种坚持不懈的精神深深打动了我。希望大家也来读一读这本书，相信你一定会有所收获！
+    explanation: 评分要点：①有称呼，语气自然；②说清书名和推荐理由；③用上一个成语（如「坚持不懈」「自强不息」）；④语言连贯，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-036
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract]
+    material_id: m-g6v2u1-001
+    stem: 除夕这天，北京人要做哪些事？请根据节选内容写出至少三件。
+    answer: 赶做年菜、穿新衣、贴对联和年画、灯火通宵、放鞭炮、吃团圆饭、祭祖、守岁等，写出其中三件即可。
+    explanation: 本题考查提取信息：能从节选中找出除夕的习俗，写出三件即可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-037
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract, read-infer]
+    material_id: m-g6v2u1-001
+    stem: 用简洁的语言概括节选的主要内容。
+    answer: 写北京除夕的热闹景象和正月初一全城休息、人们拜年逛庙会的情形。
+    explanation: 本题考查概括：答出「除夕热闹」和「正月初一休息、拜年、逛庙会」两个要点即可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-038
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [word-meaning, read-infer]
+    material_id: m-g6v2u1-001
+    stem: 「正月初一的光景与除夕截然不同」中的「光景」是什么意思？正月初一与除夕「截然不同」表现在哪里？
+    answer: 「光景」是情景、样子的意思。除夕街上挤满了人，热闹非凡；正月初一铺户都上着板子，门前堆着爆竹纸皮，全城都在休息。
+    explanation: 本题考查词句理解：答出「光景」是情景、样子的意思，再结合正月初一铺户上板、全城休息作答，可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-039
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 北京的春节
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-infer]
+    material_id: m-g6v2u1-001
+    stem: 「在外边做事的人，除非万不得已，必定赶回家来，吃团圆饭，祭祖。」从这句话中你体会到人们怎样的情感？
+    answer: 体会到人们看重春节团圆、重视亲情和祭祖的传统，无论离家多远都想回家与家人团聚。
+    explanation: 本题考查推断体会：答出看重团圆、重视亲情和祭祖等要点，可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u1-040
+    grade: 6
+    volume: 2
+    unit: 1
+    lesson: 习作·家乡的风俗
+    paper_types: [midterm, final]
+    type_code: T16
+    knowledge_points: [writing-narrative]
+    stem: 题目：家乡的风俗。要求：①介绍一种你家乡过年的风俗（如贴春联、包饺子、逛庙会、舞龙灯等），写清这种风俗的特点；②把风俗的来历或活动过程写清楚，重点部分写具体；③写出自己的感受和看法；④语句通顺，条理清楚，不少于450字；⑤文中不要出现真实的校名和人名。
+    answer: 参考思路：先交代家乡的某种风俗及它的特点，再按顺序写清风俗的来历或活动过程，重点场面详写，最后写出自己的感受和看法。评分要点（共30分）：内容12分——风俗特点鲜明，来历或过程清楚，重点突出，有具体场景和细节，感受真实；结构8分——顺序清楚，详略得当，分段合理，首尾呼应；语言7分——语句通顺，用词准确，标点正确，能运用动作、语言、场面等描写；书写3分——字迹工整，卷面整洁，题目居中，段落清楚。
+    explanation: 本题为习作题，没有唯一答案。评分按内容、结构、语言、书写四部分综合评定；参考思路只作阅卷提示，不要求学生照搬。
+    difficulty: medium
+    score: 30
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24

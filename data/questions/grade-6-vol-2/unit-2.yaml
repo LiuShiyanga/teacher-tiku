@@ -1,0 +1,936 @@
+# 六年级下册第二单元题目（LSYE-67 铺量）。
+#
+# 常规 35 道（g6v2u2-001…035）：T2×8、T3×2、T4×7、T5×5、T6×4、T7×3、T8×3、
+# T9×1、T10×1、T11×1；难度 easy 9 / medium 17 / hard 9。
+# 常规 35 题课文覆盖：鲁滨逊漂流记（节选）10、骑鹅旅行记（节选）6、
+# 汤姆·索亚历险记（节选）10、口语交际·同读一本书 2、语文园地二 6、
+# 快乐读书吧·漫步世界名著花园 1；习作·写作品梗概 由 T16（g6v2u2-040）覆盖。
+# T13 四道小题另挂在《鲁滨逊漂流记（节选）》，故该课文全单元共 14 题。
+# 卷型：第二单元在期中（1–4 单元）与期末（全册）范围，一律 [midterm, final]。
+# 特殊题：T13 课内阅读 1 篇 × 4 小题（materials/m-g6v2u2-001 + g6v2u2-036..039，
+# 每题 3 分）；T16 习作 1 道（g6v2u2-040，30 分）。按 LSYE-64 校准后的 g6v2 配比，
+# 本组不产出 T15（六下期末不排整本书阅读）。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]` 或块状 `- ` 都行；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+#   - 拼音（T2/T3）逐音节用 pypinyin 反查后写入，不手写声调；多音字走白名单。
+
+schema_version: 1
+grade: 6
+volume: 2
+unit: 2
+
+materials:
+  - id: m-g6v2u2-001
+    title: 鲁滨逊漂流记（节选）
+    body: |-
+      我现在开始认真考虑我的处境。我一一记下我经历的事情，并不是想把自身的遭遇传给后人看，而是要把一直萦系在我心头、不断折磨着我的想法吐露出来。我的理智现在已经逐渐能够控制我的沮丧心情，我开始尽可能地安慰自己，把我遇到的凶险和幸运作个对比，使自己能够心平气和。我按照商业簿记中借方和贷方的格式，如实记录了我所遇到的幸与不幸：
+      坏处：我被抛弃在一座可怕的荒岛上，没有重见天日的希望。我被单独剔出来，与世隔绝，受尽苦难。我被从人类中分离出来，成为一个孤独的人。我没有衣服穿。我没有任何防御力量或者手段来抵抗人或野兽的侵袭。没有人可以同我说话，或者宽慰我。
+      好处：但是我还活着，没有像我的伙伴们一样被淹死。但是，我也免于死亡，而船上其他人员都已丧命。但是，我在这片荒芜的土地上既没有挨饿，也没有奄奄待毙。但是，我身处热带，即使有衣服也不用穿。但是，在这里我看不见会伤害我的野兽，在非洲海岸上，我却看见过。要是我的船在那儿倾覆，该怎么办呢？但是，船漂到了离岸很近的地方，我取出了很多必需品，有些甚至够我用一辈子。
+      总的说来，这是世界上少有的叫人受尽折磨的处境，但是其中也有一些值得宽慰的东西。这场世界上苦难最深重的经历告诉世人：在困境中，我们可以把好处和坏处对照起来看，并且从中找到一些东西来宽慰自己。
+      现在，我对自己的处境稍稍有了一点儿焉知非福的想法，我不再远眺大海，一心想看到船的踪影了。我着手调整我的生活方式，尽我所能把一切安排得舒舒服服。
+    source_note: 节选自统编版六年级下册第二单元《鲁滨逊漂流记（节选）》（笛福），仅节选鲁滨逊列「坏处与好处」对照表及结尾部分，课文用字逐字照录。
+
+questions:
+  - id: g6v2u2-001
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《鲁滨逊漂流记（节选）》）
+    pinyin_hints: [huāng dǎo, mù fá, zhàng péng, qī liáng, ān wèi, kǒng jù]
+    answer_blanks: [荒岛, 木筏, 帐篷, 凄凉, 安慰, 恐惧]
+    answer: 荒岛；木筏；帐篷；凄凉；安慰；恐惧
+    explanation: 「荒岛」的「荒」是草字头；「木筏」的「筏」是竹字头，读 fá；「帐篷」的「篷」是竹字头；「凄凉」的「凄」是两点水；「安慰」的「慰」是心字底；「恐惧」的「惧」是竖心旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-002
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的写法）
+    pinyin_hints: [háng hǎi, mào xiǎn, wèi jù, dǎo méi, liú luò, huāng wú]
+    answer_blanks: [航海, 冒险, 畏惧, 倒霉, 流落, 荒芜]
+    answer: 航海；冒险；畏惧；倒霉；流落；荒芜
+    explanation: 「航海」的「航」是舟字旁；「冒险」的「险」是双耳旁；「畏惧」的「惧」是竖心旁；「倒霉」的「霉」是雨字头；「荒芜」的「芜」是草字头，指田地长满野草。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-003
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的偏旁）
+    pinyin_hints: [shā tān, shí wù, yě shòu, hǎi shuǐ, fēng bào, zhù suǒ]
+    answer_blanks: [沙滩, 食物, 野兽, 海水, 风暴, 住所]
+    answer: 沙滩；食物；野兽；海水；风暴；住所
+    explanation: 「沙滩」两个字都是三点水；「食物」的「食」下面是「良」的变形；「野兽」的「兽」上面是两点一横；「风暴」的「暴」下面是「氺」，不要写成「水」；「住所」的「所」是户字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-004
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《骑鹅旅行记（节选）》）
+    pinyin_hints: [nán hái, yàn qún, bái é, chì bǎng, jīng líng, nóng chǎng]
+    answer_blanks: [男孩, 雁群, 白鹅, 翅膀, 精灵, 农场]
+    answer: 男孩；雁群；白鹅；翅膀；精灵；农场
+    explanation: 「男孩」的「孩」是子字旁；「雁群」的「雁」是厂字头；「白鹅」的「鹅」是鸟字旁；「翅膀」两个字都是羽字旁；「精灵」的「精」是米字旁；「农场」的「场」是土字旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-005
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的写法）
+    pinyin_hints: [tiáo pí, dǎo dàn, liǎn jiá, zhǎ yǎn, zhēng zhá, jīng huāng]
+    answer_blanks: [调皮, 捣蛋, 脸颊, 眨眼, 挣扎, 惊慌]
+    answer: 调皮；捣蛋；脸颊；眨眼；挣扎；惊慌
+    explanation: 「调皮」的「调」是言字旁；「捣蛋」的「捣」是提手旁；「脸颊」的「颊」是页字旁，读 jiá；「眨眼」的「眨」是目字旁；「挣扎」的「挣」是提手旁，读 zhēng；「惊慌」的「慌」是竖心旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-006
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《汤姆·索亚历险记（节选）》）
+    pinyin_hints: [jīng xiǎn, shān dòng, mí lù, là zhú, chū kǒu, tàn xiǎn]
+    answer_blanks: [惊险, 山洞, 迷路, 蜡烛, 出口, 探险]
+    answer: 惊险；山洞；迷路；蜡烛；出口；探险
+    explanation: 「惊险」的「惊」是竖心旁；「山洞」的「洞」是三点水；「迷路」的「迷」是走之底；「蜡烛」两个字都是虫字旁；「探险」的「险」是双耳旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-007
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，注意易错字的偏旁）
+    pinyin_hints: [qí dǎo, mō suǒ, tàn wàng, qīng sù, bēi shāng, xīng fèn]
+    answer_blanks: [祈祷, 摸索, 探望, 倾诉, 悲伤, 兴奋]
+    answer: 祈祷；摸索；探望；倾诉；悲伤；兴奋
+    explanation: 「祈祷」的「祷」是示字旁，读 dǎo；「摸索」的「摸」是提手旁；「探望」的「探」是提手旁；「倾诉」的「倾」是单人旁；「悲伤」的「悲」是心字底；「兴奋」的「奋」是大字头。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-008
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，都是课文中的常用词）
+    pinyin_hints: [huǒ bàn, yè wǎn, yán shí, tōng dào, fā xiàn, huān hū]
+    answer_blanks: [伙伴, 夜晚, 岩石, 通道, 发现, 欢呼]
+    answer: 伙伴；夜晚；岩石；通道；发现；欢呼
+    explanation: 「伙伴」的「伴」是单人旁；「夜晚」的「夜」下面是「夕」的变形；「岩石」的「岩」是山字头；「通道」的「道」是走之底；「发现」的「现」是王字旁；「欢呼」的「呼」是口字旁。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-009
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。流落荒岛后，鲁滨逊的心情一度十分（jǔ sàng）。但他很快（tiáo zhěng）心态，把好处和坏处对照起来看，不再（jù pà）眼前的困境。
+    pinyin_hints: [jǔ sàng, tiáo zhěng, jù pà]
+    answer_blanks: [沮丧, 调整, 惧怕]
+    answer: 沮丧；调整；惧怕
+    explanation: 「沮丧」的「沮」是三点水，「丧」上面是「十」；「调整」的「整」是上下结构；「惧怕」的「惧」是竖心旁，表示害怕。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-010
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。山洞里一片漆黑，汤姆和贝琪迷失了方向。他们举着蜡烛四处（mō suǒ），却找不到出口。面对（jué wàng），汤姆没有放弃，而是不断（gǔ lì）自己坚持下去。
+    pinyin_hints: [mō suǒ, jué wàng, gǔ lì]
+    answer_blanks: [摸索, 绝望, 鼓励]
+    answer: 摸索；绝望；鼓励
+    explanation: 「摸索」的「索」上面是「十」，下面是「糸」；「绝望」的「绝」是绞丝旁；「鼓励」的「励」是力字旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-011
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract]
+    stem: 《鲁滨逊漂流记（节选）》中，鲁滨逊把遇到的幸与不幸记录下来，他采用的格式是（　　）。
+    options: [商业簿记中借方和贷方的格式, 按时间先后的日记格式, 给朋友写信的格式, 分条列举的说明书格式]
+    answer: A
+    explanation: 节选中明确写到，鲁滨逊「按照商业簿记中借方和贷方的格式」，把自己的幸与不幸如实记录下来。这不是日记、书信或说明书格式。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-012
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 鲁滨逊把流落荒岛的「坏处」与「好处」对照起来看，这样做的目的是（　　）。
+    options:
+      - 向别人炫耀自己的记性好
+      - 使自己心平气和，在困境中找到宽慰和活下去的勇气
+      - 计算自己还能在岛上生活多少天
+      - 记录船上物品的清单
+    answer: B
+    explanation: 鲁滨逊用理智控制沮丧心情，把坏处和好处对照起来看，是为了安慰自己、心平气和地面对现实，从绝境中看到希望。文中没有炫耀、算日子或列物品清单的意思。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-013
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《骑鹅旅行记（节选）》中，尼尔斯骑上白鹅飞上天空，是因为（　　）。
+    options:
+      - 他想离家出走，再也不回来
+      - 他想去找小精灵把自己变大
+      - 他为了阻止白鹅飞走，情急之下抱住了鹅的脖子
+      - 白鹅主动带他去找食物
+    answer: C
+    explanation: 尼尔斯看到家鹅要跟着大雁飞走，心里着急，为了阻止它飞走就抱住了鹅的脖子，结果被带上了天空。他并不是想离家出走或去找小精灵。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-014
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《汤姆·索亚历险记（节选）》中，汤姆和贝琪在山洞里迷路后，汤姆最可贵的一点是（　　）。
+    options:
+      - 一个人偷偷先跑出山洞
+      - 坐在原地大哭不止
+      - 责怪贝琪带错了路
+      - 不放弃希望，一边安慰贝琪一边摸索出口
+    answer: D
+    explanation: 山洞里漆黑一片，贝琪十分害怕，汤姆没有放弃，而是安慰贝琪、鼓励她一起寻找出口，表现了汤姆勇敢、有担当的一面。A、B、C 三项都不符合课文内容。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-015
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 《汤姆·索亚历险记（节选）》中，汤姆和贝琪从山洞回来时，镇上的人们（　　）。
+    options:
+      - 以为他们已经遇难，见到他们回来又惊又喜
+      - 正在山洞里寻找他们
+      - 已经忘记了他们
+      - 责怪他们不该去冒险
+    answer: A
+    explanation: 汤姆和贝琪在山洞里迷失了好几天，镇上的人以为他们已经遇难，正在为他们伤心；看到他们平安回来，人们又惊又喜。这体现了小镇居民对他们的关心。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-016
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, wenyan-recite]
+    stem: 《语文园地二》「日积月累」中，「听君一席话，胜读十年书」的意思最接近（　　）。
+    options:
+      - 听别人说一句话，就能代替读十年书
+      - 与有见识的人交谈，能让人获得很大的启发和收获
+      - 只要多听别人说话，就不需要自己读书
+      - 读十年书比听一句话更有用
+    answer: B
+    explanation: 「听君一席话，胜读十年书」是说与有见识的人交谈，往往能让人获得很大的启发和收获，并不是说听一句话就能代替读书，更不是否定读书的作用。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-017
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 口语交际·同读一本书
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 班级开展「同读一本书」活动，你想和同学交流《鲁滨逊漂流记》。下列做法最恰当的一项是（　　）。
+    options:
+      - 只说自己觉得有趣的情节，不管别人听不听
+      - 强迫同学接受自己的观点
+      - 引用书中的原文谈看法，认真倾听他人的意见，有疑问时礼貌请教
+      - 只背出书的目录和作者姓名
+    answer: C
+    explanation: 「同读一本书」交流时，可以引用原文说明自己的看法，也要认真倾听别人、礼貌请教。只顾自己说、强迫别人接受、只背目录都不利于交流。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-018
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「畏惧」中「畏」的读音是（　　）。
+    options: [wēi, wěi, wú, wèi]
+    answer: D
+    explanation: 「畏」读 wèi，四声，表示害怕；「畏惧」就是害怕。不要读成一声 wēi 或三声 wěi。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-019
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「脸颊」中「颊」的读音是（　　）。
+    options: [jiá, jiā, jiǎ, xiá]
+    answer: A
+    explanation: 「颊」读 jiá，二声，是页字旁，指脸的两侧；不要读成一声 jiā、三声 jiǎ，也不要与「侠」的 xiá 混淆。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-020
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「祈祷」中「祷」的读音是（　　）。
+    options: [dào, dǎo, zhù, shòu]
+    answer: B
+    explanation: 「祷」读 dǎo，三声，是示字旁；「祈祷」是教徒向神默告自己的愿望。不要读成四声 dào，也不要与「祝」的 zhù 混淆。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-021
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [wenyan-recite, word-meaning]
+    stem: 「路遥知马力，日久见人心」中「遥」的意思是（　　）。
+    options: [摇晃, 美好, 遥远, 迅速]
+    answer: C
+    explanation: 「路遥知马力」的意思是路途遥远才能知道马的力气大小，这里的「遥」就是「遥远」的遥。不能理解成摇晃、美好或迅速。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-022
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 快乐读书吧·漫步世界名著花园
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [word-meaning]
+    stem: 「漫步世界名著花园」中「漫步」的意思是（　　）。
+    options: [任意地跑, 飞快地跳, 慢慢地飞, 悠闲地走]
+    answer: D
+    explanation: 「漫步」是没有目的而悠闲地走。这里把阅读世界名著比作在花园里悠闲地散步，所以「漫步」是悠闲地走的意思。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-023
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：畏惧　敬畏。鲁滨逊一点儿也不（　　）眼前的困难，而是勇敢地面对它。
+    answer: 畏惧
+    explanation: 「畏惧」是害怕；「敬畏」是又敬重又害怕，多用于对自然、规律、先贤等，不能用来形容对困难的态度。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-024
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：欺负　欺骗。尼尔斯以前经常（　　）家里的小动物，大家都不喜欢他。
+    answer: 欺负
+    explanation: 「欺负」指用蛮横无理的手段侵犯、压迫或侮辱别人；「欺骗」是用虚假的言行掩盖事实真相。句中说尼尔斯捉弄小动物，用「欺负」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-025
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：摸索　探索。山洞里一片漆黑，汤姆只能伸出手一点一点地（　　）着前进。
+    answer: 摸索
+    explanation: 「摸索」指在黑暗中或情况不明时试探着寻找；「探索」指深入寻求答案或规律，多用于科学研究等，与「在漆黑的山洞里前进」不符。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-026
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 选词填空：用心　用意。读书要（　　）思考，不能囫囵吞枣。
+    answer: 用心
+    explanation: 「用心」指集中注意力、认真思考；「用意」指想表达的意思或念头。句中说读书的态度，用「用心」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-027
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：读书须用意，　　　　。
+    answer: 一字值千金
+    explanation: 出自语文园地二「日积月累」：读书须用意，一字值千金。意思是读书要用心思考，每一个字都价值千金。默写时注意「值」不要写成「直」。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-028
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：路遥知马力，　　　　。
+    answer: 日久见人心
+    explanation: 出自语文园地二「日积月累」：路遥知马力，日久见人心。意思是路途遥远才能知道马的力气，相处久了才能看出人的内心。默写时注意「久」不要写成「九」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-029
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 语文园地二
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：听君一席话，　　　　。
+    answer: 胜读十年书
+    explanation: 出自语文园地二「日积月累」：听君一席话，胜读十年书。意思是指与有见识的人交谈，收获很大。默写时注意「胜」不要写成「盛」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-030
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为转述句：鲁滨逊说：「我要把好处和坏处对照起来看，使自己心平气和。」
+    answer: 鲁滨逊说，他要把好处和坏处对照起来看，使自己心平气和。
+    explanation: 改转述句要改动三处：去掉冒号和引号，用逗号衔接；把第一人称「我」改成第三人称「他」；句末引号内的句号保留在句末。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-031
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 骑鹅旅行记（节选）
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 按要求缩句：大雁在明亮的月光下排成整齐的队伍向南方飞去。
+    answer: 大雁向南方飞去。
+    explanation: 缩句要保留主干、删去修饰：「在明亮的月光下」「排成整齐的队伍」都是修饰「飞去」的状语，删去后剩下「大雁向南方飞去」。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-032
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改为被字句：汤姆和贝琪找到了山洞的出口。
+    answer: 山洞的出口被汤姆和贝琪找到了。
+    explanation: 改被字句要把接受动作的「山洞的出口」提到前面，用「被」引出动作的发出者「汤姆和贝琪」，原句的「了」保留在句末。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-033
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [word-meaning]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：鲁滨逊逐渐改正了自己的生活方式，把一切安排得舒舒服服。
+    answer: 鲁滨逊逐渐调整了自己的生活方式，把一切安排得舒舒服服。
+    explanation: 病因是搭配不当：「改正」不能与「生活方式」搭配，应改为「调整」或「改变」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-034
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 汤姆·索亚历险记（节选）
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这段话中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：汤姆和贝琪在山洞里迷了路，他们举着腊烛四处摸索。洞里一片漆器，两人都非常恐俱，但他们互相鼓厉，终于找到了出口。
+    answer_blanks: [蜡, 黑, 惧, 励]
+    answer: 蜡；黑；惧；励
+    explanation: 「腊烛」应为「蜡烛」，蜡是虫字旁；「漆器」应为「漆黑」，黑是四点底；「恐俱」应为「恐惧」，惧是竖心旁；「鼓厉」应为「鼓励」，励是力字旁。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-035
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 口语交际·同读一本书
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [word-meaning, sentence-imitate]
+    stem: 班级举行「同读一本书」读书交流活动，请你向大家推荐《鲁滨逊漂流记》，并说说你最喜欢的人物或情节。要求：①说清推荐的书名和理由；②用上一个成语；③语气得体，不少于两句话。
+    answer: 同学们好！我推荐大家读一读《鲁滨逊漂流记》。这本书讲的是鲁滨逊流落荒岛、靠自己的双手顽强生活的故事。他在绝境中那种坚强不屈、永不放弃的精神让我非常佩服。希望大家也来读一读，相信你一定会受到启发！
+    explanation: 评分要点：①有称呼，语气得体；②说清书名和推荐理由；③用上一个成语（如「坚强不屈」「自强不息」）；④语言连贯，不少于两句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-036
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract]
+    material_id: m-g6v2u2-001
+    stem: 鲁滨逊按照商业簿记的格式，记录了自己流落荒岛的哪些「坏处」？请写出其中三条。
+    answer: 被抛弃在可怕的荒岛上、没有重见天日的希望；被单独剔出来，与世隔绝，受尽苦难；被从人类中分离出来，成为一个孤独的人；没有衣服穿；没有任何防御力量或手段抵抗人或野兽的侵袭；没有人可以同他说话或宽慰他。写出其中三条即可。
+    explanation: 本题考查提取信息：能从「坏处」一栏中找出三条即可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-037
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-extract, read-infer]
+    material_id: m-g6v2u2-001
+    stem: 用简洁的语言概括节选的主要内容。
+    answer: 写鲁滨逊在荒岛上把处境的好处与坏处对照起来记录，从而安慰自己、调整生活方式的经过。
+    explanation: 本题考查概括：答出「好处与坏处对照记录」和「安慰自己、调整生活方式」即可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-038
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [word-meaning, read-infer]
+    material_id: m-g6v2u2-001
+    stem: 「焉知非福」在文中是什么意思？鲁滨逊为什么会有这样的想法？
+    answer: 「焉知非福」指一时虽然受到损失，也许反而因此能得到好处。鲁滨逊把坏处和好处对照起来看，发现自己在绝境中仍有许多值得宽慰的地方，所以对自己的处境有了这样的想法。
+    explanation: 本题考查词句理解：答出「焉知非福」的意思，并结合鲁滨逊对比好处与坏处、安慰自己作答，可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-039
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 鲁滨逊漂流记（节选）
+    paper_types: [midterm, final]
+    type_code: T13
+    knowledge_points: [read-infer]
+    material_id: m-g6v2u2-001
+    stem: 从鲁滨逊所列的「好处」中，可以看出他是一个怎样的人？请结合内容写出一点。
+    answer: 可以看出他很理智、乐观、善于在困境中寻找希望。例如他能看到自己还活着、没有挨饿、身处热带不用穿衣服等有利条件，用理智控制沮丧心情，安慰自己。
+    explanation: 本题考查推断体会：答出人物特点并结合「好处」中的具体内容说明一点，可得 3 分。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
+
+  - id: g6v2u2-040
+    grade: 6
+    volume: 2
+    unit: 2
+    lesson: 习作·写作品梗概
+    paper_types: [midterm, final]
+    type_code: T16
+    knowledge_points: [writing-narrative]
+    stem: 题目：写作品梗概。要求：①选择你读过的一本书（如《鲁滨逊漂流记》《骑鹅旅行记》《汤姆·索亚历险记》等），写出它的作品梗概；②保留作品的主要情节和人物，语言简洁连贯；③按事情发展的顺序写清楚，不少于450字；④文中不要出现真实的校名和人名。
+    answer: 参考思路：先交代书名、作者和主要人物，再按事情发展的顺序概括主要情节，抓住关键事件，删去次要细节，最后用一两句话点明作品的影响或自己的阅读感受。评分要点（共30分）：内容12分——主要情节完整、重点突出，人物和事件概括准确，没有遗漏关键情节；结构8分——按事情发展顺序写，条理清楚，段落合理，首尾连贯；语言7分——语句通顺，语言简洁，表述连贯，标点正确；书写3分——字迹工整，卷面整洁，题目居中，段落清楚。
+    explanation: 本题为习作题，没有唯一答案。评分按内容、结构、语言、书写四部分综合评定；参考思路只作阅卷提示，不要求学生照搬。
+    difficulty: medium
+    score: 30
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T18:00:00
+    created_at: 2026-12-24
