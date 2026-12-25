@@ -181,6 +181,7 @@ def create_app(
     @app.get("/")
     def index():
         form = _initial_form(repo, request.args, today)
+        grade, volume = _split_grade_volume(form.grade_volume)
         return render_template(
             "index.html",
             form=form,
@@ -188,6 +189,7 @@ def create_app(
             volumes=grade_volume_choices(),
             error=None,
             units=form.units,
+            unit_range=_unit_range_hint(repo, grade, volume),
         )
 
     # ---- GET /scope：改卷型/册次时，HTMX 只刷新「范围」默认值 ---------
@@ -203,7 +205,11 @@ def create_app(
         if exam not in {value for value, _ in exams}:
             exam = default_exam
         units = _default_units(repo, grade, volume, exam)
-        return render_template("_units_field.html", units=units)
+        return render_template(
+            "_units_field.html",
+            units=units,
+            unit_range=_unit_range_hint(repo, grade, volume),
+        )
 
     # ---- POST /paper：组卷 → 预览；缺题 → 中文缺题页 -------------------
     @app.post("/paper")
@@ -662,6 +668,30 @@ def _default_units(repo: Repository, grade, volume, exam: str) -> str:
     return ",".join(str(unit) for unit in profile.default_units)
 
 
+def _unit_range_hint(repo: Repository, grade, volume) -> str:
+    """按教材目录派生范围提示里的单元范围：六上 `第 1–8 单元`、六下 `第 1–7 单元`。
+
+    目录里有非「第 N 单元」命名的单元（例如六下 unit 7「古诗词诵读」）时一并带出；
+    没有目录数据时返回空串，由模板给出不带单元范围的兜底文案。
+    """
+    if grade is None or volume is None:
+        return ""
+    curriculum = repo.curriculum_of(grade, volume)
+    if curriculum is None or not curriculum.units:
+        return ""
+    ordered = sorted(curriculum.units, key=lambda unit: unit.unit)
+    first, last = ordered[0].unit, ordered[-1].unit
+    span = f"第 {first} 单元" if first == last else f"第 {first}–{last} 单元"
+    extras = [
+        unit.title
+        for unit in ordered
+        if unit.title and unit.title != f"第{chinese_number(unit.unit)}单元"
+    ]
+    if extras:
+        return f"{span}，含{'、'.join(extras)}"
+    return span
+
+
 def _scope_label(grade: int, volume: int, exam: str, units: list[int] | None) -> str:
     label = (
         f"{chinese_number(grade)}年级{'上' if volume == 1 else '下'}册，"
@@ -727,31 +757,82 @@ def _preview_pinyin_pairs(question: PaperQuestion) -> list[dict]:
     ]
 
 
+def _preview_material_entry(
+    materials: dict, printed: set[str], question: PaperQuestion
+) -> dict | None:
+    """材料只在首次引用前插入一次（同一 material_id 去重）。"""
+    material_id = question.material_id
+    if not material_id or material_id in printed:
+        return None
+    material = materials.get(material_id)
+    if material is None:
+        return None
+    printed.add(material_id)
+    return {
+        "kind": "material",
+        "title": material.title or "",
+        "body": material.body,
+    }
+
+
 def _preview_sections(paper: Paper) -> list[dict]:
-    """文字版预览的渲染模型：按卷面顺序插入材料与小题，并在对应位置显示答案。"""
+    """文字版预览的渲染模型：按卷面顺序插入材料、大题与小题，并在对应位置显示答案。
+
+    有 `blocks` 的期中/期末卷按 §3.1 输出「部分 → 大题 → 小题」三层：
+    部分标题带本部分总分，大题标题带本大题总分，块模式下小题不逐题标分。
+    没有 `blocks` 的旧 Paper JSON / 样例卷 / 单元专项卷仍走原「部分 → 小题」两层。
+    """
     sections: list[dict] = []
     for section in paper.sections:
         materials = {material.id: material for material in section.materials}
         printed: set[str] = set()
         blocks: list[dict] = []
-        for question in section.questions:
-            material_id = question.material_id
-            if material_id and material_id not in printed:
-                material = materials.get(material_id)
-                if material is not None:
+        if section.blocks:
+            questions_by_number = {q.number: q for q in section.questions}
+            for paper_block in section.blocks:
+                blocks.append(
+                    {
+                        "kind": "block",
+                        "number": paper_block.number,
+                        "instruction": paper_block.instruction,
+                        "score_text": f"{paper_block.score:g}",
+                        "heading": (
+                            f"{paper_block.number}、{paper_block.instruction}"
+                            f"（{paper_block.score:g}分）"
+                        ),
+                    }
+                )
+                for number in paper_block.question_numbers:
+                    question = questions_by_number.get(number)
+                    if question is None:
+                        continue
+                    material_entry = _preview_material_entry(
+                        materials, printed, question
+                    )
+                    if material_entry is not None:
+                        blocks.append(material_entry)
                     blocks.append(
                         {
-                            "kind": "material",
-                            "title": material.title or "",
-                            "body": material.body,
+                            "kind": "question",
+                            **_preview_question(question, show_score=False),
                         }
                     )
-                    printed.add(material_id)
-            blocks.append({"kind": "question", **_preview_question(question)})
+            section_score = round(
+                sum(question.score for question in section.questions), 2
+            )
+            heading = f"第{section.number}部分 {section.title}（{section_score:g}分）"
+        else:
+            for question in section.questions:
+                material_entry = _preview_material_entry(materials, printed, question)
+                if material_entry is not None:
+                    blocks.append(material_entry)
+                blocks.append({"kind": "question", **_preview_question(question)})
+            heading = f"{section.number}、{section.title}"
         sections.append(
             {
                 "number": section.number,
                 "title": section.title,
+                "heading": heading,
                 "instruction": section.instruction,
                 "blocks": blocks,
             }
@@ -759,7 +840,7 @@ def _preview_sections(paper: Paper) -> list[dict]:
     return sections
 
 
-def _preview_question(question: PaperQuestion) -> dict:
+def _preview_question(question: PaperQuestion, *, show_score: bool = True) -> dict:
     answer = question.answer.strip()
     correct_option = None
     if question.options and _CHOICE_ANSWER_RE.fullmatch(answer):
@@ -775,6 +856,7 @@ def _preview_question(question: PaperQuestion) -> dict:
         "stem": question.stem,
         "stem_display": question.stem,
         "score_text": f"{question.score:g}",
+        "show_score": show_score,
         "options": list(question.options),
         "correct_option": correct_option,
         "pinyin_hints": list(question.pinyin_hints),

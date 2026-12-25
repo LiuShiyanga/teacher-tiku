@@ -244,6 +244,7 @@ a:hover { color: var(--vermilion); }
 .sheet-meta, .sheet-notice { text-align: center; color: #5A5D63; margin-bottom: var(--sp-2); }
 .sheet-notice { font-size: 14px; margin-bottom: var(--sp-5); }
 .paper-sheet h3 { font-size: 18px; margin: var(--sp-5) 0 var(--sp-2); }
+.paper-sheet h4, .sheet-block-heading { font-size: 16px; margin: var(--sp-4) 0 var(--sp-2); }
 .sheet-instruction { margin-bottom: var(--sp-3); }
 .sheet-question { margin-bottom: var(--sp-4); }
 .sheet-question .score { color: #5A5D63; font-size: 14px; }
