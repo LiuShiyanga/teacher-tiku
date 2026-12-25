@@ -1,0 +1,926 @@
+# 六年级下册第四单元题库（LSYE-68：六下题库铺量·第 3–4 单元）。
+#
+# 第四单元围绕理想与信念（《古诗三首》《十六年前的回忆》《为人民服务》
+# 《董存瑞舍身炸暗堡》、综合性学习·奋斗的历程、语文园地四）。
+#
+# 常规 35 道（g6v2u4-001 … g6v2u4-035）：T2×8、T3×2、T4×9、T5×6、T6×4、
+# T7×0（默写候选另计）、T8×3、T9×1、T10×1、T11×1；难度 9:17:9。
+# 本组特殊题型：第 4 单元 T7 默写候选 4 道（g6v2u4-036 … 039），逐字命中
+# dictation-texts.yaml 中 unit 4 的《马诗》《石灰吟》《竹石》与语文园地四
+# 「日积月累」；T14 课外阅读落在第三单元，本单元不重复产出。
+# 全部为 draft：生成流程不 approve，等产品主人批审 CSV。
+#
+# 编写约定（review apply 的行级回写依赖它，改格式前先看 ADR 0002 §10.2）：
+#   - 一道题一个 `- id:` 块，字段每行一个，标量不折行。
+#   - 列表用行内 `[a, b]`；answer_blanks / pinyin_hints 必须一一对应。
+#   - 中文标点一律全角；answer_blanks 的连接符固定用全角 `；`（U+FF1B）。
+
+schema_version: 1
+grade: 6
+volume: 2
+unit: 4
+
+questions:
+  # ---------------- T2 看拼音写词语 ----------------
+  - id: g6v2u4-001
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《古诗三首》）
+    pinyin_hints: [dà mò, yān shān, jīn luò nǎo, qīng qiū, qiān chuí wàn záo, liè huǒ]
+    answer_blanks: [大漠, 燕山, 金络脑, 清秋, 千锤万凿, 烈火]
+    answer: 大漠；燕山；金络脑；清秋；千锤万凿；烈火
+    explanation: 「大漠」的「漠」是三点水，指沙漠；「燕山」的「燕」读 yān，不读 yàn；「金络脑」的「络」是绞丝旁；「千锤万凿」的「凿」读 záo；「烈火」的「烈」下面是四点底。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-002
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《古诗三首》中表达诗人志向的诗句）
+    pinyin_hints: [fén shāo, fěn gǔ suì shēn, yǎo dìng, qiān mó wàn jī, rèn ěr, qīng bái]
+    answer_blanks: [焚烧, 粉骨碎身, 咬定, 千磨万击, 任尔, 清白]
+    answer: 焚烧；粉骨碎身；咬定；千磨万击；任尔；清白
+    explanation: 「焚烧」的「焚」是林字下面一个火；「粉骨碎身」的「碎」是石字旁；「咬定」的「咬」是口字旁；「千磨万击」的「磨」下面是石；「任尔」的「尔」不要写成「而」；「清白」的「清」是三点水。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-003
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《十六年前的回忆》开头写当时形势的句子）
+    pinyin_hints: [jūn fá, jú shì, yán jùn, shū jí, cán bào, fěi tú]
+    answer_blanks: [军阀, 局势, 严峻, 书籍, 残暴, 匪徒]
+    answer: 军阀；局势；严峻；书籍；残暴；匪徒
+    explanation: 「军阀」的「阀」是门字框；「局势」的「势」是力字底；「严峻」的「峻」是山字旁；「书籍」的「籍」是竹字头；「残暴」的「暴」下面是水；「匪徒」的「匪」是三框。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-004
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《十六年前的回忆》中写父亲被捕前后的句子）
+    pinyin_hints: [luàn péng péng, jū liú suǒ, jiǎo xíng, chén zhuó, cí xiáng, yòu zhì]
+    answer_blanks: [乱蓬蓬, 拘留所, 绞刑, 沉着, 慈祥, 幼稚]
+    answer: 乱蓬蓬；拘留所；绞刑；沉着；慈祥；幼稚
+    explanation: 「乱蓬蓬」的「蓬」是草字头；「拘留所」的「拘」是提手旁；「绞刑」的「绞」是绞丝旁；「沉着」的「着」读 zhuó；「慈祥」的「祥」是示字旁；「幼稚」的「稚」是禾字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-005
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自《为人民服务》中讲死的意义的句子）
+    pinyin_hints: [chè dǐ, lì yì, tài shān, hóng máo, xīng wàng, āi sī]
+    answer_blanks: [彻底, 利益, 泰山, 鸿毛, 兴旺, 哀思]
+    answer: 彻底；利益；泰山；鸿毛；兴旺；哀思
+    explanation: 「彻底」的「彻」是双人旁；「利益」的「益」下面是皿字底；「泰山」的「泰」下面是水；「鸿毛」的「鸿」是鸟字旁；「兴旺」的「旺」是日字旁；「哀思」的「哀」不要写成「衰」。
+    difficulty: easy
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-006
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，从《为人民服务》里找讲队伍齐心协力的句子）
+    pinyin_hints: [wǔ hú sì hǎi, sǐ dé qí suǒ, zhuī dào huì, jīng bīng jiǎn zhèng, xī shēng, tuán jié]
+    answer_blanks: [五湖四海, 死得其所, 追悼会, 精兵简政, 牺牲, 团结]
+    answer: 五湖四海；死得其所；追悼会；精兵简政；牺牲；团结
+    explanation: 「五湖四海」的「湖」是三点水；「死得其所」的「所」是户字旁；「追悼会」的「悼」是竖心旁；「精兵简政」的「简」是竹字头；「牺牲」都是牛字旁；「团结」的「结」是绞丝旁。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-007
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，词语出自课文里写战斗场面的句子）
+    pinyin_hints: [zhàn yì, àn bǎo, diāo bǎo, yǎn hù, pú fú, chōng fēng]
+    answer_blanks: [战役, 暗堡, 碉堡, 掩护, 匍匐, 冲锋]
+    answer: 战役；暗堡；碉堡；掩护；匍匐；冲锋
+    explanation: 「战役」的「役」是双人旁；「暗堡」的「暗」是日字旁；「碉堡」的「碉」是石字旁；「掩护」的「掩」是提手旁；「匍匐」两个字都是包字框；「冲锋」的「锋」是金字旁。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-008
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    paper_types: [midterm, final]
+    type_code: T2
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 看拼音，写词语。（共 6 个，从《董存瑞舍身炸暗堡》里找描写英雄壮举的句子）
+    pinyin_hints: [zhà yào, dǎo huǒ suǒ, qiáo dūn, áng shǒu tǐng xiōng, jīng tiān dòng dì, qì zhuàng shān hé]
+    answer_blanks: [炸药, 导火索, 桥墩, 昂首挺胸, 惊天动地, 气壮山河]
+    answer: 炸药；导火索；桥墩；昂首挺胸；惊天动地；气壮山河
+    explanation: 「炸药」的「炸」是火字旁；「导火索」的「索」是绞丝旁；「桥墩」的「墩」是土字旁；「昂首挺胸」的「挺」是提手旁；「惊天动地」的「惊」是竖心旁；「气壮山河」的「壮」不要写成「状」。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T3 读拼音写语段 ----------------
+  - id: g6v2u4-009
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。那年春天，北京的（jú shì）十分紧张。父亲每天早出晚归，烧掉文件，避免党组织受到破坏。被捕后，他在法庭上依然（chén zhuó）镇定，直到最后从容走向（jiǎo xíng）架。
+    pinyin_hints: [jú shì, chén zhuó, jiǎo xíng]
+    answer_blanks: [局势, 沉着, 绞刑]
+    answer: 局势；沉着；绞刑
+    explanation: 「局势」的「势」是力字底；「沉着」的「着」读 zhuó；「绞刑」的「绞」是绞丝旁。三个词都要注意偏旁，不要写成同音字。
+    difficulty: hard
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-010
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T3
+    knowledge_points: [pinyin-tone, char-write]
+    stem: 读下面的语段，根据括号里的拼音在田字格里写词语。张思德同志是为人民利益而死的，他的死比泰山还要重。我们应当（chè dǐ）地为人民服务，让为人民利益牺牲的同志（sǐ dé qí suǒ）。开追悼会，是为了寄托我们的（āi sī），使整个人民团结起来。
+    pinyin_hints: [chè dǐ, sǐ dé qí suǒ, āi sī]
+    answer_blanks: [彻底, 死得其所, 哀思]
+    answer: 彻底；死得其所；哀思
+    explanation: 「彻底」的「彻」是双人旁；「死得其所」的「所」是户字旁；「哀思」的「哀」不要写成「衰」。三个词语要写得端正、匀称。
+    difficulty: medium
+    score: 6
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T4 单项选择题 ----------------
+  - id: g6v2u4-011
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《马诗》中「何当金络脑，快走踏清秋」表达了诗人怎样的愿望？（　　）
+    options:
+      - 希望得到重用，骑上骏马在秋日里驰骋，建功立业
+      - 希望回到故乡，和家人一起过平静的生活
+      - 希望隐居山林，远离官场和战争
+      - 希望收藏一匹好马，用来参加赛马比赛
+    answer: A
+    explanation: 「金络脑」指用黄金装饰的马笼头，代指受重用的骏马；「快走踏清秋」写骏马在清秋时节奔驰。诗人借马抒情，渴望自己能得到重用、施展抱负，不是想回乡、隐居或赛马。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-012
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《石灰吟》中「粉骨碎身浑不怕，要留清白在人间」主要表现了诗人怎样的品格？（　　）
+    options:
+      - 贪图安逸，遇到困难就想退缩
+      - 不怕牺牲，坚守清白正直的高尚品格
+      - 喜欢探险，想要走遍名山大川
+      - 能言善辩，善于在众人面前表现自己
+    answer: B
+    explanation: 石灰石经过千锤万凿、烈火焚烧，最后粉身碎骨，却把清白留在人间。诗人借石灰自喻，表达自己不怕牺牲、坚守清白正直品格的决心。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-013
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 《竹石》中「千磨万击还坚劲，任尔东西南北风」主要赞美了竹子怎样的品质？（　　）
+    options:
+      - 花色艳丽，香气浓郁
+      - 枝叶繁茂，四季常青
+      - 扎根破岩，经历磨难仍坚韧不拔
+      - 生长迅速，很快就能长成竹林
+    answer: C
+    explanation: 「咬定青山」「立根破岩」写竹子扎根牢固；「千磨万击」「任尔东西南北风」写它经历无数磨难依然坚强。诗人借竹赞美坚韧不拔、不屈不挠的品格，不是写竹子的花和生长速度。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-014
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《十六年前的回忆》开头写「1927年4月28日，我永远忘不了那一天」，这样写的主要作用是（　　）。
+    options:
+      - 说明作者小时候记性特别好
+      - 交代当天天气很冷，作者印象深刻
+      - 提醒读者那天是作者的生日
+      - 开篇点明难忘的日子，表达对父亲的怀念，并与结尾呼应
+    answer: D
+    explanation: 开头直接点出父亲被害的日子，并用「永远忘不了」表达深切怀念，同时为下文回忆父亲的被捕和被害作铺垫。「1927年4月28日」不是生日，也不是写记性或天气。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-015
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 《十六年前的回忆》中，父亲在法庭上「十分安定，十分沉着」，表现了他怎样的品质？（　　）
+    options:
+      - 面对敌人的迫害镇定自若，对革命充满信心
+      - 对家人的遭遇漠不关心，只顾自己安全
+      - 身体已经完全恢复，所以心情十分轻松
+      - 不知道敌人会怎样对待自己，所以毫无表情
+    answer: A
+    explanation: 父亲被捕后受到敌人折磨，但在法庭上依然安定、沉着，没有向敌人低头，表现了他对革命事业的坚定信念和坚贞不屈的品质。这不是漠不关心或身体恢复，更不是不知道危险。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-016
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [word-meaning]
+    stem: 《为人民服务》中「人固有一死，或重于泰山，或轻于鸿毛」里「重于泰山」「轻于鸿毛」分别指什么？（　　）
+    options:
+      - 人的体重有轻有重，要多吃有营养的食物
+      - 死得有意义、价值比泰山还重；死得没有意义、价值比鸿毛还轻
+      - 泰山和鸿毛都是山名，用来形容风景
+      - 人活在世上要选择轻的担子，不要自找麻烦
+    answer: B
+    explanation: 司马迁这句话用泰山和鸿毛作对比：为人民利益而死，意义重大，比泰山还重；替剥削人民和压迫人民的人去死，就比鸿毛还轻。文章借用这句话说明死的意义不同，不是真的要称重量。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-017
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-infer]
+    stem: 董存瑞为什么要用身体托起炸药包？（　　）
+    options:
+      - 他找不到可以依靠的战友，只能一个人战斗
+      - 他想让战友们看看自己的力气有多大
+      - 暗堡桥下没有安放炸药包的地方，为了炸毁暗堡、减少战友伤亡，他毅然用身体作支架
+      - 他想用炸药包炸开一条通往家乡的道路
+    answer: C
+    explanation: 总攻受阻，敌人的暗堡喷着火舌。董存瑞冲到桥下，发现桥墩高、桥面滑，没有地方安放炸药包，于是毅然用身体作支架，手托炸药包，为胜利献出生命。这不是逞力气或找路，而是为了战斗胜利。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-018
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 综合性学习·奋斗的历程
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [read-extract, read-infer]
+    stem: 班级开展「奋斗的历程」综合性学习，下面做法最恰当的一项是（　　）。
+    options:
+      - 只背诵课本上的诗词，不需要查找任何资料
+      - 随便编一个革命故事，越离奇越好
+      - 只看一张图片，不读文字资料
+      - 搜集革命先辈的故事和相关资料，认真整理后与同学交流自己的感受
+    answer: D
+    explanation: 综合性学习要围绕主题搜集、整理资料，在阅读和交流中了解革命先辈的奋斗历程，体会今天幸福生活的来之不易。只背诗、编故事或只看图片，都不能真正达到学习目的。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-019
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 语文园地四
+    paper_types: [midterm, final]
+    type_code: T4
+    knowledge_points: [idiom-usage, word-meaning]
+    stem: 「有意栽花花不发，无心插柳柳成荫」这句话的意思最恰当的一项是（　　）。
+    options:
+      - 有心去做的事不一定能成功，无心做的事有时反而有了好结果
+      - 种花一定要有耐心，种柳树则不用浇水
+      - 春天适合种柳树，而不适合种花
+      - 做事只要顺其自然，完全不用努力
+    answer: A
+    explanation: 这句话用栽花和插柳作对比：有心栽花，花却不开；无心插柳，柳树却长成一片绿荫。它比喻刻意强求未必如愿，顺其自然有时反而有收获。但这并不是说做事完全不用努力。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T5 选择正确读音 ----------------
+  - id: g6v2u4-020
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「千锤万凿」中「凿」的读音是（　　）。
+    options: [záo, zuò, zháo, zǎo]
+    answer: A
+    explanation: 「凿」读 záo，二声，指用工具挖、打。「千锤万凿」写石灰石开采的艰难，不要读成 zuò 或 zháo。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-021
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「烈火焚烧」中「焚」的读音是（　　）。
+    options: [fěn, fén, fèn, féng]
+    answer: B
+    explanation: 「焚」读 fén，二声，意思是烧。「焚烧」就是烧，写石灰石在烈火中煅烧，不要读成 fěn。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-022
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「严峻」中「峻」的读音是（　　）。
+    options: [jǔn, jùn, zùn, sǔn]
+    answer: B
+    explanation: 「峻」读 jùn，四声，是山字旁，指高大、严厉。「严峻」形容形势或考验很严重，不要读成 jǔn。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-023
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「幼稚」中「稚」的读音是（　　）。
+    options: [zhǐ, zì, zhì, chì]
+    answer: C
+    explanation: 「稚」读 zhì，四声，是禾字旁，指年纪小、不成熟。「幼稚」指年纪小或想法简单，不要读成 zhǐ 或 zì。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-024
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「兴旺」中「兴」的读音是（　　）。
+    options: [xìng, xǐng, xīng, xìn]
+    answer: C
+    explanation: 「兴旺」的「兴」读 xīng，一声，表示兴盛、旺盛；读 xìng 时表示兴趣、高兴。「兴旺」指事业或队伍蓬勃发展。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-025
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    paper_types: [midterm, final]
+    type_code: T5
+    knowledge_points: [pinyin-tone]
+    stem: 「碉堡」中「碉」的读音是（　　）。
+    options: [diào, tiāo, zhōu, diāo]
+    answer: D
+    explanation: 「碉」读 diāo，一声，是石字旁，指用石头等筑成的防守工事。「碉堡」是军事上用来防守的建筑物，不要读成 diào。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T6 选词填空 / 词语辨析 ----------------
+  - id: g6v2u4-026
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：严峻　严厉。那年春天，北京的局势十分（　　）；父亲对孩子们却总是温和耐心，从不（　　）地批评他们。
+    answer_blanks: [严峻, 严厉]
+    answer: 严峻；严厉
+    explanation: 「严峻」多形容形势、考验、环境很严重，常与「局势」「考验」搭配；「严厉」多形容态度、批评、目光厉害，常与「批评」「指责」搭配。第一空写局势，第二空写批评的态度。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-027
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：彻底　透彻。我们党是完全为着解放人民的，是（　　）地为人民的利益工作的；老师把这道题的道理讲得很（　　）。
+    answer_blanks: [彻底, 透彻]
+    answer: 彻底；透彻
+    explanation: 「彻底」指一直到底、没有残留，常作副词修饰动作；「透彻」指了解或分析得很深入，常作补语，如「讲得透彻」「分析透彻」。第一空修饰「为人民的利益工作」，用「彻底」；第二空修饰「讲」，用「透彻」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-028
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning]
+    stem: 选词填空：坚决　坚定。面对敌人的暗堡，董存瑞（　　）地说：「我是共产党员，请准许我去！」
+    answer: 坚决
+    explanation: 「坚决」侧重态度果断、毫不犹豫，常修饰「地说」「要求」「执行」；「坚定」侧重立场、信念稳定不动摇，常修饰「信念」「脚步」「立场」。句子里修饰「说」，用「坚决」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-029
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 语文园地四
+    paper_types: [midterm, final]
+    type_code: T6
+    knowledge_points: [word-meaning, idiom-usage]
+    stem: 选词填空：忠言逆耳　苦口婆心。良药苦口利于病，（　　）利于行；老师（　　）地劝他改正缺点，他听后深受感动。
+    answer_blanks: [忠言逆耳, 苦口婆心]
+    answer: 忠言逆耳；苦口婆心
+    explanation: 「忠言逆耳」指诚恳劝告的话往往不中听，但有利于人改正错误；「苦口婆心」形容怀着善意，不辞辛苦地反复劝说。第一空和「良药苦口」相对，第二空写老师耐心劝导。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T8 句子练习 ----------------
+  - id: g6v2u4-030
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成转述句：李大钊说：「我明天就要离开北京了。」
+    answer: 李大钊说，他明天就要离开北京了。
+    explanation: 转述句要去掉冒号和引号，把冒号改成逗号；引号里的第一人称「我」要改成第三人称「他」。原句的时间「明天」和意思不能改变。
+    difficulty: easy
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-031
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 为人民服务
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成转述句：司马迁说：「人固有一死，或重于泰山，或轻于鸿毛。」
+    answer: 司马迁说，人固有一死，或重于泰山，或轻于鸿毛。
+    explanation: 转述时去掉冒号和引号，把冒号改成逗号；这句话里没有第一、第二人称，只需改标点。引号里的名言要逐字保留，全角标点不能改。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-032
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 董存瑞舍身炸暗堡
+    paper_types: [midterm, final]
+    type_code: T8
+    knowledge_points: [sentence-imitate]
+    stem: 把下面的句子改成「被」字句：董存瑞把炸药包托在头顶上。
+    answer: 炸药包被董存瑞托在头顶上。
+    explanation: 改「被」字句时，把「把」后面的对象「炸药包」提到前面作主语，动作的发出者「董存瑞」放在「被」字后面，其他部分保持不变，句意不能改变。
+    difficulty: hard
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T9 修改病句 ----------------
+  - id: g6v2u4-033
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 十六年前的回忆
+    paper_types: [midterm, final]
+    type_code: T9
+    knowledge_points: [sentence-imitate]
+    stem: 下面的句子有一处语病，请用修改符号在原句上修改，再把修改后的句子写下来：父亲为了避免党组织不被破坏，只好把一些书籍和文件烧掉。
+    answer: 父亲为了避免党组织被破坏，只好把一些书籍和文件烧掉。
+    explanation: 病因是否定失当：「避免」本身就表示想办法不让某事发生，后面再加「不」就变成了相反的意思。删去「不」字，句子意思才正确。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T10 标点 / 字词纠错 ----------------
+  - id: g6v2u4-034
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T10
+    knowledge_points: [char-write]
+    stem: 下面这首诗中有四个错别字，请用修改符号在原句上改正，再把正确的字依次写在括号里（　　）：千锤万凿出深三，烈火坟烧若等闲。粉骨碎身混不怕，要留青白在人间。
+    answer_blanks: [山, 焚, 浑, 清]
+    answer: 山；焚；浑；清
+    explanation: 「深三」应为「深山」；「坟烧」应为「焚烧」，「焚」下面是火；「混不怕」应为「浑不怕」，「浑」是完全的意思；「青白」应为「清白」，指清白的品格。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T11 口语交际 / 情境表达 ----------------
+  - id: g6v2u4-035
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 综合性学习·奋斗的历程
+    paper_types: [midterm, final]
+    type_code: T11
+    knowledge_points: [sentence-imitate]
+    stem: 班级开展「奋斗的历程」综合性学习，老师请你向同学们推荐一个革命先辈的故事，并说说你从中感受到的精神。请写一段话：说清故事名称和主要内容，表达自己的真实感受，语气自然、有感染力。
+    answer: 示例：同学们好！我想给大家推荐董存瑞舍身炸暗堡的故事。在解放隆化的战斗中，董存瑞冲到桥下，发现没有地方安放炸药包，就毅然用身体作支架，托起炸药包，炸毁了敌人的暗堡。他为了新中国英勇献身的精神让我非常感动，也让我明白今天的幸福生活来之不易。谢谢大家！
+    explanation: 评分要点：①有称呼，语气自然；②说清故事名称和主要内容；③写出自己真实的感受和体会；④语句通顺，有感染力，不少于三句话。
+    difficulty: medium
+    score: 3
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  # ---------------- T7 古诗文默写（本组特殊题：4 道候选） ----------------
+  - id: g6v2u4-036
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：大漠沙如雪，　　　　。（《马诗》）
+    answer: 燕山月似钩
+    explanation: 这两句写边塞的月夜景色：大漠的沙子在月光下像雪一样白，燕山上的月亮像弯钩一样。默写时注意「燕」读 yān，「钩」是金字旁。
+    difficulty: easy
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-037
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：粉骨碎身浑不怕，　　　　。（《石灰吟》）
+    answer: 要留清白在人间
+    explanation: 这两句写石灰即使粉身碎骨也不怕，只要把清白留在人间。诗人借石灰表达坚守清白的志向，默写时「清」不要写成「青」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-038
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 古诗三首
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：千磨万击还坚劲，　　　　。（《竹石》）
+    answer: 任尔东西南北风
+    explanation: 这两句写竹子经历千万次磨难仍然坚韧挺拔，任凭东西南北风吹打也不动摇。默写时注意「坚劲」的「劲」读 jìng，「尔」不要写成「而」。
+    difficulty: hard
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
+
+  - id: g6v2u4-039
+    grade: 6
+    volume: 2
+    unit: 4
+    lesson: 语文园地四
+    paper_types: [midterm, final]
+    type_code: T7
+    knowledge_points: [wenyan-recite]
+    stem: 根据课文填空：有意栽花花不发，　　　　。（语文园地四·日积月累）
+    answer: 无心插柳柳成荫
+    explanation: 这句话和「有意栽花花不发」相对，用无心插柳却能成荫来比喻顺其自然有时反而有收获。默写时注意「荫」是草字头，不要写成「阴」。
+    difficulty: medium
+    score: 2
+    source: generated
+    review_status: draft
+    generated_by:
+      model: deepseek-flash
+      prompt_version: qbank-v1
+    generated_at: 2026-12-24T17:45:00
+    created_at: 2026-12-24
