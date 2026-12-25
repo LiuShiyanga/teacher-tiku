@@ -52,11 +52,11 @@ from teacher_tiku.models.paper_profile import normalize_academic_year
 from teacher_tiku.render.docx import (
     UnsupportedAnswerAreaError,
     _answer_line_count,
-    _text_chars,
     area_label,
     degraded_questions,
     render_answer_key,
     render_paper,
+    tianzi_box_count,
 )
 from teacher_tiku.render.layout import DEFAULT_LAYOUT
 from teacher_tiku.selection import selector as selection_scope
@@ -793,7 +793,8 @@ def _answer_area_hint(question: PaperQuestion) -> str:
     if area is AnswerArea.LINE:
         return f"作答横线 ×{_answer_line_count(question)}"
     if area is AnswerArea.TIANZIGE:
-        return f"田字格 ×{len(_text_chars(question.answer))}"
+        boxes = tianzi_box_count(question.answer, type_code=question.type_code)
+        return f"田字格 ×{boxes}"
     if area is AnswerArea.PINYIN_GRID:
         return "四线三格 ×1"
     if area is AnswerArea.ESSAY_GRID:

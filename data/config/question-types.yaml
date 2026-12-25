@@ -19,7 +19,7 @@ types:
     score_min: 2
     score_max: 3
     v1_enabled: true
-    answer_area: line
+    answer_area: tianzige
     spec_ref: 卷式规格 §4 T1
 
   - code: T2

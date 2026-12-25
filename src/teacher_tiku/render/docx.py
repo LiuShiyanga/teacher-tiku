@@ -1225,8 +1225,9 @@ def _write_answer_area(
         )
         return
     if area is AnswerArea.TIANZIGE:
-        # 田字格数量 = 答案字数：卷面按答案长度留格（“看拼音写词语”的常规版式）。
-        _add_tianzige(container, _text_length(question.answer), layout, center=center)
+        # 田字格数量：T1 抄写题按含标点格数；其余题型沿用答案字数口径。
+        boxes = tianzi_box_count(question.answer, type_code=question.type_code)
+        _add_tianzige(container, boxes, layout, center=center)
         return
     if area is AnswerArea.PINYIN_GRID:
         _add_pinyin_grid(
@@ -1260,6 +1261,17 @@ def _text_chars(text: str) -> list[str]:
 def _text_length(text: str) -> int:
     """统计答案里的字数，用来决定留几个田字格。"""
     return max(1, len(_text_chars(text)))
+
+
+def tianzi_box_count(answer: str, *, type_code: str = "") -> int:
+    """田字格作答区的格数：T1 抄写题汉字与标点各占 1 格，其余题型沿用旧口径。
+
+    T1 的答案是一整句要抄写的句子，标点也要写在格子里，所以按去空白后的逐字符
+    计数；T2/T3 等既有题型仍按 `_text_length`（忽略空白与标点）计格，不改变语义。
+    """
+    if type_code == "T1":
+        return max(1, sum(1 for char in answer if not char.isspace()))
+    return _text_length(answer)
 
 
 def _answer_line_count(question: Question) -> int:
