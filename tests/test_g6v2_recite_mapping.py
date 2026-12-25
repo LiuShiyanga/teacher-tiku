@@ -32,14 +32,11 @@ ORIGINAL_KNOWLEDGE_POINTS = [
 
 
 @pytest.mark.parametrize(("unit", "lesson", "dictation_id"), RECITE_LESSONS)
-def test_recite_lesson_mapping_includes_wenyan_recite(
-    repo, unit, lesson, dictation_id
-):
+def test_recite_lesson_mapping_includes_wenyan_recite(repo, unit, lesson, dictation_id):
     """红：补挂前两课映射缺 wenyan-recite，本测试失败。"""
     mapped = repo.lesson_mapping.of(6, 2, unit, lesson)
     assert "wenyan-recite" in mapped, (
-        f"六下第 {unit} 单元《{lesson}》的课文映射应包含 wenyan-recite，"
-        f"当前为 {mapped}"
+        f"六下第 {unit} 单元《{lesson}》的课文映射应包含 wenyan-recite，当前为 {mapped}"
     )
 
 
@@ -48,9 +45,7 @@ def test_recite_lesson_mapping_keeps_all_original_knowledge_points(
     repo, unit, lesson, dictation_id
 ):
     mapped = repo.lesson_mapping.of(6, 2, unit, lesson)
-    missing = [
-        point for point in ORIGINAL_KNOWLEDGE_POINTS if point not in mapped
-    ]
+    missing = [point for point in ORIGINAL_KNOWLEDGE_POINTS if point not in mapped]
     assert missing == [], (
         f"六下第 {unit} 单元《{lesson}》原有知识点被替换/删除：缺少 {missing}"
     )

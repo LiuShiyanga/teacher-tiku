@@ -633,6 +633,7 @@ mappings:
       - word-meaning
       - idiom-usage
       - sentence-imitate
+      - wenyan-recite
       - read-extract
       - read-infer
 
@@ -706,6 +707,7 @@ mappings:
       - word-meaning
       - idiom-usage
       - sentence-imitate
+      - wenyan-recite
       - read-extract
       - read-infer
 
