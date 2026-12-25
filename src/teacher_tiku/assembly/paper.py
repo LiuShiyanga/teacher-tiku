@@ -10,6 +10,9 @@
 - 约束显式校验、失败即抛异常：同题不重复、每部分至少 1 题、部分分值 = 题分之和、
   三部分合计 = 满分；题量不足时给「部分 / 题型 / 缺几题」的可读清单，
   **不静默减分、不换低分题凑数**。
+- 带材料阅读题（T12–T15）按**整篇材料成组抽取**（LSYE-71）：同一配比项的小题
+  来自同一篇课文、篇内按原小题序连续输出；凑不成整篇时同样走缺题清单报错，
+  不跨篇拼「2+2」半篇组合（无 `material_id` 的单题按单题处理，如 T12/T15）。
 - `seed` 可复现：同 seed 两次输出逐字节一致；不给 seed 用固定默认值，并把实际 seed 写进输出。
 """
 
@@ -166,25 +169,33 @@ def build_paper(
                 for question in pools.get(code, ())
                 if question.score == item.score and question.id not in used
             ]
-            if len(pool) < item.count:
+            pool.sort(key=lambda question: question.id)
+            picked, available = _pick_whole_material_groups(pool, item.count, rng)
+            if picked is None:
+                note = _gap_note(allowed, item, type_codes)
+                if len(pool) >= item.count:
+                    note = _append_note(
+                        note,
+                        f"池中 {len(pool)} 题按材料分组后无法整篇凑足 {item.count} 题"
+                        f"（整篇最多取 {available} 题），不跨篇拼半篇",
+                    )
                 gaps.append(
                     QuestionGap(
                         section_title=section.title,
                         type_code=item.type_code,
                         type_name=_type_name(repo, item.type_code),
                         needed=item.count,
-                        available=len(pool),
+                        available=available,
                         required_score=item.score,
-                        note=_gap_note(allowed, item, type_codes),
+                        note=note,
                     )
                 )
                 continue
-            pool.sort(key=lambda question: question.id)
-            picked = rng.sample(pool, item.count)
             used.update(question.id for question in picked)
             picked_section.extend(picked)
         # 同一篇材料的小题必须连续排（D：一题一作答区后，材料正文只印一次，
-        # 若小题被随机打散，正文会插到别篇小题中间）。只做稳定排序，不改选题结果。
+        # 若小题被随机打散，正文会插到别篇小题中间）。选题阶段已按整篇材料成组，
+        # 这里再稳定排一次，兜住跨配比项引用同一材料的情况。
         picked_by_section.append(_group_by_material(picked_section))
 
     if gaps:
@@ -252,6 +263,69 @@ def build_paper(
 
 
 # ---- 内部：范围、配比、选题 ------------------------------------------------
+
+
+def _pick_whole_material_groups(
+    pool: list[Question], count: int, rng: random.Random
+) -> tuple[list[Question] | None, int]:
+    """按「整篇材料」成组抽题，返回 `(选中题目或 None, 最多能整篇取到的题数)`。
+
+    - 有 `material_id` 的题按材料成组（组内按题号升序 = 原小题序）；
+      没有 `material_id` 的题各自成组，单题材料（T12/T15）照常抽取。
+    - 只用整组凑 `count`：能恰好凑出就返回（组的先后由 `rng` 决定，可复现）；
+      不会把一篇材料拆开跨篇拼半篇。
+    - 凑不出时返回 `(None, 可整篇取到的最大题数)`，由调用方按既有
+      `QuestionGap` 清单报错并非零退出（不静默减分、不换低分题）。
+    """
+    if count <= 0:
+        return [], 0
+    groups = _material_groups(pool)
+    if len(pool) < count:
+        return None, len(pool)
+
+    rng.shuffle(groups)
+    # 0/1 子集和：按打乱后的组顺序做 DP，既能判「能否整篇恰好凑 count 题」，
+    # 又让同 seed 两次组卷结果逐字节一致。
+    parent: dict[int, tuple[int, int]] = {}
+    reachable = {0}
+    for index, group in enumerate(groups):
+        size = len(group)
+        if size > count:
+            continue
+        for total in sorted(reachable, reverse=True):
+            new_total = total + size
+            if new_total <= count and new_total not in reachable:
+                reachable.add(new_total)
+                parent[new_total] = (total, index)
+
+    if count not in reachable:
+        return None, max(reachable)
+
+    chosen: list[int] = []
+    total = count
+    while total > 0:
+        previous, index = parent[total]
+        chosen.append(index)
+        total = previous
+    chosen.reverse()
+    picked = [question for index in chosen for question in groups[index]]
+    return picked, count
+
+
+def _material_groups(pool: list[Question]) -> list[list[Question]]:
+    """题池按 `material_id` 分组，组内按题号升序；无材料题各自成一组。"""
+    grouped: dict[str, list[Question]] = {}
+    for question in pool:
+        key = question.material_id or f"__single__:{question.id}"
+        grouped.setdefault(key, []).append(question)
+    return [
+        sorted(items, key=lambda question: question.id)
+        for items in grouped.values()
+    ]
+
+
+def _append_note(base: str, extra: str) -> str:
+    return f"{base}；{extra}" if base else extra
 
 
 def _group_by_material(questions: list[Question]) -> list[Question]:
